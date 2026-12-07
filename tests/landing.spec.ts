@@ -196,12 +196,21 @@ test('diagnóstico local orienta por dimensão e planos futuros ficam sem preço
     page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Diagnóstico' }),
   ).toHaveAttribute('aria-current', 'page');
   const diagnosis = page.locator('#diagnostico');
-  const next = diagnosis.getByText('Comece alinhando o objetivo', { exact: false });
-  const established = diagnosis.getByText('Revise periodicamente', { exact: false });
-  await expect(next).toBeVisible();
-  await diagnosis.getByRole('checkbox').first().check();
-  await expect(established).toBeVisible();
-  await expect(next).toBeHidden();
+  const fields = await diagnosis.getByRole('combobox').all();
+  expect(fields).toHaveLength(12);
+  for (const [index, field] of fields.entries()) {
+    await field.selectOption(index < 4 ? '0' : index === 4 ? 'unknown' : '3');
+  }
+  await expect(page.locator('#assessment-count')).toHaveText('12 de 12 perguntas respondidas');
+  await diagnosis.getByRole('button', { name: 'Ver meu diagnóstico' }).click();
+  await expect(page.getByRole('heading', { name: 'Seu diagnóstico BIO-IA™' })).toBeFocused();
+  await expect(page.locator('.assessment-card.base')).toContainText('0 de 12 pontos');
+  await expect(page.locator('.assessment-card.intelligence')).toContainText('Evidências insuficientes');
+  await expect(page.locator('.assessment-card.organization')).toContainText('Consistente');
+  await expect(page.locator('.assessment-card.base')).toContainText('Registre o problema');
+  await diagnosis.getByRole('button', { name: 'Limpar respostas' }).click();
+  await expect(page.locator('#assessment-count')).toHaveText('0 de 12 perguntas respondidas');
+  await expect(page.locator('#assessment-results')).toBeHidden();
   await page
     .getByRole('navigation', { name: 'Menu principal' })
     .getByRole('link', { name: 'Toolkit' })
