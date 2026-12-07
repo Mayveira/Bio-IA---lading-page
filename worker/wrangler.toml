@@ -8,6 +8,8 @@ preview_urls = false
 [vars]
 MODE = "homologacao"
 SALES_ENABLED = "false"
+PIX_ENABLED = "false"
+CARD_ENABLED = "true"
 BOOK_KEY = "biologia-da-ia.pdf"
 MAX_INSTALLMENTS = "1"
 

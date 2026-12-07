@@ -3,14 +3,18 @@ import { body, epoch, HttpError, json, rateLimit, sameOrigin, settings, validEma
 import type { Env } from './core';
 import { dispatchDelivery, download } from './delivery';
 import { createOrder, orderStatus, webhook } from './orders';
-import { purchasableOffer } from './readiness';
+import { publishedPolicies, purchasableOffer } from './readiness';
 import { brevo } from './providers';
 
 async function captureInterest(request: Request, env: Env) {
   const input = await body(request);
   if (!validEmail(input.email) || input.consent !== true)
     throw new HttpError(400, 'Informe um e-mail válido e confirme o consentimento.');
-  if (!settings(env).interest || input.privacyVersion !== env.PRIVACY_VERSION)
+  if (
+    !settings(env).interest ||
+    input.privacyVersion !== env.PRIVACY_VERSION ||
+    (env.MODE === 'producao' && !publishedPolicies(request, env).privacy)
+  )
     throw new HttpError(503, 'Cadastro indisponível no momento.');
   await rateLimit(request, env, 'interest', 5);
   const email = input.email.toLowerCase();
@@ -36,7 +40,7 @@ export default {
       if (url.pathname.startsWith('/api/admin/')) return await adminRoute(request, env, url);
       if (request.method === 'GET') {
         if (url.pathname === '/api/offer') {
-          const offer = await purchasableOffer(env);
+          const offer = await purchasableOffer(request, env);
           return json({
             ...offer,
             displayPrice: offer.amount

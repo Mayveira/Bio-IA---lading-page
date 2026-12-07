@@ -22,6 +22,8 @@ let mf, db, bundleDir, jwtKey;
 const bindings = {
   MODE: 'local',
   SALES_ENABLED: 'true',
+  PIX_ENABLED: 'true',
+  CARD_ENABLED: 'true',
   SITE_ORIGIN: origin,
   PRICE_CENTS: '12345',
   TERMS_VERSION: 'teste-1',
@@ -362,6 +364,10 @@ test('diagnóstico exige autenticação e oferta bloqueia compra sem arquivo pri
     salesEnabled: true,
     database: true,
     book: true,
+    overdueDeliveries: 0,
+    policies: { terms: false, privacy: false },
+    pixEnabled: true,
+    cardEnabled: true,
     pixConfigured: true,
     cardConfigured: true,
     interestConfigured: true,
@@ -383,4 +389,27 @@ test('diagnóstico exige autenticação e oferta bloqueia compra sem arquivo pri
   assert.equal((await (await call('/api/offer')).json()).card, false);
   await bucket.put('fixture.pdf', '%PDF-fixture');
   assert.equal((await (await call('/api/offer')).json()).card, true);
+});
+
+test('produção ignora cabeçalhos do cliente e exige políticas do build antes da oferta', async () => {
+  const terms = 'a'.repeat(64);
+  const privacy = 'b'.repeat(64);
+  const headers = { 'X-Bio-Policy-Terms': terms, 'X-Bio-Policy-Privacy': privacy };
+  const closed = await (await call('/__test_launch/api/offer', undefined, headers)).json();
+  assert.equal(closed.card, false);
+  assert.equal(closed.interest, false);
+  const oldPolicy = await (await call('/__test_launch/api/offer?build=old')).json();
+  assert.equal(oldPolicy.card, false);
+  const launch = await (await call('/__test_launch/api/offer?build=approved')).json();
+  assert.equal(launch.card, true);
+  assert.equal(launch.pix, false);
+  assert.equal(launch.interest, true);
+  const data = order('pix', { termsVersion: terms, privacyVersion: privacy });
+  const denied = await call('/__test_launch/api/orders?build=approved', data);
+  assert.equal(denied.status, 503);
+  assert.equal(await status(data.id), null);
+  const card = order('card', { termsVersion: terms, privacyVersion: privacy });
+  const notPublished = await call('/__test_launch/api/orders', card, headers);
+  assert.equal(notPublished.status, 503);
+  assert.equal(await status(card.id), null);
 });

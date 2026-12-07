@@ -1,5 +1,7 @@
 MODE=local
 SALES_ENABLED=false
+PIX_ENABLED=false
+CARD_ENABLED=true
 SITE_ORIGIN=http://localhost:3000
 # Use dados fictícios e segredos próprios com pelo menos 32 caracteres.
 # PRICE_CENTS=

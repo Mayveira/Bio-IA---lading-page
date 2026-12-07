@@ -4,7 +4,8 @@ import type { Env, Order } from './core';
 
 export async function adminRoute(request: Request, env: Env, url: URL) {
   const actor = await admin(request, env);
-  if (request.method === 'GET' && url.pathname === '/api/admin/readiness') return json(await readiness(env));
+  if (request.method === 'GET' && url.pathname === '/api/admin/readiness')
+    return json(await readiness(request, env));
   if (request.method === 'GET' && url.pathname === '/api/admin/orders') {
     const page = Number(url.searchParams.get('page') ?? '0');
     if (!Number.isSafeInteger(page) || page < 0 || page > 10000) throw new HttpError(400, 'Página inválida.');

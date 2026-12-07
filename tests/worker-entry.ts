@@ -1,3 +1,4 @@
+import { onRequest as pagesProxy } from '../functions/api/[[path]]';
 import worker from '../worker/index';
 import { pixCode, pixDetails } from '../worker/pix';
 import type { Env } from '../worker/core';
@@ -5,6 +6,33 @@ import type { Env } from '../worker/core';
 export default {
   fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/__test_launch/')) {
+      const url = new URL(request.url);
+      url.pathname = pathname.slice('/__test_launch'.length);
+      const mode = url.searchParams.get('build');
+      const terms = 'a'.repeat(64);
+      const privacy = 'b'.repeat(64);
+      const production = {
+        ...env,
+        MODE: 'producao',
+        PIX_ENABLED: 'false',
+        TERMS_VERSION: terms,
+        PRIVACY_VERSION: privacy,
+      };
+      return pagesProxy({
+        request: new Request(url, request),
+        env: {
+          ASSETS: {
+            fetch: async () =>
+              Response.json({
+                terms: mode === 'approved' ? terms : mode === 'old' ? 'c'.repeat(64) : null,
+                privacy: mode ? privacy : null,
+              }),
+          },
+          COMMERCE: { fetch: async (incoming: Parameters<typeof worker.fetch>[0]) => worker.fetch(incoming, production) },
+        },
+      } as unknown as Parameters<typeof pagesProxy>[0]);
+    }
     if (pathname === '/__test_tick') {
       return worker
         .scheduled(undefined as unknown as ScheduledController, env)

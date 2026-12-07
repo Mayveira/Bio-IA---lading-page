@@ -5,6 +5,8 @@ export interface Env {
   BOOKS: R2Bucket;
   MODE?: string;
   SALES_ENABLED?: string;
+  PIX_ENABLED?: string;
+  CARD_ENABLED?: string;
   PRICE_CENTS?: string;
   TERMS_VERSION?: string;
   PRIVACY_VERSION?: string;
@@ -238,8 +240,12 @@ export function settings(env: Env, salesEnabled = env.SALES_ENABLED === 'true') 
     amount: configured ? amount : null,
     termsVersion: configured ? env.TERMS_VERSION : undefined,
     privacyVersion: env.PRIVACY_VERSION,
-    pix: configured && adminConfigured,
-    card: configured && !!env.ASAAS_KEY && (env.ASAAS_WEBHOOK_TOKEN?.length ?? 0) >= 32,
+    pix: configured && env.PIX_ENABLED === 'true' && adminConfigured,
+    card:
+      configured &&
+      env.CARD_ENABLED === 'true' &&
+      !!env.ASAAS_KEY &&
+      (env.ASAAS_WEBHOOK_TOKEN?.length ?? 0) >= 32,
     interest:
       publicConfigured &&
       !!env.BREVO_KEY &&

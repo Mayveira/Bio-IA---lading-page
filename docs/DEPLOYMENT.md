@@ -29,3 +29,11 @@ Para interromper vendas, desligue `SALES_ENABLED`. Mantenha webhook, processamen
 Com `SALES_ENABLED=false`, acesse `/admin` pela conta autorizada e use **Verificar configuração**. O diagnóstico confere a presença das tabelas D1, verifica se o objeto privado de entrega existe e tem bytes e indica se as variáveis esperadas para Pix, cartão e cadastro estão preenchidas. O Worker oculta os meios de compra e recusa novos pedidos se o arquivo estiver ausente, vazio ou indisponível.
 
 O diagnóstico confere presença e configuração local. Abra o PDF de teste, faça os testes reais no Asaas Sandbox e no Brevo, valide a autorização do Access e confira a conciliação Pix antes de habilitar vendas. Mantenha `SITE_ORIGIN` como origem HTTPS exata em ambientes remotos. Para desenvolvimento local, o Worker aceita HTTP em endereço de loopback.
+
+### Abertura comercial com cartão
+
+Mantenha `SALES_ENABLED=false` durante a publicação. Configure `CARD_ENABLED=true` e `PIX_ENABLED=false` para a primeira etapa. O desligamento do Pix afeta apenas novos pedidos, e o painel continua disponível para conciliar pedidos já criados.
+
+Após aprovar os textos legais, adicione os HTMLs finais e publique o build. Leve os hashes do manifesto `/politicas-publicadas.json` aos campos `TERMS_VERSION` e `PRIVACY_VERSION` do Worker. O manifesto é gerado do conteúdo publicado. Em produção, alterar ou remover os textos fecha a oferta até atualizar as versões com os textos aprovados. A política de privacidade correspondente também é necessária para abrir o cadastro. O Pages remove cabeçalhos do cliente antes de enviar a evidência do próprio build ao Worker. Mantenha o Worker de comércio acessível apenas por service binding.
+
+A área de verificação administrativa indica títulos legais sem correspondência e o total de pedidos pagos com falha de envio ou na fila há 15 minutos. Consulte pendências antes da abertura e durante o lançamento.

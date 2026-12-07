@@ -32,7 +32,7 @@ export async function createOrder(request: Request, env: Env) {
   )
     throw new HttpError(400, 'Confira os dados e aceite as condições.');
   await rateLimit(request, env, 'order', 8);
-  const offer = await purchasableOffer(env);
+  const offer = await purchasableOffer(request, env);
   const id = submittedId.toLowerCase();
   if (!offer.amount || !offer[method])
     throw new HttpError(503, 'As vendas ainda não estão disponíveis nesta modalidade.');

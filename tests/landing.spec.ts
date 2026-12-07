@@ -166,6 +166,10 @@ test('admin diferencia configuração preenchida de arquivo ausente', async ({ p
         salesEnabled: false,
         database: true,
         book: false,
+        overdueDeliveries: 2,
+        policies: { terms: false, privacy: false },
+        pixEnabled: true,
+        cardEnabled: true,
         pixConfigured: true,
         cardConfigured: false,
         interestConfigured: false,
@@ -177,6 +181,7 @@ test('admin diferencia configuração preenchida de arquivo ausente', async ({ p
   await page.getByRole('button', { name: 'Verificar configuração' }).click();
   await expect(page.getByText('Ausente, vazio ou indisponível')).toBeVisible();
   await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
+  await expect(page.getByText('2', { exact: true })).toBeVisible();
   await expect(page.locator('#readiness-message')).toContainText('Confirme as integrações');
 });
 

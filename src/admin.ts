@@ -175,6 +175,10 @@ interface Readiness {
   salesEnabled: boolean;
   database: boolean;
   book: boolean;
+  overdueDeliveries: number | null;
+  policies: { terms: boolean; privacy: boolean };
+  pixEnabled: boolean;
+  cardEnabled: boolean;
   pixConfigured: boolean;
   cardConfigured: boolean;
   interestConfigured: boolean;
@@ -196,9 +200,27 @@ readinessButton.addEventListener('click', async () => {
         'Banco de pedidos',
         current.database ? 'Tabelas verificadas' : 'Não foi possível verificar as tabelas',
       ],
+      [
+        'Entregas com falha ou na fila há 15 minutos',
+        current.overdueDeliveries === null ? 'Não verificado' : String(current.overdueDeliveries),
+      ],
       ['Arquivo privado do livro', current.book ? 'Encontrado' : 'Ausente, vazio ou indisponível'],
-      ['Configuração de Pix', current.pixConfigured ? 'Preenchida' : 'Incompleta'],
-      ['Configuração de cartão', current.cardConfigured ? 'Preenchida' : 'Incompleta'],
+      [
+        'Condições comerciais publicadas',
+        current.policies.terms ? 'Versão conferida' : 'Sem versão aprovada correspondente',
+      ],
+      [
+        'Política de privacidade publicada',
+        current.policies.privacy ? 'Versão conferida' : 'Sem versão aprovada correspondente',
+      ],
+      [
+        'Configuração de Pix',
+        !current.pixEnabled ? 'Desativado' : current.pixConfigured ? 'Preenchida' : 'Incompleta',
+      ],
+      [
+        'Configuração de cartão',
+        !current.cardEnabled ? 'Desativado' : current.cardConfigured ? 'Preenchida' : 'Incompleta',
+      ],
       ['Lista de interessados', current.interestConfigured ? 'Configurada' : 'Incompleta'],
     ];
     readinessResult.replaceChildren(
