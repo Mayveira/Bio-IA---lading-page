@@ -1,0 +1,45 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+const faqs = [
+  ['Em que formato o livro será lançado?', 'Biologia da IA será disponibilizado em formato digital.'],
+  [
+    'Quando poderei comprar?',
+    'O lançamento está previsto para janeiro de 2027. A abertura das vendas e o preço serão divulgados após aprovação.',
+  ],
+  [
+    'Como funciona o pagamento via Pix?',
+    'Após criar o pedido, siga as instruções de pagamento. A entrega ocorre depois que a administradora confere o crédito na conta bancária.',
+  ],
+  [
+    'Como receberei o livro?',
+    'Após a confirmação do pagamento, você receberá por e-mail um link individual com validade limitada.',
+  ],
+];
+const support = import.meta.env.PUBLIC_SUPPORT_EMAIL;
+---
+
+<SiteLayout title="Perguntas frequentes | BIO-IA™">
+  <section class="section faq" id="suporte">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="eyebrow">Suporte</p>
+        <h1 class="editorial-title">Perguntas frequentes</h1>
+        {support ? (
+          <p>
+            <a href={'mailto:' + support}>Falar com o suporte</a>
+          </p>
+        ) : (
+          <p>O canal de suporte será divulgado antes da abertura das vendas.</p>
+        )}
+      </div>
+      <div>
+        {faqs.map(([question, answer]) => (
+          <details name="faq">
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</SiteLayout>

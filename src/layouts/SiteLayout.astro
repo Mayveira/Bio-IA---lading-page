@@ -1,0 +1,58 @@
+---
+import Layout from './Layout.astro';
+import { officialAsset as official } from '../official';
+import '../styles/landing.css';
+import '../styles/reference.css';
+import '../styles/editorial.css';
+
+const { title, description } = Astro.props;
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const logo = official(
+  'bio-origin.svg',
+  'bio-origin.webp',
+  'bio-origin.png',
+  'bio-origin.jpg',
+  'bio-origin.jpeg',
+);
+---
+
+<Layout {title} {description} noindex={import.meta.env.PUBLIC_INDEXABLE !== 'true'}>
+  <header class="land-header">
+    <div class="wrap land-header-inner">
+      <a class="wordmark" href="/" aria-label="BIO-IA, início">
+        {logo ? (
+          <img class="official-logo" src={logo} alt="BIO-IA™" width="120" height="40" />
+        ) : (
+          <>
+            BIO-IA<sup>™</sup>
+          </>
+        )}
+      </a>
+      <nav aria-label="Menu principal">
+        <a href="/livro" aria-current={current === '/livro' ? 'page' : undefined}>
+          O livro
+        </a>
+        <a href="/diagnostico" aria-current={current === '/diagnostico' ? 'page' : undefined}>
+          Diagnóstico
+        </a>
+        <a href="/toolkit" aria-current={current === '/toolkit' ? 'page' : undefined}>
+          Toolkit
+        </a>
+        <a href="/autora" aria-current={current === '/autora' ? 'page' : undefined}>
+          A autora
+        </a>
+        <a href="/faq" aria-current={current === '/faq' ? 'page' : undefined}>
+          Dúvidas
+        </a>
+      </nav>
+      <a class="btn outline compact-cta" href="/livro#oferta" data-offer-cta>
+        <span data-offer-label>Sobre o lançamento</span>{' '}
+        <span class="link-arrow diagonal" aria-hidden="true"></span>
+      </a>
+    </div>
+  </header>
+  <main id="conteudo">
+    <slot />
+  </main>
+</Layout>
+<script src="../store.ts"></script>

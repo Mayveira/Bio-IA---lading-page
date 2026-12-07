@@ -1,7 +1,5 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import '../styles/landing.css';
-import '../styles/reference.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import { officialAsset as official } from '../official';
 const dimensions = [
   {
@@ -29,469 +27,177 @@ const dimensions = [
     text: 'A arquitetura, os processos, as integrações e os agentes que colocam o sistema em operação.',
   },
 ];
-const faqs = [
-  ['Em que formato o livro será lançado?', 'Biologia da IA será disponibilizado em formato digital.'],
-  [
-    'Quando poderei comprar?',
-    'O lançamento está previsto para janeiro de 2027. A abertura das vendas e o preço serão divulgados após aprovação.',
-  ],
-  [
-    'Como funciona o pagamento via Pix?',
-    'Após criar o pedido, siga as instruções de pagamento. A entrega ocorre depois que a administradora confere o crédito na conta bancária.',
-  ],
-  [
-    'Como receberei o livro?',
-    'Após a confirmação do pagamento, você receberá por e-mail um link individual com validade limitada.',
-  ],
-];
-const support = import.meta.env.PUBLIC_SUPPORT_EMAIL;
-const logo = official(
-  'bio-origin.svg',
-  'bio-origin.webp',
-  'bio-origin.png',
-  'bio-origin.jpg',
-  'bio-origin.jpeg',
-);
 const cover = official('capa.webp', 'capa.png', 'capa.jpg');
 const keyVisual = official('key-visual.webp', 'key-visual.png', 'key-visual.jpg', 'key-visual.svg');
-const manifesto = official('manifesto.mp4');
-const captions = official('manifesto.pt.vtt');
-const summary = official('sumario.html');
-const sample = official('capitulo-demonstrativo.pdf');
 ---
 
-<Layout title="BIO-IA™ | Biologia da IA" noindex={import.meta.env.PUBLIC_INDEXABLE !== 'true'}>
-  <header class="land-header">
-    <div class="wrap land-header-inner">
-      <a class="wordmark" href="/" aria-label="BIO-IA, início">
-        {logo ? (
-          <img class="official-logo" src={logo} alt="BIO-IA™" width="120" height="40" />
+<SiteLayout title="Biologia da IA | BIO-IA™">
+  <section class="land-hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow hero-label">
+          <span aria-hidden="true"></span> Biologia da IA
+        </p>
+        <h1 id="hero-title">
+          E se a IA tivesse uma <em>anatomia?</em>
+        </h1>
+        <p class="hero-subtitle">
+          Conheça o <strong>BIO-IA™</strong>, o framework que conecta estratégia, inteligência e organização
+          para entender como a IA gera valor.
+        </p>
+        <p class="hero-author">
+          Por <a href="/autora">Mayla de Oliveira Lemos</a>
+        </p>
+        <div class="actions hero-actions">
+          <a class="btn" href="/diagnostico">
+            Fazer diagnóstico gratuito <span class="link-arrow" aria-hidden="true"></span>
+          </a>
+          <a class="btn outline" href="/livro">
+            Conhecer o livro <span class="link-arrow" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+      <figure class="reference-hero-art">
+        <div class="reference-waves" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        {keyVisual ? (
+          <img class="reference-key" src={keyVisual} alt="Arte oficial BIO-IA™" fetchpriority="high" />
+        ) : cover ? (
+          <img
+            class="reference-cover"
+            src={cover}
+            alt="Capa oficial de Biologia da IA"
+            fetchpriority="high"
+          />
         ) : (
-          <>
-            BIO-IA<sup>™</sup>
-          </>
+          <div class="reference-cover reference-cover-placeholder">
+            <small>Mayla de Oliveira Lemos</small>
+            <span class="reference-cover-title">
+              Biologia
+              <br />
+              da IA
+            </span>
+            <span class="reference-cover-mark" aria-hidden="true"></span>
+            <span class="reference-cover-caption">Capa oficial em preparação</span>
+          </div>
         )}
-      </a>
-      <nav aria-label="Menu principal">
-        <a href="#livro">O livro</a>
-        <a href="#diagnostico">Diagnóstico</a>
-        <a href="#toolkit">Toolkit</a>
-        <a href="#autora">A autora</a>
-        <a href="#suporte">Dúvidas</a>
-      </nav>
-      <a class="btn outline compact-cta" href="#oferta" data-offer-cta>
-        <span data-offer-label>Sobre o lançamento</span>{' '}
-        <span class="link-arrow diagonal" aria-hidden="true"></span>
-      </a>
+      </figure>
     </div>
-  </header>
-  <main id="conteudo">
-    <section class="land-hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow hero-label">
-            <span aria-hidden="true"></span> Biologia da IA
-          </p>
-          <h1 id="hero-title">
-            E se a IA tivesse uma <em>anatomia?</em>
-          </h1>
-          <p class="hero-subtitle">
-            Conheça o <strong>BIO-IA™</strong>, o framework que conecta estratégia, inteligência e organização
-            para entender como a IA gera valor.
-          </p>
-          <p class="hero-author">
-            Por <a href="#autora">Mayla de Oliveira Lemos</a>
-          </p>
-          <div class="actions hero-actions">
-            <a class="btn" href="#diagnostico">
-              Fazer diagnóstico gratuito <span class="link-arrow" aria-hidden="true"></span>
-            </a>
-            <a class="btn outline" href="#livro">
-              Conhecer o livro <span class="link-arrow" aria-hidden="true"></span>
-            </a>
-          </div>
-        </div>
-        <figure class="reference-hero-art">
-          <div class="reference-waves" aria-hidden="true">
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-          {keyVisual ? (
-            <img class="reference-key" src={keyVisual} alt="Arte oficial BIO-IA™" fetchpriority="high" />
-          ) : cover ? (
-            <img
-              class="reference-cover"
-              src={cover}
-              alt="Capa oficial de Biologia da IA"
-              fetchpriority="high"
-            />
-          ) : (
-            <div class="reference-cover reference-cover-placeholder">
-              <small>Mayla de Oliveira Lemos</small>
-              <span class="reference-cover-title">
-                Biologia
-                <br />
-                da IA
-              </span>
-              <span class="reference-cover-mark" aria-hidden="true"></span>
-              <span class="reference-cover-caption">Capa oficial em preparação</span>
-            </div>
-          )}
-        </figure>
-      </div>
-    </section>
-    <div class="wrap reference-benefits">
-      <a href="#framework">
-        <span aria-hidden="true">◇</span>Framework autoral BIO-IA™
-      </a>
-      <a href="#livro">
-        <span aria-hidden="true">▤</span>Conhecimento aplicável
-      </a>
-      <a href="#diagnostico">
-        <span aria-hidden="true">◎</span>Diagnóstico inicial de maturidade
-      </a>
-      <a href="#toolkit">
-        <span aria-hidden="true">⊞</span>Toolkit de implementação
-      </a>
-    </div>
-    <section class="framework land-section" id="framework" aria-labelledby="framework-title">
-      <div class="wrap">
-        <div class="framework-intro">
-          <p class="eyebrow">Framework BIO-IA™</p>
-          <h2 id="framework-title">
-            Três dimensões.
-            <br />
-            Uma visão integrada.
-          </h2>
-        </div>
-        <div class="dimension-list">
-          {dimensions.map(({ name, color, text, question, example }) => (
-            <details class:list={['dimension', color]} name="dimensao">
-              <summary>
-                <h3>
-                  <span aria-hidden="true">{name[0]} | </span>
-                  {name}
-                </h3>
-                <span class="dimension-question">{question}</span>
-                <span class="disclosure" aria-hidden="true"></span>
-              </summary>
-              <div class="dimension-body">
-                <p>{text}</p>
-                <p>
-                  <strong>Em um assistente que consulta documentos da empresa.</strong> {example}
-                </p>
-              </div>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-    <section class="wrap reference-diagnosis" id="diagnostico" aria-labelledby="diagnosis-title">
-      <div class="diagnosis-visual" aria-hidden="true">
-        <div class="diagnosis-screen">
-          <div class="diagnosis-diagram">
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-          <div class="diagnosis-lines">
-            <i></i>
-            <i></i>
-            <i></i>
-          </div>
-        </div>
-      </div>
-      <div class="diagnosis-copy">
-        <p class="eyebrow">Diagnóstico gratuito</p>
-        <h2 id="diagnosis-title">Como a IA está sendo adotada na sua organização?</h2>
-        <p>Faça uma autoavaliação inicial das três dimensões e identifique o que merece atenção.</p>
-      </div>
-      <details class="diagnosis-details">
-        <summary class="btn">
-          Iniciar diagnóstico <span class="link-arrow" aria-hidden="true"></span>
-        </summary>
-        <div class="diagnosis-questions">
-          <p>Marque as práticas que já acontecem de forma consistente. As escolhas ficam nesta página.</p>
-          <label class="diagnosis-question">
-            <input type="checkbox" />
-            <span>
-              <strong>Base.</strong> O objetivo do projeto e os dados necessários estão definidos?
-            </span>
-            <span class="diagnosis-next">
-              Comece alinhando o objetivo do projeto e as fontes de dados com a equipe.
-            </span>
-            <span class="diagnosis-established">
-              Revise periodicamente se o objetivo e os dados continuam adequados.
-            </span>
-          </label>
-          <label class="diagnosis-question">
-            <input type="checkbox" />
-            <span>
-              <strong>Inteligência.</strong> A equipe testa o modelo com situações reais antes de usá-lo?
-            </span>
-            <span class="diagnosis-next">
-              Reúna exemplos reais e defina critérios para avaliar as respostas.
-            </span>
-            <span class="diagnosis-established">
-              Amplie os testes para incluir casos difíceis e acompanhe os erros.
-            </span>
-          </label>
-          <label class="diagnosis-question">
-            <input type="checkbox" />
-            <span>
-              <strong>Organização.</strong> Há responsáveis pelas decisões e pela supervisão da IA?
-            </span>
-            <span class="diagnosis-next">
-              Defina quem acompanha a operação e quem decide quando intervir.
-            </span>
-            <span class="diagnosis-established">
-              Documente como os responsáveis revisam riscos e tratam incidentes.
-            </span>
-          </label>
-          <p class="diagnosis-note">
-            Autoavaliação exploratória. Os itens servem para orientar uma conversa sobre o projeto.
-          </p>
-        </div>
-      </details>
-    </section>
-    <section class="wrap reference-journey" aria-labelledby="journey-title">
-      <div class="journey-title">
-        <h2 class="eyebrow" id="journey-title">
-          Escolha sua jornada
+  </section>
+  <div class="wrap reference-benefits">
+    <a href="#framework">
+      <span aria-hidden="true">◇</span>Framework autoral BIO-IA™
+    </a>
+    <a href="/livro">
+      <span aria-hidden="true">▤</span>Conhecimento aplicável
+    </a>
+    <a href="/diagnostico">
+      <span aria-hidden="true">◎</span>Diagnóstico inicial de maturidade
+    </a>
+    <a href="/toolkit">
+      <span aria-hidden="true">⊞</span>Toolkit de implementação
+    </a>
+  </div>
+  <section class="framework land-section" id="framework" aria-labelledby="framework-title">
+    <div class="wrap">
+      <div class="framework-intro">
+        <p class="eyebrow">Framework BIO-IA™</p>
+        <h2 id="framework-title">
+          Três dimensões.
+          <br />
+          Uma visão integrada.
         </h2>
       </div>
-      <div class="journey-cards">
-        <article class="journey-card">
-          <span class="journey-icon" aria-hidden="true">
-            ▤
-          </span>
-          <h3>Biologia da IA</h3>
-          <p>Livro digital com o framework e sua aplicação prática.</p>
-          <p class="journey-price" data-journey-price hidden></p>
-          <a class="btn outline" href="#oferta" data-offer-cta>
-            <span data-offer-label>Sobre o lançamento</span>
-          </a>
-        </article>
-        <article class="journey-card journey-featured">
-          <span class="journey-icon" aria-hidden="true">
-            ⊞
-          </span>
-          <h3>Livro + Toolkit</h3>
-          <p>Conhecimento e instrumentos de implementação.</p>
-          <p class="journey-status">Oferta em avaliação</p>
-        </article>
-        <article class="journey-card" id="toolkit">
-          <span class="journey-icon" aria-hidden="true">
-            ◇
-          </span>
-          <h3>BIO-IA™ Toolkit</h3>
-          <p>Proposta de materiais e ferramentas para implementar o framework.</p>
-          <p class="journey-status">Disponibilidade a confirmar</p>
-        </article>
+      <div class="dimension-list">
+        {dimensions.map(({ name, color, text, question, example }) => (
+          <details class:list={['dimension', color]} name="dimensao">
+            <summary>
+              <h3>
+                <span aria-hidden="true">{name[0]} | </span>
+                {name}
+              </h3>
+              <span class="dimension-question">{question}</span>
+              <span class="disclosure" aria-hidden="true"></span>
+            </summary>
+            <div class="dimension-body">
+              <p>{text}</p>
+              <p>
+                <strong>Em um assistente que consulta documentos da empresa.</strong> {example}
+              </p>
+            </div>
+          </details>
+        ))}
       </div>
-      <ul class="journey-payments" role="list">
-        <li>Pagamento via Pix</li>
-        <li>Cartão de crédito</li>
-        <li>Envio por e-mail após confirmação</li>
-      </ul>
-    </section>
-    <section
-      class:list={['land-section wrap book-grid', { 'with-cover': cover }]}
-      id="livro"
-      aria-labelledby="book-title"
-    >
-      <div class="book-copy">
-        <p class="eyebrow">O livro</p>
-        <h2 id="book-title">Entenda a IA para além da resposta que aparece na tela.</h2>
-        <p class="book-description">
-          Em <em>Biologia da IA</em>, Mayla de Oliveira Lemos mostra como analisar um sistema de IA pelas suas
-          bases, pela forma como responde e pelo modo como é usado em uma organização.
-        </p>
-        <ul class="benefits" role="list">
-          <li class="base">
-            <strong>O que sustenta a IA?</strong>
-            <span>Identifique os dados e recursos de que um sistema depende.</span>
-          </li>
-          <li class="intelligence">
-            <strong>Como ela responde?</strong>
-            <span>Entenda o papel do modelo na produção das respostas.</span>
-          </li>
-          <li class="organization">
-            <strong>Como pôr em prática?</strong>
-            <span>Localize a supervisão humana e as decisões da equipe.</span>
-          </li>
-        </ul>
-        <a class="hero-link" href="#leitura">
-          Ver materiais de leitura <span class="link-arrow" aria-hidden="true"></span>
+    </div>
+  </section>
+  <section class="wrap reference-diagnosis" id="diagnostico" aria-labelledby="diagnosis-title">
+    <div class="diagnosis-visual" aria-hidden="true">
+      <div class="diagnosis-screen">
+        <div class="diagnosis-diagram">
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        <div class="diagnosis-lines">
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      </div>
+    </div>
+    <div class="diagnosis-copy">
+      <p class="eyebrow">Diagnóstico gratuito</p>
+      <h2 id="diagnosis-title">Como a IA está sendo adotada na sua organização?</h2>
+      <p>Faça uma autoavaliação inicial das três dimensões e identifique o que merece atenção.</p>
+    </div>
+    <a class="btn" href="/diagnostico">
+      Iniciar diagnóstico <span class="link-arrow" aria-hidden="true"></span>
+    </a>
+  </section>
+  <section class="wrap reference-journey" id="oferta" aria-labelledby="journey-title">
+    <div class="journey-title">
+      <h2 class="eyebrow" id="journey-title">
+        Escolha sua jornada
+      </h2>
+    </div>
+    <div class="journey-cards">
+      <article class="journey-card">
+        <span class="journey-icon" aria-hidden="true">
+          ▤
+        </span>
+        <h3>Biologia da IA</h3>
+        <p>Livro digital com o framework e sua aplicação prática.</p>
+        <p class="journey-price" data-journey-price hidden></p>
+        <a class="btn outline" href="/livro#oferta" data-offer-cta>
+          <span data-offer-label>Sobre o lançamento</span>
         </a>
-      </div>
-      {cover && (
-        <figure class="book-visual">
-          <img class="real-cover" src={cover} alt="Capa oficial de Biologia da IA" loading="lazy" />
-          <figcaption>
-            Biologia da IA <span>Livro digital</span>
-          </figcaption>
-        </figure>
-      )}
-    </section>
-    <section class="land-section wrap reading" id="leitura" aria-labelledby="reading-title">
-      <div class="reading-header">
-        <p class="eyebrow">Conheça o conteúdo</p>
-        <h2 id="reading-title">Por onde começar</h2>
-      </div>
-      <div class="resources">
-        <article class="resource">
-          <h3>Vídeo manifesto</h3>
-          {manifesto && captions ? (
-            <video controls preload="metadata" aria-label="Vídeo manifesto BIO-IA">
-              <source src={manifesto} type="video/mp4" />
-              <track kind="captions" src={captions} srclang="pt-BR" label="Português" default />
-            </video>
-          ) : (
-            <p>Em preparação.</p>
-          )}
-        </article>
-        <article class="resource">
-          <h3>Sumário</h3>
-          {summary ? (
-            <a href={summary}>
-              Ler o sumário <span class="link-arrow diagonal" aria-hidden="true"></span>
-            </a>
-          ) : (
-            <p>Em validação editorial.</p>
-          )}
-        </article>
-        <article class="resource">
-          <h3>Capítulo demonstrativo</h3>
-          {sample ? (
-            <a href={sample}>
-              Ler capítulo (PDF) <span class="link-arrow diagonal" aria-hidden="true"></span>
-            </a>
-          ) : (
-            <p>Em preparação.</p>
-          )}
-        </article>
-      </div>
-    </section>
-    <section class="author" id="autora" aria-labelledby="author-title">
-      <div class="wrap author-grid">
-        <p class="eyebrow">A autora</p>
-        <div class="stack">
-          <h2 id="author-title">Mayla de Oliveira Lemos</h2>
-          <p>
-            Autora de <em>Biologia da IA</em> e do framework BIO-IA™.
-          </p>
-        </div>
-      </div>
-    </section>
-    <section class="land-section wrap offer" id="oferta" aria-labelledby="offer-title">
-      <div class="offer-info stack">
-        <p class="eyebrow">Livro digital</p>
-        <h2 id="offer-title">Biologia da IA</h2>
-        <p id="offer-label" role="status">
-          Lançamento previsto para janeiro de 2027.
-        </p>
-        <p id="prelaunch-actions">As vendas ainda não abriram. O preço será divulgado após aprovação.</p>
-        <p class="offer-details">
-          Pagamento via Pix ou cartão. Você recebe o link para download por e-mail após a confirmação.
-        </p>
-        <form class="stack" id="order-form" hidden>
-          <label>
-            Nome completo <input name="name" maxlength="120" autocomplete="name" required />
-          </label>
-          <label>
-            E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
-          </label>
-          <label class="check">
-            <input name="terms" type="checkbox" required />
-            <span>
-              Aceito as <a href="/condicoes">condições comerciais</a> e li a{' '}
-              <a href="/privacidade">política de privacidade</a>.
-            </span>
-          </label>
-          <div class="actions">
-            <button class="btn" name="method" value="pix">
-              Comprar via Pix
-            </button>
-            <button class="btn outline" name="method" value="card">
-              Comprar com cartão
-            </button>
-          </div>
-        </form>
-        <p class="result" id="order-message" role="status"></p>
-        <div id="pix-details" class="stack notice" hidden>
-          <p>
-            Pedido <strong id="pix-id"></strong>
-          </p>
-          <p>
-            Valor <strong id="pix-value"></strong>
-          </p>
-          <p>
-            Chave Pix <strong id="pix-key"></strong>
-          </p>
-          <div class="actions">
-            <button class="btn outline" type="button" id="copy-pix">
-              Copiar chave
-            </button>
-            <button class="btn outline" type="button" id="copy-code" hidden>
-              Copiar código Pix
-            </button>
-          </div>
-          <img id="pix-qr" width="200" height="200" alt="QR Code Pix do pedido" hidden />
-          <a href="/pedido">Acompanhar pagamento</a>
-          <p id="pix-instructions">
-            Use a chave ou o QR Code no aplicativo do banco. Confira o beneficiário e o valor antes de pagar.
-            A equipe confere o crédito na conta antes de enviar o livro por e-mail. Guarde o código do pedido
-            para o suporte.
-          </p>
-        </div>
-      </div>
-      <div class="signup stack" id="novidades">
-        <h3>Acompanhe o lançamento</h3>
-        <p>Receba por e-mail a confirmação da abertura das vendas e novidades da BIO-IA™.</p>
-        <form class="stack" id="interest-form" hidden>
-          <label>
-            E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
-          </label>
-          <label class="check">
-            <input type="checkbox" name="consent" required />{' '}
-            <span>
-              Quero receber novidades por e-mail e li a <a href="/privacidade">política de privacidade</a>.
-            </span>
-          </label>
-          <div>
-            <button class="btn">Quero receber novidades</button>
-          </div>
-        </form>
-        <p id="interest-message" role="status">
-          O cadastro de interessados ainda não abriu.
-        </p>
-      </div>
-    </section>
-    <section class="section faq" id="suporte">
-      <div class="wrap split">
-        <div class="stack">
-          <p class="eyebrow">Suporte</p>
-          <h2>Perguntas frequentes</h2>
-          {support ? (
-            <p>
-              <a href={'mailto:' + support}>Falar com o suporte</a>
-            </p>
-          ) : (
-            <p>O canal de suporte será divulgado antes da abertura das vendas.</p>
-          )}
-        </div>
-        <div>
-          {faqs.map(([question, answer]) => (
-            <details name="faq">
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  </main>
-</Layout>
-<script src="../store.ts"></script>
+      </article>
+      <article class="journey-card journey-featured">
+        <span class="journey-icon" aria-hidden="true">
+          ⊞
+        </span>
+        <h3>Livro + Toolkit</h3>
+        <p>Conhecimento e instrumentos de implementação.</p>
+        <p class="journey-status">Oferta em avaliação</p>
+      </article>
+      <article class="journey-card" id="toolkit">
+        <span class="journey-icon" aria-hidden="true">
+          ◇
+        </span>
+        <h3>BIO-IA™ Toolkit</h3>
+        <p>Proposta de materiais e ferramentas para implementar o framework.</p>
+        <a class="btn outline" href="/toolkit">
+          Conhecer o Toolkit
+        </a>
+      </article>
+    </div>
+    <ul class="journey-payments" role="list">
+      <li>Pagamento via Pix</li>
+      <li>Cartão de crédito</li>
+      <li>Envio por e-mail após confirmação</li>
+    </ul>
+  </section>
+</SiteLayout>

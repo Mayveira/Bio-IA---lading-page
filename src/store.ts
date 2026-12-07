@@ -49,7 +49,7 @@ function report(element: HTMLElement, error: unknown) {
       : 'Serviço indisponível. Tente novamente em alguns instantes.';
 }
 
-function updateOfferLinks(text: string, target = '#oferta') {
+function updateOfferLinks(text: string, target = '/livro#oferta') {
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-offer-cta]')) {
     const label = link.querySelector('[data-offer-label]');
     if (label) label.textContent = text;
@@ -65,7 +65,6 @@ async function init() {
   const pixDetails = read('pix-details');
   const copyKey = read<HTMLButtonElement>('copy-pix');
   const copyCode = read<HTMLButtonElement>('copy-code');
-  const buttons = Array.from(orderForm.querySelectorAll<HTMLButtonElement>('button[name=method]'));
   let offer: Offer;
   try {
     offer = await api<Offer>('/api/offer');
@@ -74,7 +73,6 @@ async function init() {
   }
 
   if (offer.pix || offer.card) {
-    orderForm.hidden = false;
     updateOfferLinks('Comprar o livro');
     const journeyPrice = document.querySelector<HTMLElement>('[data-journey-price]');
     if (journeyPrice && offer.displayPrice) {
@@ -83,6 +81,14 @@ async function init() {
         : offer.displayPrice;
       journeyPrice.hidden = false;
     }
+  } else if (offer.interest) {
+    updateOfferLinks('Receber novidades', '/livro#novidades');
+  }
+  if (!orderForm || !interestForm) return;
+  const buttons = Array.from(orderForm.querySelectorAll<HTMLButtonElement>('button[name=method]'));
+
+  if (offer.pix || offer.card) {
+    orderForm.hidden = false;
     read('prelaunch-actions').hidden = true;
     read('offer-label').textContent = offer.sandbox
       ? `Homologação · ${offer.displayPrice} (valor de teste)`
@@ -162,7 +168,6 @@ async function init() {
   });
 
   if (offer.interest) {
-    if (!offer.pix && !offer.card) updateOfferLinks('Receber novidades', '#novidades');
     interestForm.hidden = false;
     interestMessage.textContent = '';
   }

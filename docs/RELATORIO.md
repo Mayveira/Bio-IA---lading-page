@@ -14,7 +14,7 @@
 
 ## Validação
 
-O build Astro gerou cinco rotas. A verificação TypeScript strict incluiu o frontend, Worker e função Pages. Seis testes integrados exercitaram D1 e R2 locais, autorização por JWT assinado de teste, Pix pendente e conferência manual, consulta simulada de cartão, webhook forjado e duplicado, QR, estornos, link expirado, reenvio, falha transitória de entrega e bloqueio de venda sem arquivo privado. Nove testes Chromium/axe verificaram responsividade nas larguras de 320, 390, 768 e 1440 px, links, navegação por teclado, formulários, consulta de pedidos e diagnóstico administrativo. O ambiente real do Asaas Sandbox, Brevo e Cloudflare Access continua pendente de provisionamento e credenciais de teste.
+O build Astro gerou dez rotas. A verificação TypeScript strict incluiu o frontend, Worker e função Pages. Seis testes integrados exercitaram D1 e R2 locais, autorização por JWT assinado de teste, Pix pendente e conferência manual, consulta simulada de cartão, webhook forjado e duplicado, QR, estornos, link expirado, reenvio, falha transitória de entrega e bloqueio de venda sem arquivo privado. Onze testes Chromium/axe verificaram responsividade nas larguras de 320, 390, 768 e 1440 px, links, navegação por teclado, formulários, consulta de pedidos e diagnóstico administrativo. O ambiente real do Asaas Sandbox, Brevo e Cloudflare Access continua pendente de provisionamento e credenciais de teste.
 
 ## Custos e operação
 

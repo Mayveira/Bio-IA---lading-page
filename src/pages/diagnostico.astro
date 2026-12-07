@@ -1,0 +1,69 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout title="Diagnóstico de IA | BIO-IA™">
+  <section class="wrap editorial-body" aria-labelledby="diagnosis-page">
+    <div class="editorial-lede">
+      <p class="eyebrow">Diagnóstico gratuito</p>
+      <h1 class="editorial-title" id="diagnosis-page">
+        Como a IA está sendo adotada na sua organização?
+      </h1>
+      <p class="editorial-subtitle">
+        Avalie um projeto pelas três dimensões da BIO-IA™ e identifique o próximo passo.
+      </p>
+    </div>
+    <div class="diagnosis-page" id="diagnostico">
+      <details class="diagnosis-details" open>
+        <summary class="btn">
+          Perguntas do diagnóstico <span class="link-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="diagnosis-questions">
+          <p>Marque as práticas que já acontecem de forma consistente. As escolhas ficam nesta página.</p>
+          <label class="diagnosis-question">
+            <input type="checkbox" />
+            <span>
+              <strong>Base.</strong> O objetivo do projeto e os dados necessários estão definidos?
+            </span>
+            <span class="diagnosis-next">
+              Comece alinhando o objetivo do projeto e as fontes de dados com a equipe.
+            </span>
+            <span class="diagnosis-established">
+              Revise periodicamente se o objetivo e os dados continuam adequados.
+            </span>
+          </label>
+          <label class="diagnosis-question">
+            <input type="checkbox" />
+            <span>
+              <strong>Inteligência.</strong> A equipe testa o modelo com situações reais antes de usá-lo?
+            </span>
+            <span class="diagnosis-next">
+              Reúna exemplos reais e defina critérios para avaliar as respostas.
+            </span>
+            <span class="diagnosis-established">
+              Amplie os testes para incluir casos difíceis e acompanhe os erros.
+            </span>
+          </label>
+          <label class="diagnosis-question">
+            <input type="checkbox" />
+            <span>
+              <strong>Organização.</strong> Há responsáveis pelas decisões e pela supervisão da IA?
+            </span>
+            <span class="diagnosis-next">
+              Defina quem acompanha a operação e quem decide quando intervir.
+            </span>
+            <span class="diagnosis-established">
+              Documente como os responsáveis revisam riscos e tratam incidentes.
+            </span>
+          </label>
+          <p class="diagnosis-note">
+            Autoavaliação exploratória. Os itens servem para orientar uma conversa sobre o projeto.
+          </p>
+        </div>
+      </details>
+    </div>
+    <a class="hero-link" href="/livro">
+      Conhecer o livro e aprofundar a análise
+    </a>
+  </section>
+</SiteLayout>

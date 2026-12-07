@@ -37,3 +37,7 @@ A demonstração de um assistente de documentos é um exemplo didático da landi
 ## Referência comercial
 
 A página segue a composição apresentada para BIO-IA™ com uma abertura em creme, detalhes dourados, três cartões do framework, um diagnóstico inicial e as opções de jornada. O diagnóstico é uma autoavaliação no navegador com sugestões por dimensão. Ele não persiste as respostas. A oferta do livro exibe o preço apenas quando a API habilita vendas. O Toolkit e o conjunto aparecem como propostas, sem valores ou links de compra. O visual da capa na abertura está identificado como provisório até o recebimento do arquivo original.
+
+## Navegação do site
+
+A inicial resume o framework, o diagnóstico e as opções de jornada. As páginas `/livro`, `/diagnostico`, `/toolkit`, `/autora` e `/faq` aprofundam os assuntos e compartilham navegação, rodapé e identidade visual. A navegação marca a página atual. O formulário de compra e o cadastro ficam em `/livro` e dependem do estado retornado pelo Worker. A consulta pós-pagamento permanece em `/pedido`.

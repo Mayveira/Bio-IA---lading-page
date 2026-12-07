@@ -1,0 +1,182 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { officialAsset as official } from '../official';
+const cover = official('capa.webp', 'capa.png', 'capa.jpg');
+const manifesto = official('manifesto.mp4');
+const captions = official('manifesto.pt.vtt');
+const summary = official('sumario.html');
+const sample = official('capitulo-demonstrativo.pdf');
+---
+
+<SiteLayout title="Biologia da IA | BIO-IA™">
+  <section
+    class:list={['land-section wrap book-grid', { 'with-cover': cover }]}
+    id="livro"
+    aria-labelledby="book-title"
+  >
+    <div class="book-copy">
+      <p class="eyebrow">Livro digital</p>
+      <h1 class="editorial-title" id="book-title">
+        Biologia da IA
+      </h1>
+      <p class="editorial-subtitle">Uma nova forma de compreender a inteligência artificial.</p>
+      <p class="book-description">
+        Em <em>Biologia da IA</em>, Mayla de Oliveira Lemos mostra como analisar um sistema de IA pelas suas
+        bases, pela forma como responde e pelo modo como é usado em uma organização.
+      </p>
+      <ul class="benefits" role="list">
+        <li class="base">
+          <strong>O que sustenta a IA?</strong>
+          <span>Identifique os dados e recursos de que um sistema depende.</span>
+        </li>
+        <li class="intelligence">
+          <strong>Como ela responde?</strong>
+          <span>Entenda o papel do modelo na produção das respostas.</span>
+        </li>
+        <li class="organization">
+          <strong>Como pôr em prática?</strong>
+          <span>Localize a supervisão humana e as decisões da equipe.</span>
+        </li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="#oferta">
+          Sobre o lançamento
+        </a>
+        <a class="hero-link" href="#leitura">
+          Ver materiais de leitura <span class="link-arrow" aria-hidden="true"></span>
+        </a>
+      </div>
+    </div>
+    {cover && (
+      <figure class="book-visual">
+        <img class="real-cover" src={cover} alt="Capa oficial de Biologia da IA" loading="lazy" />
+        <figcaption>
+          Biologia da IA <span>Livro digital</span>
+        </figcaption>
+      </figure>
+    )}
+  </section>
+  <section class="land-section wrap reading" id="leitura" aria-labelledby="reading-title">
+    <div class="reading-header">
+      <p class="eyebrow">Conheça o conteúdo</p>
+      <h2 id="reading-title">Por onde começar</h2>
+    </div>
+    <div class="resources">
+      <article class="resource">
+        <h3>Vídeo manifesto</h3>
+        {manifesto && captions ? (
+          <video controls preload="metadata" aria-label="Vídeo manifesto BIO-IA">
+            <source src={manifesto} type="video/mp4" />
+            <track kind="captions" src={captions} srclang="pt-BR" label="Português" default />
+          </video>
+        ) : (
+          <p>Em preparação.</p>
+        )}
+      </article>
+      <article class="resource">
+        <h3>Sumário</h3>
+        {summary ? (
+          <a href={summary}>
+            Ler o sumário <span class="link-arrow diagonal" aria-hidden="true"></span>
+          </a>
+        ) : (
+          <p>Em validação editorial.</p>
+        )}
+      </article>
+      <article class="resource">
+        <h3>Capítulo demonstrativo</h3>
+        {sample ? (
+          <a href={sample}>
+            Ler capítulo (PDF) <span class="link-arrow diagonal" aria-hidden="true"></span>
+          </a>
+        ) : (
+          <p>Em preparação.</p>
+        )}
+      </article>
+    </div>
+  </section>
+  <section class="land-section wrap offer" id="oferta" aria-labelledby="offer-title">
+    <div class="offer-info stack">
+      <p class="eyebrow">Livro digital</p>
+      <h2 id="offer-title">Biologia da IA</h2>
+      <p id="offer-label" role="status">
+        Lançamento previsto para janeiro de 2027.
+      </p>
+      <p id="prelaunch-actions">As vendas ainda não abriram. O preço será divulgado após aprovação.</p>
+      <p class="offer-details">
+        Pagamento via Pix ou cartão. Você recebe o link para download por e-mail após a confirmação.
+      </p>
+      <form class="stack" id="order-form" hidden>
+        <label>
+          Nome completo <input name="name" maxlength="120" autocomplete="name" required />
+        </label>
+        <label>
+          E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
+        </label>
+        <label class="check">
+          <input name="terms" type="checkbox" required />
+          <span>
+            Aceito as <a href="/condicoes">condições comerciais</a> e li a{' '}
+            <a href="/privacidade">política de privacidade</a>.
+          </span>
+        </label>
+        <div class="actions">
+          <button class="btn" name="method" value="pix">
+            Comprar via Pix
+          </button>
+          <button class="btn outline" name="method" value="card">
+            Comprar com cartão
+          </button>
+        </div>
+      </form>
+      <p class="result" id="order-message" role="status"></p>
+      <div id="pix-details" class="stack notice" hidden>
+        <p>
+          Pedido <strong id="pix-id"></strong>
+        </p>
+        <p>
+          Valor <strong id="pix-value"></strong>
+        </p>
+        <p>
+          Chave Pix <strong id="pix-key"></strong>
+        </p>
+        <div class="actions">
+          <button class="btn outline" type="button" id="copy-pix">
+            Copiar chave
+          </button>
+          <button class="btn outline" type="button" id="copy-code" hidden>
+            Copiar código Pix
+          </button>
+        </div>
+        <img id="pix-qr" width="200" height="200" alt="QR Code Pix do pedido" hidden />
+        <a href="/pedido">Acompanhar pagamento</a>
+        <p id="pix-instructions">
+          Use a chave ou o QR Code no aplicativo do banco. Confira o beneficiário e o valor antes de pagar. A
+          equipe confere o crédito na conta antes de enviar o livro por e-mail. Guarde o código do pedido para
+          o suporte.
+        </p>
+      </div>
+    </div>
+    <div class="signup stack" id="novidades">
+      <h3>Acompanhe o lançamento</h3>
+      <p>Receba por e-mail a confirmação da abertura das vendas e novidades da BIO-IA™.</p>
+      <form class="stack" id="interest-form" hidden>
+        <label>
+          E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
+        </label>
+        <label class="check">
+          <input type="checkbox" name="consent" required />{' '}
+          <span>
+            Quero receber novidades por e-mail e li a <a href="/privacidade">política de privacidade</a>.
+          </span>
+        </label>
+        <div>
+          <button class="btn">Quero receber novidades</button>
+        </div>
+      </form>
+      <p id="interest-message" role="status">
+        O cadastro de interessados ainda não abriu.
+      </p>
+    </div>
+  </section>
+</SiteLayout>

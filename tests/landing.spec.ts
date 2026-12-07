@@ -9,7 +9,9 @@ for (const width of [320, 390, 768, 1440]) {
     );
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('E se a IA tivesse uma anatomia?');
-    await expect(page.getByText('As vendas ainda não abriram.', { exact: false })).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'O livro' }),
+    ).toHaveAttribute('href', '/livro');
     await expect(page.getByRole('button', { name: 'Comprar via Pix' })).toHaveCount(0);
     await expect(page.locator('#framework summary').filter({ hasText: 'Inteligência' })).toBeVisible();
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
@@ -31,10 +33,26 @@ test('âncoras, páginas e navegação por teclado', async ({ page, request }) =
     .locator('a[href]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
     const url = new URL(href, page.url());
-    if (url.hash) await expect(page.locator(url.hash)).toHaveCount(1);
-    else if (url.origin === new URL(page.url()).origin) expect((await request.get(url.href)).ok()).toBe(true);
+    if (url.origin !== new URL(page.url()).origin) continue;
+    if (url.pathname === new URL(page.url()).pathname && url.hash) {
+      await expect(page.locator(url.hash)).toHaveCount(1);
+    } else {
+      const response = await request.get(url.href);
+      expect(response.ok()).toBe(true);
+      if (url.hash) expect(await response.text()).toContain(`id="${url.hash.slice(1)}"`);
+    }
   }
-  for (const path of ['/privacidade', '/condicoes', '/admin', '/pedido']) {
+  for (const path of [
+    '/livro',
+    '/diagnostico',
+    '/toolkit',
+    '/autora',
+    '/faq',
+    '/privacidade',
+    '/condicoes',
+    '/admin',
+    '/pedido',
+  ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   }
@@ -73,8 +91,10 @@ test('oferta habilitada e cadastro chamam a API com versões exibidas', async ({
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Comprar o livro' }).first()).toHaveAttribute(
     'href',
-    '#oferta',
+    '/livro#oferta',
   );
+  await page.getByRole('link', { name: 'Comprar o livro' }).first().click();
+  await expect(page).toHaveURL(/livro#oferta$/);
   const form = page.locator('#order-form');
   await form.getByLabel('Nome completo').fill('Compradora Teste');
   await form.getByLabel('E-mail').fill('buyer@example.test');
@@ -99,7 +119,7 @@ test('exemplo navegável por teclado e CTA ajustado ao cadastro', async ({ page 
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Receber novidades' }).first()).toHaveAttribute(
     'href',
-    '#novidades',
+    '/livro#novidades',
   );
   const options = page.locator('#framework summary');
   await options.nth(0).focus();
@@ -166,14 +186,45 @@ test('diagnóstico local orienta por dimensão e planos futuros ficam sem preço
   );
   await page.goto('/');
   await page.getByRole('link', { name: 'Fazer diagnóstico gratuito' }).click();
+  await expect(page).toHaveURL(/diagnostico$/);
+  await expect(
+    page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Diagnóstico' }),
+  ).toHaveAttribute('aria-current', 'page');
   const diagnosis = page.locator('#diagnostico');
-  await diagnosis.locator('summary').click();
   const next = diagnosis.getByText('Comece alinhando o objetivo', { exact: false });
   const established = diagnosis.getByText('Revise periodicamente', { exact: false });
   await expect(next).toBeVisible();
   await diagnosis.getByRole('checkbox').first().check();
   await expect(established).toBeVisible();
   await expect(next).toBeHidden();
-  await expect(page.getByText('Oferta em avaliação')).toBeVisible();
+  await page
+    .getByRole('navigation', { name: 'Menu principal' })
+    .getByRole('link', { name: 'Toolkit' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('BIO-IA™ Toolkit');
+  await expect(page.getByText('Disponibilidade a confirmar')).toBeVisible();
   await expect(page.locator('[data-journey-price]')).toBeHidden();
+});
+
+test('páginas editoriais têm navegação ativa e acessível no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.route('**/api/offer', (route) =>
+    route.fulfill({ json: { pix: false, card: false, interest: false } }),
+  );
+  for (const [name, route] of [
+    ['O livro', '/livro'],
+    ['Diagnóstico', '/diagnostico'],
+    ['Toolkit', '/toolkit'],
+    ['A autora', '/autora'],
+    ['Dúvidas', '/faq'],
+  ]) {
+    await page.goto(route);
+    await expect(
+      page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name, exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(
+      (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations,
+    ).toEqual([]);
+  }
 });
