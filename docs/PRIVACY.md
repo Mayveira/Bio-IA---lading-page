@@ -1,0 +1,7 @@
+# Privacidade do Discover
+
+O questionário e o resultado gratuito não pedem nome ou e-mail. Sem solicitação de relatório, as respostas ficam na memória do navegador. Em homologação sem relatório, não há encaminhamento de respostas. Quando a pessoa pede o PDF, nome, e-mail e respostas são enviados por POST ao Worker para cálculo e entrega. O Turnstile verifica a solicitação e o Brevo recebe o anexo por e-mail. Esses fornecedores precisam constar da política publicada.
+
+A caixa de novidades começa desmarcada. O pedido de relatório continua disponível sem aceitar marketing. O consentimento informado grava apenas e-mail, versão e data em D1. O e-mail entra na lista dedicada do Discover no Brevo somente se a pessoa optar por isso. Configure descadastro e uma rotina de atendimento, retenção e exclusão em D1 e Brevo antes de ativar campanhas. O cartão de compartilhamento contém apenas o perfil publicado pela ação do participante.
+
+As métricas são opt-in na configuração técnica da plataforma e ficam desligadas por padrão. São agregadas por dia, trilha e etapa, com volume de tentativas limitado. Os registros transitórios de limitação seguem a política técnica do Worker. A atribuição de pedidos pelo link de oferta não usa respostas do diagnóstico ou identificadores de acompanhamento.

@@ -3,7 +3,14 @@ interface Bindings {
   ASSETS: Fetcher;
 }
 
-const policyRoutes = new Set(['/api/offer', '/api/orders', '/api/interest', '/api/admin/readiness']);
+const policyRoutes = new Set([
+  '/api/offer',
+  '/api/orders',
+  '/api/interest',
+  '/api/admin/readiness',
+  '/api/discover/report',
+  '/api/discover/report-settings',
+]);
 
 export const onRequest: PagesFunction<Bindings> = async ({ request, env }) => {
   const headers = new Headers(request.headers);

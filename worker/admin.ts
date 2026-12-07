@@ -1,9 +1,11 @@
 import { admin, body, epoch, HttpError, json, sameOrigin, uuid } from './core';
+import { discoverMetrics } from './discover';
 import { readiness } from './readiness';
 import type { Env, Order } from './core';
 
 export async function adminRoute(request: Request, env: Env, url: URL) {
   const actor = await admin(request, env);
+  if (request.method === 'GET' && url.pathname === '/api/admin/discover/metrics') return discoverMetrics(env);
   if (request.method === 'GET' && url.pathname === '/api/admin/readiness')
     return json(await readiness(request, env));
   if (request.method === 'GET' && url.pathname === '/api/admin/orders') {

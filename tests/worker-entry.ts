@@ -1,3 +1,5 @@
+import { approvedQuestionnaire } from '../src/discover/content';
+import { evaluate, profileFor, validateAnswers } from '../src/discover/scoring';
 import { onRequest as pagesProxy } from '../functions/api/[[path]]';
 import worker from '../worker/index';
 import { pixCode, pixDetails } from '../worker/pix';
@@ -6,6 +8,16 @@ import type { Env } from '../worker/core';
 export default {
   fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/__test_discover_scores') {
+      return request.json<{ answers: unknown }>().then(({ answers }) => {
+        const bank = approvedQuestionnaire.items;
+        if (!validateAnswers(answers, bank, 'individual')) return new Response(null, { status: 400 });
+        return Response.json({
+          assessment: evaluate(bank, 'individual', answers),
+          boundaries: [0, 19, 20, 39, 40, 59, 60, 79, 80, 100].map(profileFor),
+        });
+      });
+    }
     if (pathname.startsWith('/__test_launch/')) {
       const url = new URL(request.url);
       url.pathname = pathname.slice('/__test_launch'.length);
@@ -29,7 +41,9 @@ export default {
                 privacy: mode ? privacy : null,
               }),
           },
-          COMMERCE: { fetch: async (incoming: Parameters<typeof worker.fetch>[0]) => worker.fetch(incoming, production) },
+          COMMERCE: {
+            fetch: async (incoming: Parameters<typeof worker.fetch>[0]) => worker.fetch(incoming, production),
+          },
         },
       } as unknown as Parameters<typeof pagesProxy>[0]);
     }

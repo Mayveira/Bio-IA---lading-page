@@ -1,0 +1,141 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { approvedQuestionnaire, tracks, validBank } from '../discover/content';
+import '../styles/discover.css';
+const approved = !!approvedQuestionnaire && validBank(approvedQuestionnaire.items);
+const demo = import.meta.env.PUBLIC_DISCOVER_PREVIEW === 'true';
+const metrics = import.meta.env.PUBLIC_DISCOVER_METRICS_ENABLED === 'true';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<SiteLayout title="BIO-IA™ Discover">
+  <div
+    class="wrap editorial-body discover"
+    id="discover"
+    data-demo={demo ? 'true' : 'false'}
+    data-sitekey={siteKey}
+    data-metrics={metrics ? 'true' : 'false'}
+  >
+    <div class="editorial-lede">
+      <p class="eyebrow">BIO-IA™ Discover</p>
+      <h1 class="editorial-title">Qual é o seu próximo passo com IA?</h1>
+      <p class="editorial-subtitle">
+        Explore seu perfil individual ou avalie a maturidade de um projeto ou equipe em Base, Inteligência e
+        Organização.
+      </p>
+      <p>Receba a devolutiva gratuita na hora. Autoavaliação orientativa, sem certificação.</p>
+      {demo && <p class="notice">Prévia de homologação. O envio de relatórios está desativado.</p>}
+    </div>
+    {approved || demo ? (
+      <>
+        <section id="discover-choice" aria-labelledby="discover-choice-heading">
+          <h2 id="discover-choice-heading" tabindex="-1">
+            Escolha o diagnóstico
+          </h2>
+          <div class="discover-cards">
+            {tracks.map((track) => (
+              <article class="discover-card">
+                <h3>{track.title}</h3>
+                <p>{track.description}</p>
+                <button type="button" class="btn" data-track={track.id}>
+                  Iniciar {track.title.toLowerCase()}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+        <form id="discover-form" class="discover-card" hidden>
+          <p id="discover-stage"></p>
+          <label for="discover-progress" id="discover-count">
+            0 de 15 respostas
+          </label>
+          <progress id="discover-progress" value="0" max="15"></progress>
+          <h2 id="discover-dimension" tabindex="-1"></h2>
+          <div id="discover-questions" class="discover-items"></div>
+          <div class="actions">
+            <button id="discover-back" class="btn outline" type="button">
+              Voltar
+            </button>
+            <button id="discover-next" class="btn">
+              Avançar
+            </button>
+          </div>
+        </form>
+        <section id="discover-result" class="stack" aria-labelledby="discover-title" hidden>
+          <h2 id="discover-title" tabindex="-1">
+            Seu resultado BIO-IA™
+          </h2>
+          <p id="discover-score"></p>
+          <p id="discover-description"></p>
+          <p id="discover-priority"></p>
+          <div class="discover-map" id="discover-radar"></div>
+          <div class="discover-cards discover-result-cards" id="discover-dimensions"></div>
+          <h3>Jornada de leitura</h3>
+          <ol id="discover-reading"></ol>
+          <div class="actions">
+            <button id="discover-share" type="button" class="btn outline">
+              Compartilhar perfil
+            </button>
+            <button id="discover-review" type="button" class="btn outline">
+              Rever respostas
+            </button>
+          </div>
+          <p id="discover-feedback" role="status"></p>
+          {!demo && siteKey && (
+            <details class="discover-report" hidden>
+              <summary>Solicitar relatório detalhado</summary>
+              <form id="discover-report" class="discover-card">
+                <p>Receba o PDF no e-mail informado. O cadastro para comunicações é opcional.</p>
+                <label>
+                  Nome <input name="name" maxlength="100" autocomplete="name" required />
+                </label>
+                <label>
+                  E-mail <input name="email" type="email" maxlength="254" autocomplete="email" required />
+                </label>
+                <label class="check" id="discover-marketing" hidden>
+                  <input name="marketing" type="checkbox" /> Quero receber novidades da BIO-IA™ por e-mail.
+                </label>
+                <a href="/privacidade">Política de privacidade</a>
+                <div id="discover-turnstile"></div>
+                <div>
+                  <button class="btn" type="submit">
+                    Enviar relatório
+                  </button>
+                </div>
+                <p id="discover-send-status" role="status"></p>
+              </form>
+            </details>
+          )}
+          <div class="discover-cards">
+            <article class="discover-card">
+              <h3>Biologia da IA</h3>
+              <p>Leia sobre as três dimensões e sua relação com a adoção de IA.</p>
+              <a class="hero-link" href="/livro?origem=discover#oferta" data-discover-link="book_click">
+                Ver oferta do livro
+              </a>
+            </article>
+            <article class="discover-card">
+              <h3>BIO-IA™ Toolkit</h3>
+              <p>Conheça a proposta de ferramentas para aplicar o framework.</p>
+              <a class="hero-link" href="/toolkit" data-discover-link="toolkit_click">
+                Conhecer o Toolkit
+              </a>
+            </article>
+          </div>
+        </section>
+        <a href="/diagnostico" class="hero-link">
+          Abrir a autoavaliação inicial
+        </a>
+        <noscript>
+          <p>Ative o JavaScript para responder e ver o resultado.</p>
+        </noscript>
+      </>
+    ) : (
+      <div class="notice">
+        <p>Os questionários do Discover aguardam publicação. O diagnóstico inicial continua disponível.</p>
+        <a href="/diagnostico">Abrir a autoavaliação inicial</a>
+      </div>
+    )}
+  </div>
+</SiteLayout>
+<script src="../discover/form.ts"></script>

@@ -29,3 +29,10 @@
 - Em `/admin`, conferir que somente a conta autorizada acessa o diagnóstico.
 - Remover ou esvaziar o PDF fictício em R2 e verificar que as compras ficam indisponíveis, mesmo com as credenciais de teste configuradas.
 - Restaurar o arquivo e validar a retomada da oferta no ambiente de teste. O diagnóstico verifica existência e tamanho. O teste de abertura do PDF e os testes dos fornecedores continuam necessários.
+
+### Discover
+- Conferir os 30 enunciados transcritos, agrupamento 5×3 e capítulos com a referência editorial.
+- Exercitar mínimo, máximo, fronteiras, empates e exclusão de respostas não aplicáveis.
+- Verificar as duas trilhas, etapas incompletas, revisão, teclado, layout móvel, resultado antes do formulário e cartão.
+- Simular Turnstile inválido, falha no Brevo, entrega de PDF, aceite comercial independente e métricas agregadas. Verificar atribuição de compra apenas após confirmação.
+- Em homologação remota, validar CSP do Pages, hostname/action do Turnstile, PDF em pelo menos dois clientes de e-mail, acessibilidade manual e limites de CPU/volume.

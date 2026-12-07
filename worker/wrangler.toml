@@ -10,6 +10,7 @@ MODE = "homologacao"
 SALES_ENABLED = "false"
 PIX_ENABLED = "false"
 CARD_ENABLED = "true"
+DISCOVER_METRICS_ENABLED = "false"
 BOOK_KEY = "biologia-da-ia.pdf"
 MAX_INSTALLMENTS = "1"
 

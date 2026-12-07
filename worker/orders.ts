@@ -45,7 +45,7 @@ export async function createOrder(request: Request, env: Env) {
   }
   const inserted = await env.DB.prepare(
     `INSERT OR IGNORE INTO orders
-    (id,name,email,product,amount,method,terms_version,privacy_version,created_at) VALUES (?,?,?,?,?,?,?,?,?)`,
+    (id,name,email,product,amount,method,terms_version,privacy_version,created_at,source) VALUES (?,?,?,?,?,?,?,?,?,?)`,
   )
     .bind(
       id,
@@ -57,6 +57,7 @@ export async function createOrder(request: Request, env: Env) {
       offer.termsVersion,
       offer.privacyVersion,
       epoch(),
+      input.source === 'discover' ? 'discover' : null,
     )
     .run();
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first<Order>();

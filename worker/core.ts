@@ -5,6 +5,8 @@ export interface Env {
   BOOKS: R2Bucket;
   MODE?: string;
   SALES_ENABLED?: string;
+  TURNSTILE_SECRET?: string;
+  DISCOVER_METRICS_ENABLED?: string;
   PIX_ENABLED?: string;
   CARD_ENABLED?: string;
   PRICE_CENTS?: string;
@@ -19,6 +21,7 @@ export interface Env {
   BREVO_KEY?: string;
   BREVO_SENDER?: string;
   BREVO_LIST?: string;
+  BREVO_DISCOVER_LIST?: string;
   BOOK_KEY?: string;
   DOWNLOAD_SECRET?: string;
   ACCESS_TEAM?: string;

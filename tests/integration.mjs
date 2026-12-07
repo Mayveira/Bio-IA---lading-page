@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PDFDocument } from 'pdf-lib';
 import { after, before, test } from 'node:test';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { Miniflare, convertV4MiniflareOptions, Response } from 'miniflare';
@@ -41,6 +42,9 @@ const bindings = {
   BREVO_KEY: 'brevo-mock',
   BREVO_SENDER: 'test@example.test',
   BREVO_LIST: '12',
+  BREVO_DISCOVER_LIST: '15',
+  TURNSTILE_SECRET: 'turnstile-mock',
+  DISCOVER_METRICS_ENABLED: 'true',
 };
 
 before(async () => {
@@ -98,6 +102,15 @@ before(async () => {
           const payment = [...availablePayments.values()].flat().find((candidate) => candidate.id === id);
           return payment ? Response.json(payment) : new Response(null, { status: 404 });
         }
+        if (url.host === 'challenges.cloudflare.com' && url.pathname === '/turnstile/v0/siteverify') {
+          const fields = new URLSearchParams(await request.text());
+          assert.equal(fields.get('secret'), bindings.TURNSTILE_SECRET);
+          return Response.json({
+            success: fields.get('response') === 'valid-test',
+            hostname: new URL(origin).hostname,
+            action: 'discover_report',
+          });
+        }
         if (url.host === 'api.brevo.com' && url.pathname === '/v3/smtp/email') {
           assert.equal(request.headers.get('api-key'), bindings.BREVO_KEY);
           if (failure) return Response.json({ code: 'temporary' }, { status: 503 });
@@ -114,7 +127,11 @@ before(async () => {
   );
   // Legacy option adapter keeps the test harness configuration compact.
   db = await mf.getD1Database('DB');
-  const migration = await readFile('worker/migrations/0001_initial.sql', 'utf8');
+  const migration = (
+    await Promise.all(
+      ['0001_initial.sql', '0002_discover.sql'].map((file) => readFile('worker/migrations/' + file, 'utf8')),
+    )
+  ).join('\n');
   await db.batch(
     migration
       .split(';')
@@ -266,7 +283,7 @@ test('Pix pendente exige privilégio, conciliação e referência bancária úni
 });
 
 test('Asaas simulado confirma parcelas pelo valor consultado e revoga ao estornar', async () => {
-  const data = order('card');
+  const data = order('card', { source: 'discover' });
   const created = await call('/api/orders', data);
   assert.equal(created.status, 201);
   assert.equal(
@@ -412,4 +429,109 @@ test('produção ignora cabeçalhos do cliente e exige políticas do build antes
   const notPublished = await call('/__test_launch/api/orders', card, headers);
   assert.equal(notPublished.status, 503);
   assert.equal(await status(card.id), null);
+});
+
+const discoverAnswers = (value) =>
+  Object.fromEntries(
+    ['base', 'intelligence', 'organization'].flatMap((dimension) =>
+      [0, 1, 2, 3, 4].map((index) => [dimension + '-' + index, value]),
+    ),
+  );
+
+test('Discover valida faixa, fronteiras, empate e respostas não aplicáveis', async () => {
+  const score = async (answers) => (await call('/__test_discover_scores', { answers })).json();
+  const low = await score(discoverAnswers('0'));
+  assert.equal(low.assessment.total, 0);
+  assert.equal(low.assessment.profile, 'Explorador');
+  assert.deepEqual(low.assessment.priorities, ['base', 'intelligence', 'organization']);
+  assert.deepEqual(low.boundaries, [
+    'Explorador',
+    'Explorador',
+    'Aprendiz',
+    'Aprendiz',
+    'Conector',
+    'Conector',
+    'Integrador',
+    'Integrador',
+    'Estrategista',
+    'Estrategista',
+  ]);
+  assert.equal((await score(discoverAnswers('4'))).assessment.total, 100);
+  assert.equal(
+    (await score({ ...discoverAnswers('4'), 'base-0': 'na', 'base-1': 'na' })).assessment.total,
+    100,
+  );
+  const partial = await score({ ...discoverAnswers('4'), 'base-0': 'na', 'base-1': 'na', 'base-2': 'na' });
+  assert.equal(partial.assessment.results[0].score, null);
+  assert.equal(partial.assessment.total, null);
+  assert.deepEqual(partial.assessment.priorities, ['base']);
+  assert.equal(
+    (await call('/__test_discover_scores', { answers: { ...discoverAnswers('4'), 'base-0': '5' } })).status,
+    400,
+  );
+});
+
+test('Discover valida Turnstile, recupera falhas, entrega PDF e separa marketing e métricas', async () => {
+  const settings = await (await call('/api/discover/report-settings')).json();
+  assert.equal(settings.available, true);
+  const request = {
+    requestId: crypto.randomUUID(),
+    name: 'João da Silva',
+    email: 'discover@example.test',
+    track: 'individual',
+    token: 'valid-test',
+    version: 'bio-ia-1',
+    privacyVersion: 'teste-1',
+    answers: discoverAnswers('3'),
+    marketing: false,
+  };
+  const beforeEmails = emails.length;
+  const beforeContacts = contacts.length;
+  assert.equal((await call('/api/discover/report', { ...request, token: 'bad' })).status, 400);
+  assert.equal(emails.length, beforeEmails);
+  failure = true;
+  assert.equal((await call('/api/discover/report', request)).status, 502);
+  failure = false;
+  assert.deepEqual(await (await call('/api/discover/report', request)).json(), {
+    ok: true,
+    marketing: false,
+  });
+  assert.equal(contacts.length, beforeContacts);
+  const attachment = emails.at(-1).attachment[0];
+  const pdf = await PDFDocument.load(Buffer.from(attachment.content, 'base64'));
+  assert.equal(pdf.getTitle(), 'BIO-IA Discover');
+  assert.ok(pdf.getPageCount() >= 1);
+  assert.equal(attachment.name, 'BIO-IA-Discover.pdf');
+  assert.deepEqual(
+    await (
+      await call('/api/discover/report', { ...request, requestId: crypto.randomUUID(), marketing: true })
+    ).json(),
+    { ok: true, marketing: true },
+  );
+  assert.equal(contacts.length, beforeContacts + 1);
+  assert.deepEqual(contacts.at(-1).listIds, [15]);
+  assert.equal(
+    (
+      await db
+        .prepare('SELECT consent_version FROM discover_marketing_consents WHERE email=?')
+        .bind(request.email)
+        .first()
+    ).consent_version,
+    'teste-1',
+  );
+  assert.equal(
+    (await call('/api/discover/events', { event: 'start', track: 'individual', step: 1 })).status,
+    200,
+  );
+  assert.equal(
+    (await call('/api/discover/events', { event: 'purchase', track: 'individual', step: 1 })).status,
+    400,
+  );
+  assert.equal((await call('/api/admin/discover/metrics')).status, 401);
+  const metrics = await (await call('/api/admin/discover/metrics', undefined, admin)).json();
+  assert.ok(metrics.events.some((row) => row.event === 'lead_registered'));
+  assert.ok(
+    metrics.confirmedStoreOrders.some((row) => row.from_discover === 1 && row.total >= row.from_discover),
+  );
+  assert.equal(JSON.stringify(metrics).includes(request.email), false);
 });

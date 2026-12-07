@@ -114,6 +114,7 @@ async function init() {
       termsVersion: offer.termsVersion,
       privacyVersion: offer.privacyVersion,
       amount: offer.amount,
+      source: new URLSearchParams(location.search).get('origem') === 'discover' ? 'discover' : undefined,
     };
     const signature = JSON.stringify(data);
     if (attempt?.signature !== signature) attempt = { signature, id: crypto.randomUUID() };

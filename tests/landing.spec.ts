@@ -190,11 +190,7 @@ test('diagnóstico local orienta por dimensão e planos futuros ficam sem preço
     route.fulfill({ json: { pix: false, card: false, interest: false } }),
   );
   await page.goto('/');
-  await page.getByRole('link', { name: 'Fazer diagnóstico gratuito' }).click();
-  await expect(page).toHaveURL(/diagnostico$/);
-  await expect(
-    page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Diagnóstico' }),
-  ).toHaveAttribute('aria-current', 'page');
+  await page.goto('/diagnostico');
   const diagnosis = page.locator('#diagnostico');
   const fields = await diagnosis.getByRole('combobox').all();
   expect(fields).toHaveLength(12);
@@ -227,7 +223,7 @@ test('páginas editoriais têm navegação ativa e acessível no celular', async
   );
   for (const [name, route] of [
     ['O livro', '/livro'],
-    ['Diagnóstico', '/diagnostico'],
+    ['Diagnóstico', '/discover'],
     ['Toolkit', '/toolkit'],
     ['A autora', '/autora'],
     ['Dúvidas', '/faq'],
