@@ -41,3 +41,5 @@ A página segue a composição apresentada para BIO-IA™ com uma abertura em cr
 ## Navegação do site
 
 A inicial resume o framework, o diagnóstico e as opções de jornada. As páginas `/livro`, `/diagnostico`, `/toolkit`, `/autora` e `/faq` aprofundam os assuntos e compartilham navegação, rodapé e identidade visual. A navegação marca a página atual. O formulário de compra e o cadastro ficam em `/livro` e dependem do estado retornado pelo Worker. A consulta pós-pagamento permanece em `/pedido`.
+
+A capa em creme ganha contraste sobre um painel verde-floresta na página inicial e na página do livro. O componente compartilha a mesma moldura, preserva a proporção do arquivo original e aceita WebP, PNG ou JPEG. Enquanto o arquivo não estiver no projeto, o painel exibe uma capa provisória identificada.

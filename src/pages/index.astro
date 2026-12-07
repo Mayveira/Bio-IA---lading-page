@@ -1,6 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { officialAsset as official } from '../official';
+import BookCover from '../components/BookCover.astro';
 const dimensions = [
   {
     name: 'Base',
@@ -27,8 +27,6 @@ const dimensions = [
     text: 'A arquitetura, os processos, as integrações e os agentes que colocam o sistema em operação.',
   },
 ];
-const cover = official('capa.webp', 'capa.png', 'capa.jpg');
-const keyVisual = official('key-visual.webp', 'key-visual.png', 'key-visual.jpg', 'key-visual.svg');
 ---
 
 <SiteLayout title="Biologia da IA | BIO-IA™">
@@ -57,34 +55,7 @@ const keyVisual = official('key-visual.webp', 'key-visual.png', 'key-visual.jpg'
           </a>
         </div>
       </div>
-      <figure class="reference-hero-art">
-        <div class="reference-waves" aria-hidden="true">
-          <i></i>
-          <i></i>
-          <i></i>
-        </div>
-        {keyVisual ? (
-          <img class="reference-key" src={keyVisual} alt="Arte oficial BIO-IA™" fetchpriority="high" />
-        ) : cover ? (
-          <img
-            class="reference-cover"
-            src={cover}
-            alt="Capa oficial de Biologia da IA"
-            fetchpriority="high"
-          />
-        ) : (
-          <div class="reference-cover reference-cover-placeholder">
-            <small>Mayla de Oliveira Lemos</small>
-            <span class="reference-cover-title">
-              Biologia
-              <br />
-              da IA
-            </span>
-            <span class="reference-cover-mark" aria-hidden="true"></span>
-            <span class="reference-cover-caption">Capa oficial em preparação</span>
-          </div>
-        )}
-      </figure>
+      <BookCover hero />
     </div>
   </section>
   <div class="wrap reference-benefits">

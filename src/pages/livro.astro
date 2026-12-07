@@ -1,7 +1,7 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { officialAsset as official } from '../official';
-const cover = official('capa.webp', 'capa.png', 'capa.jpg');
+import BookCover from '../components/BookCover.astro';
 const manifesto = official('manifesto.mp4');
 const captions = official('manifesto.pt.vtt');
 const summary = official('sumario.html');
@@ -9,11 +9,7 @@ const sample = official('capitulo-demonstrativo.pdf');
 ---
 
 <SiteLayout title="Biologia da IA | BIO-IA™">
-  <section
-    class:list={['land-section wrap book-grid', { 'with-cover': cover }]}
-    id="livro"
-    aria-labelledby="book-title"
-  >
+  <section class="land-section wrap book-grid with-cover" id="livro" aria-labelledby="book-title">
     <div class="book-copy">
       <p class="eyebrow">Livro digital</p>
       <h1 class="editorial-title" id="book-title">
@@ -47,14 +43,7 @@ const sample = official('capitulo-demonstrativo.pdf');
         </a>
       </div>
     </div>
-    {cover && (
-      <figure class="book-visual">
-        <img class="real-cover" src={cover} alt="Capa oficial de Biologia da IA" loading="lazy" />
-        <figcaption>
-          Biologia da IA <span>Livro digital</span>
-        </figcaption>
-      </figure>
-    )}
+    <BookCover />
   </section>
   <section class="land-section wrap reading" id="leitura" aria-labelledby="reading-title">
     <div class="reading-header">

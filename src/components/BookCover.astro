@@ -1,0 +1,37 @@
+---
+import { officialAsset } from '../official';
+const { hero = false } = Astro.props;
+const cover = officialAsset('capa.webp', 'capa.png', 'capa.jpg', 'capa.jpeg');
+const keyVisual = hero
+  ? officialAsset('key-visual.webp', 'key-visual.png', 'key-visual.jpg', 'key-visual.svg')
+  : undefined;
+---
+
+<figure class:list={['reference-hero-art', { 'book-cover-detail': !hero }]}>
+  <div class="reference-waves" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+  </div>
+  {cover ? (
+    <img
+      class="reference-cover"
+      src={cover}
+      alt="Capa oficial de Biologia da IA"
+      fetchpriority={hero ? 'high' : undefined}
+    />
+  ) : keyVisual ? (
+    <img class="reference-key" src={keyVisual} alt="Arte oficial BIO-IA™" fetchpriority="high" />
+  ) : (
+    <div class="reference-cover reference-cover-placeholder">
+      <small>Mayla de Oliveira Lemos</small>
+      <span class="reference-cover-title">
+        Biologia
+        <br />
+        da IA
+      </span>
+      <span class="reference-cover-mark" aria-hidden="true"></span>
+      <span class="reference-cover-caption">Capa provisória</span>
+    </div>
+  )}
+</figure>

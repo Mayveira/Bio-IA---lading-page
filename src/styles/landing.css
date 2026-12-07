@@ -187,41 +187,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.book-visual {
-  display: grid;
-  justify-items: center;
-  align-items: center;
-  gap: 1.5rem;
-  margin: 0;
-  padding: clamp(1.7rem, 5vw, 3.4rem) 1.1rem 1.1rem;
-  border: 1px solid #ccd8d0;
-  border-radius: 1.5rem;
-  background: radial-gradient(ellipse at 30% 18%, #fafaf6, #e6ece5 80%);
-}
-
-.real-cover {
-  width: min(74%, 15rem);
-  height: auto;
-  object-fit: contain;
-  border-radius: 0.2rem;
-  box-shadow: 0.7rem 1rem 2rem #243c3430;
-}
-
-.book-visual figcaption {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  padding: 0 0.45rem;
-}
-
-.book-visual figcaption span {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
 .framework {
   background: #e8eee8;
   border-block: 1px solid var(--line);

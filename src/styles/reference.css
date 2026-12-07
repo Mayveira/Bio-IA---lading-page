@@ -81,8 +81,27 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: clamp(20rem, 32vw, 31rem);
+  min-height: clamp(20rem, 36vw, 33rem);
   margin: 0;
+  padding: clamp(1.7rem, 4.3vw, 3.75rem) 1.25rem;
+  border: 1px solid #2d5242;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 54% 38%, #4c6751 0%, #243f33 48%, #142e25 85%);
+  box-shadow: 0 1rem 2.5rem #122c2429;
+}
+
+.reference-hero-art::after {
+  content: '';
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid #dbbe7645;
+  border-radius: 1.08rem;
+  pointer-events: none;
+}
+
+.book-cover-detail {
+  align-self: start;
 }
 .reference-waves {
   position: absolute;
@@ -90,6 +109,7 @@
   inset: 0;
   overflow: hidden;
   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 93%, transparent);
+  opacity: 0.52;
 }
 .reference-waves i {
   position: absolute;
@@ -123,12 +143,12 @@
 .reference-key,
 .reference-cover {
   width: min(69%, 18rem);
-  aspect-ratio: 0.72;
+  aspect-ratio: auto;
   object-fit: contain;
   position: relative;
   z-index: 1;
   rotate: -2deg;
-  filter: drop-shadow(0.6rem 0.85rem 0.8rem #3e2c1e34);
+  filter: drop-shadow(0.75rem 1rem 1rem #091711b0);
 }
 .reference-key {
   width: min(100%, 30rem);
@@ -137,6 +157,7 @@
   filter: none;
 }
 .reference-cover-placeholder {
+  aspect-ratio: 0.72;
   display: grid;
   align-content: space-between;
   justify-items: center;
