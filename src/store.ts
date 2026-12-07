@@ -47,6 +47,14 @@ function report(element: HTMLElement, error: unknown) {
       : 'Serviço indisponível. Tente novamente em alguns instantes.';
 }
 
+function updateOfferLinks(text: string, target = '#oferta') {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-offer-cta]')) {
+    const label = link.querySelector('[data-offer-label]');
+    if (label) label.textContent = text;
+    link.href = target;
+  }
+}
+
 async function init() {
   const orderForm = read<HTMLFormElement>('order-form');
   const interestForm = read<HTMLFormElement>('interest-form');
@@ -65,6 +73,7 @@ async function init() {
 
   if (offer.pix || offer.card) {
     orderForm.hidden = false;
+    updateOfferLinks('Comprar o livro');
     read('prelaunch-actions').hidden = true;
     read('offer-label').textContent = offer.sandbox
       ? `Homologação · ${offer.displayPrice} (valor de teste)`
@@ -94,6 +103,7 @@ async function init() {
     const signature = JSON.stringify(data);
     if (attempt?.signature !== signature) attempt = { signature, id: crypto.randomUUID() };
     submitting = true;
+    pixDetails.hidden = true;
     buttons.forEach((item) => {
       item.disabled = true;
     });
@@ -142,6 +152,7 @@ async function init() {
   });
 
   if (offer.interest) {
+    if (!offer.pix && !offer.card) updateOfferLinks('Receber novidades', '#novidades');
     interestForm.hidden = false;
     interestMessage.textContent = '';
   }

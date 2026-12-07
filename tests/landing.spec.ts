@@ -9,8 +9,9 @@ for (const width of [320, 390, 768, 1440]) {
     );
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('E se a IA tivesse uma anatomia?');
-    await expect(page.getByRole('button', { name: 'Comprar via Pix' })).toBeDisabled();
-    await expect(page.getByRole('heading', { name: 'Inteligência', exact: true })).toBeVisible();
+    await expect(page.getByText('As vendas ainda não abriram.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Comprar via Pix' })).toHaveCount(0);
+    await expect(page.locator('#framework summary').filter({ hasText: 'Inteligência' })).toBeVisible();
     const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
     expect(fits).toBe(true);
     expect(
@@ -70,6 +71,10 @@ test('oferta habilitada e cadastro chamam a API com versões exibidas', async ({
     return route.fulfill({ json: { ok: true } });
   });
   await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Comprar o livro' }).first()).toHaveAttribute(
+    'href',
+    '#oferta',
+  );
   const form = page.locator('#order-form');
   await form.getByLabel('Nome completo').fill('Compradora Teste');
   await form.getByLabel('E-mail').fill('buyer@example.test');
@@ -79,6 +84,26 @@ test('oferta habilitada e cadastro chamam a API com versões exibidas', async ({
   const interest = page.locator('#interest-form');
   await interest.getByRole('textbox', { name: 'E-mail', exact: true }).fill('interessado@example.test');
   await interest.getByRole('checkbox').check();
-  await interest.getByRole('button', { name: 'Cadastrar e-mail' }).click();
+  await interest.getByRole('button', { name: 'Quero receber novidades' }).click();
   await expect(page.locator('#interest-message')).toContainText('Cadastro concluído');
+});
+
+test('exemplo navegável por teclado e CTA ajustado ao cadastro', async ({ page }) => {
+  await page.route('**/api/offer', (route) =>
+    route.fulfill({ json: { pix: false, card: false, interest: true } }),
+  );
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Receber novidades' }).first()).toHaveAttribute(
+    'href',
+    '#novidades',
+  );
+  const options = page.locator('#framework summary');
+  await options.nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Os documentos que alimentam a busca', { exact: false })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(options.nth(1)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('A ferramenta interpreta a pergunta', { exact: false })).toBeVisible();
+  await expect(page.getByText('Os documentos que alimentam a busca', { exact: false })).toBeHidden();
 });

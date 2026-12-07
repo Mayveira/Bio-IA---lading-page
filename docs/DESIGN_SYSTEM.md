@@ -2,15 +2,34 @@
 
 Fundo #F6F5F2, texto #12343F, Base #56846A, Inteligência #397EA5 e Organização #8974AB. A interface usa Lato hospedada localmente, fundos claros, formas translúcidas, navegação minimalista e espaçamento amplo. A animação orgânica respeita `prefers-reduced-motion`.
 
-O nome da marca aparece em texto enquanto o BIO Origin oficial estiver pendente. A capa e o visual de homologação são espaços reservados e identificados na interface. Use exclusivamente a arte autorizada para esses elementos.
+O nome da marca aparece em texto enquanto o BIO Origin oficial estiver pendente. A capa mantém um espaço reservado identificado na interface. Use exclusivamente a arte autorizada para esses elementos.
 
 | Arquivo autorizado em `public/oficial/` | Uso |
 | --- | --- |
-| `bio-origin.svg` | Cabeçalho |
-| `capa.webp` | Mockup com a capa original |
-| `key-visual.webp` | Visual do hero |
+| `bio-origin.svg` ou variante WebP, PNG ou JPG | Cabeçalho e rodapé |
+| `capa.webp` ou variante PNG ou JPG | Mockup com a capa original |
+| `key-visual.webp` ou variante PNG, JPG ou SVG | Visual do hero |
 | `manifesto.mp4` + `manifesto.pt.vtt` | Vídeo e legendas acessíveis |
 | `sumario.html` | Sumário validado, em HTML independente |
 | `capitulo-demonstrativo.pdf` | Trecho público autorizado, incluído explicitamente pelo Git |
 
 A regra do Git ignora PDFs por padrão, com exceção do caminho exato do capítulo demonstrativo. O Pages aceita arquivos estáticos de até 25 MiB. Confirme dimensões, legenda e comportamento responsivo com os arquivos oficiais. Use `PUBLIC_SUPPORT_EMAIL` para exibir o canal aprovado.
+
+## Heurísticas de Nielsen na landing page
+
+| Heurística | Aplicação |
+| --- | --- |
+| Visibilidade do status | A oferta comunica pré-lançamento ou preço disponível. Formulários anunciam envio, sucesso e falha. |
+| Correspondência com o mundo real | Um assistente de documentos ilustra o que acontece nas três dimensões. |
+| Controle e liberdade | Links de seção e painéis nativos permitem explorar e voltar sem se cadastrar. |
+| Consistência e padrões | Hierarquia de links e botões, etiquetas e estados em português são consistentes. |
+| Prevenção de erros | A interface apresenta ações comerciais quando disponíveis, exige campos essenciais e bloqueia envios simultâneos. |
+| Reconhecimento | Menu, nomes das dimensões e perguntas orientam o visitante sem exigir memorização. |
+| Flexibilidade | Leitura linear, atalhos para conteúdo e operação por teclado. |
+| Estética e minimalismo | Uma ação principal no hero, benefícios concretos e materiais editoriais em uma seção própria. |
+| Recuperação de erros | Mensagens contextualizadas orientam a nova tentativa e mantêm os dados do formulário. |
+| Ajuda | FAQ, condições comerciais, política de privacidade e suporte quando configurado. |
+
+A demonstração de um assistente de documentos é um exemplo didático da landing. A primeira dobra usa apenas as iniciais B, I e O nas cores institucionais enquanto a arte oficial não estiver disponível. A capa final tem um espaço reservado no bloco do livro. O painel de direção visual e os cartazes enviados orientam composição e copy sem serem usados como capa.
+
+[NN/g · 10 Usability Heuristics for User Interface Design](https://www.nngroup.com/articles/ten-usability-heuristics/)
