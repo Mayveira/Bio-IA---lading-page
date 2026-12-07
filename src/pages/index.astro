@@ -1,9 +1,12 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import BookCover from '../components/BookCover.astro';
+import { officialAsset } from '../official';
+const diagnosisArt = officialAsset('diagnostico.webp', 'diagnostico.png', 'diagnostico.jpg');
 const dimensions = [
   {
     name: 'Base',
+    art: officialAsset('base.webp', 'base.png', 'base.jpg'),
     question: 'O que sustenta a resposta?',
     example:
       'Os documentos que alimentam a busca, a infraestrutura que os armazena e os acessos concedidos à ferramenta.',
@@ -12,6 +15,7 @@ const dimensions = [
   },
   {
     name: 'Inteligência',
+    art: officialAsset('inteligencia.webp', 'inteligencia.png', 'inteligencia.jpg'),
     question: 'Como a resposta é produzida?',
     example:
       'A ferramenta interpreta a pergunta, recupera trechos relevantes e usa um modelo para formular a resposta.',
@@ -20,6 +24,7 @@ const dimensions = [
   },
   {
     name: 'Organização',
+    art: officialAsset('organizacao.webp', 'organizacao.png', 'organizacao.jpg'),
     question: 'Quem define como a resposta será usada?',
     example:
       'A equipe decide quais documentos podem ser consultados, quando a resposta precisa de revisão e quem corrige informações desatualizadas.',
@@ -83,9 +88,18 @@ const dimensions = [
         </h2>
       </div>
       <div class="dimension-list">
-        {dimensions.map(({ name, color, text, question, example }) => (
+        {dimensions.map(({ name, color, text, question, example, art }) => (
           <details class:list={['dimension', color]} name="dimensao">
             <summary>
+              {art ? (
+                <img class="dimension-art" src={art} alt="" loading="lazy" />
+              ) : (
+                <span class="dimension-art dimension-pattern" aria-hidden="true">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+              )}
               <h3>
                 <span aria-hidden="true">{name[0]} | </span>
                 {name}
@@ -106,18 +120,22 @@ const dimensions = [
   </section>
   <section class="wrap reference-diagnosis" id="diagnostico" aria-labelledby="diagnosis-title">
     <div class="diagnosis-visual" aria-hidden="true">
-      <div class="diagnosis-screen">
-        <div class="diagnosis-diagram">
-          <i></i>
-          <i></i>
-          <i></i>
+      {diagnosisArt ? (
+        <img class="diagnosis-image" src={diagnosisArt} alt="" loading="lazy" />
+      ) : (
+        <div class="diagnosis-screen">
+          <div class="diagnosis-diagram">
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
+          <div class="diagnosis-lines">
+            <i></i>
+            <i></i>
+            <i></i>
+          </div>
         </div>
-        <div class="diagnosis-lines">
-          <i></i>
-          <i></i>
-          <i></i>
-        </div>
-      </div>
+      )}
     </div>
     <div class="diagnosis-copy">
       <p class="eyebrow">Diagnóstico gratuito</p>

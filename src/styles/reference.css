@@ -252,11 +252,11 @@
   align-items: start;
 }
 .dimension.base {
-  --card-tint: #e2eacb;
+  --card-tint: #e8ecd9;
   --card-ink: #224d32;
 }
 .dimension.intelligence {
-  --card-tint: #dbeaf5;
+  --card-tint: #e0edf7;
   --card-ink: #173e5a;
 }
 .dimension.organization {
@@ -268,18 +268,91 @@
   overflow: hidden;
   border: 0;
   border-radius: 1rem;
-  background:
-    repeating-radial-gradient(ellipse at 85% 2%, transparent 0 16px, #ffffff70 17px 18px),
-    linear-gradient(150deg, #fff7, var(--card-tint) 70%);
-  background-color: var(--card-tint);
+  background: var(--card-tint);
   color: var(--card-ink);
 }
 .dimension summary {
   grid-template-columns: minmax(0, 1fr) auto;
   align-content: end;
-  min-height: 9.2rem;
-  padding: 1.15rem;
+  min-height: 11.5rem;
+  padding: 0 1.15rem 1.15rem;
 }
+
+.dimension-art {
+  display: block;
+  grid-column: 1 / -1;
+  width: calc(100% + 2.3rem);
+  height: clamp(5rem, 9vw, 7.25rem);
+  margin-inline: -1.15rem;
+  object-fit: cover;
+  mask-image: linear-gradient(#000 54%, transparent);
+}
+
+.dimension-pattern {
+  position: relative;
+  overflow: hidden;
+}
+
+.base .dimension-pattern {
+  background: radial-gradient(ellipse at 62% 22%, #b0c391, #eff1dc);
+}
+.base .dimension-pattern i {
+  position: absolute;
+  left: 42%;
+  width: 35%;
+  height: 78%;
+  border-radius: 95% 8% 94% 3%;
+  background: linear-gradient(161deg, #77945b, #dbe6b7 70%);
+  border-bottom: 1px solid #557750;
+  rotate: -25deg;
+}
+.base .dimension-pattern i:first-child {
+  left: 18%;
+  top: -8%;
+  rotate: 58deg;
+}
+.base .dimension-pattern i:last-child {
+  left: 66%;
+  top: -18%;
+  rotate: -48deg;
+}
+
+.intelligence .dimension-pattern {
+  background:
+    radial-gradient(circle at 70% 29%, white 0 2px, #a9d6ff 3px, transparent 23px),
+    radial-gradient(circle at 34% 47%, white 0 2px, #a9d6ff 3px, transparent 19px),
+    radial-gradient(circle at 89% 60%, white 0 2px, #a9d6ff 3px, transparent 12px),
+    repeating-linear-gradient(145deg, transparent 0 25px, #dbeeff 25.5px 26px, transparent 26.5px 40px),
+    linear-gradient(120deg, #9ac8e3, #416598);
+}
+
+.organization .dimension-pattern {
+  background: linear-gradient(115deg, #ede0f6, #b58ac9);
+}
+.organization .dimension-pattern i {
+  position: absolute;
+  left: 43%;
+  top: -24%;
+  width: 29%;
+  aspect-ratio: 1.18;
+  clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%);
+  background: radial-gradient(at 32% 24%, #f1dcfa, #b586d0 55%, #78549a);
+}
+.organization .dimension-pattern i:first-child {
+  left: 18%;
+  top: 18%;
+}
+.organization .dimension-pattern i:last-child {
+  left: 68%;
+  top: 18%;
+}
+
+.diagnosis-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .dimension summary:hover {
   background: #ffffff45;
 }
@@ -291,11 +364,11 @@
 }
 .dimension .disclosure {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 2;
 }
 .dimension-question {
   grid-column: 1 / -1;
-  grid-row: 2;
+  grid-row: 3;
   color: inherit;
   font-weight: 700;
 }
