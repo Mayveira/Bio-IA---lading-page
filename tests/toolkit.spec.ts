@@ -40,6 +40,10 @@ test('Prontuário cria, persiste, importa e exclui com confirmação', async ({ 
   await gate.getByRole('button').click();
   await expect(page.locator('[data-gate-state="0"]')).toHaveText('Em revisão');
   await expect(page.locator('[data-gate-history="0"] li')).toHaveCount(2);
+  const pdfDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar PDF' }).click();
+  const pdf = await readFile((await (await pdfDownload).path())!);
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exportar JSON' }).click();
   const contents = await readFile((await (await download).path())!);

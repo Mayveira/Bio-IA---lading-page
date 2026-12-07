@@ -154,16 +154,27 @@ async function init() {
     get('new-initiative').focus();
     status.textContent = 'Iniciativa excluída.';
   });
-  get('project-export').onclick = () => {
-    if (!selection) return;
-    const url = URL.createObjectURL(new Blob([backup(selection)], { type: 'application/json' }));
+  function download(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'bio-ia-' + selection.id + '.json';
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  get('project-export').onclick = () => {
+    if (!selection) return;
+    download(new Blob([backup(selection)], { type: 'application/json' }), 'bio-ia-' + selection.id + '.json');
     status.textContent = 'Backup da versão salva preparado.';
   };
+  get('project-pdf').onclick = () => void action(async () => {
+    if (!selection) return;
+    const project = selection;
+    const { projectReport } = await import('./report');
+    const bytes = await projectReport(project);
+    download(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }), 'bio-ia-' + project.id + '.pdf');
+    status.textContent = 'PDF da versão salva preparado.';
+  });
   get<HTMLFormElement>('backup-import').onsubmit = event => {
     event.preventDefault();
     void action(async () => {
