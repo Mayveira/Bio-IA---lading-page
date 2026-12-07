@@ -76,6 +76,13 @@ async function init() {
   if (offer.pix || offer.card) {
     orderForm.hidden = false;
     updateOfferLinks('Comprar o livro');
+    const journeyPrice = document.querySelector<HTMLElement>('[data-journey-price]');
+    if (journeyPrice && offer.displayPrice) {
+      journeyPrice.textContent = offer.sandbox
+        ? `${offer.displayPrice} (valor de teste)`
+        : offer.displayPrice;
+      journeyPrice.hidden = false;
+    }
     read('prelaunch-actions').hidden = true;
     read('offer-label').textContent = offer.sandbox
       ? `Homologação · ${offer.displayPrice} (valor de teste)`

@@ -30,6 +30,10 @@ A regra do Git ignora PDFs por padrão, com exceção do caminho exato do capít
 | Recuperação de erros | Mensagens contextualizadas orientam a nova tentativa e mantêm os dados do formulário. |
 | Ajuda | FAQ, condições comerciais, política de privacidade e suporte quando configurado. |
 
-A demonstração de um assistente de documentos é um exemplo didático da landing. Enquanto a arte principal não está disponível, a primeira dobra apresenta a frase da peça de divulgação “Inteligência é apenas uma parte da equação” sobre uma composição abstrata. A capa aparece no bloco do livro quando o arquivo original estiver disponível. O painel de direção visual e os cartazes enviados orientam composição e copy sem serem usados como capa.
+A demonstração de um assistente de documentos é um exemplo didático da landing. A capa original pode aparecer na abertura e no bloco do livro quando o arquivo estiver disponível. O painel de direção visual e os cartazes enviados orientam composição e copy sem serem usados como capa.
 
 [NN/g · 10 Usability Heuristics for User Interface Design](https://www.nngroup.com/articles/ten-usability-heuristics/)
+
+## Referência comercial
+
+A página segue a composição apresentada para BIO-IA™ com uma abertura em creme, detalhes dourados, três cartões do framework, um diagnóstico inicial e as opções de jornada. O diagnóstico é uma autoavaliação no navegador com sugestões por dimensão. Ele não persiste as respostas. A oferta do livro exibe o preço apenas quando a API habilita vendas. O Toolkit e o conjunto aparecem como propostas, sem valores ou links de compra. O visual da capa na abertura está identificado como provisório até o recebimento do arquivo original.

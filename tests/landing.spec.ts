@@ -159,3 +159,21 @@ test('admin diferencia configuração preenchida de arquivo ausente', async ({ p
   await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
   await expect(page.locator('#readiness-message')).toContainText('Confirme as integrações');
 });
+
+test('diagnóstico local orienta por dimensão e planos futuros ficam sem preço', async ({ page }) => {
+  await page.route('**/api/offer', (route) =>
+    route.fulfill({ json: { pix: false, card: false, interest: false } }),
+  );
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Fazer diagnóstico gratuito' }).click();
+  const diagnosis = page.locator('#diagnostico');
+  await diagnosis.locator('summary').click();
+  const next = diagnosis.getByText('Comece alinhando o objetivo', { exact: false });
+  const established = diagnosis.getByText('Revise periodicamente', { exact: false });
+  await expect(next).toBeVisible();
+  await diagnosis.getByRole('checkbox').first().check();
+  await expect(established).toBeVisible();
+  await expect(next).toBeHidden();
+  await expect(page.getByText('Oferta em avaliação')).toBeVisible();
+  await expect(page.locator('[data-journey-price]')).toBeHidden();
+});
