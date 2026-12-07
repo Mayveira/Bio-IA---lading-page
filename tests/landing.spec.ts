@@ -86,6 +86,10 @@ test('oferta habilitada e cadastro chamam a API com versões exibidas', async ({
   await interest.getByRole('checkbox').check();
   await interest.getByRole('button', { name: 'Quero receber novidades' }).click();
   await expect(page.locator('#interest-message')).toContainText('Cadastro concluído');
+  const savedId = await page.locator('#pix-id').textContent();
+  await page.getByRole('link', { name: 'Acompanhar pagamento' }).click();
+  await expect(page.getByLabel('Código do pedido')).toHaveValue(savedId ?? '');
+  await expect(page.getByLabel('E-mail da compra')).toHaveValue('');
 });
 
 test('exemplo navegável por teclado e CTA ajustado ao cadastro', async ({ page }) => {
@@ -106,4 +110,30 @@ test('exemplo navegável por teclado e CTA ajustado ao cadastro', async ({ page 
   await page.keyboard.press('Space');
   await expect(page.getByText('A ferramenta interpreta a pergunta', { exact: false })).toBeVisible();
   await expect(page.getByText('Os documentos que alimentam a busca', { exact: false })).toBeHidden();
+});
+
+test('consulta confirma estado pelo servidor e permite corrigir o e-mail', async ({ page }) => {
+  const id = '12345678-1234-4123-8123-123456789abc';
+  await page.route('**/api/orders/status', (route) => {
+    const fields = route.request().postDataJSON();
+    expect(fields.id).toBe(id);
+    if (fields.email !== 'cliente@example.test')
+      return route.fulfill({
+        status: 404,
+        json: { error: 'Nenhum pedido encontrado com esses dados.' },
+      });
+    return route.fulfill({ json: { method: 'card', payment_status: 'pending', delivery_status: 'waiting' } });
+  });
+  await page.goto('/pedido?retorno=sucesso');
+  await expect(page.locator('#checkout-message')).toContainText('Consulte abaixo');
+  await page.getByLabel('Código do pedido').fill(id);
+  await page.getByLabel('E-mail da compra').fill('incorreto@example.test');
+  const submit = page.getByRole('button', { name: 'Consultar pedido' });
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('Nenhum pedido encontrado');
+  await expect(page.getByLabel('Código do pedido')).toHaveValue(id);
+  await page.getByLabel('E-mail da compra').fill('cliente@example.test');
+  await submit.click();
+  await expect(page.getByRole('status')).toContainText('Aguardando confirmação.');
+  await expect(page).toHaveURL(/\/pedido\?retorno=sucesso$/);
 });

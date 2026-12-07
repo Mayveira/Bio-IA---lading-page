@@ -18,3 +18,7 @@ Reconcilie divergências, notificações pausadas e pedidos travados pelo painel
 - [Asaas · Cartão e checkout](https://docs.asaas.com/docs/checkout-for-credit-card)
 - [Asaas · Eventos do checkout](https://docs.asaas.com/docs/eventos-para-checkout)
 - [Asaas · Eventos de pagamentos](https://docs.asaas.com/docs/webhook-para-cobrancas)
+
+## Acompanhamento do pedido
+
+A compradora pode abrir `/pedido` e informar o código do pedido com o e-mail usado na compra. A consulta exibe o estado do pagamento e da entrega registrados em D1. O retorno do Asaas orienta a consulta. No mesmo navegador, o código do último pedido é preenchido durante a sessão. O e-mail precisa ser informado.

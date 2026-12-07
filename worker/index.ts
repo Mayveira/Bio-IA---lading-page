@@ -2,7 +2,7 @@ import { adminRoute } from './admin';
 import { body, epoch, HttpError, json, rateLimit, sameOrigin, settings, validEmail } from './core';
 import type { Env } from './core';
 import { dispatchDelivery, download } from './delivery';
-import { createOrder, webhook } from './orders';
+import { createOrder, orderStatus, webhook } from './orders';
 import { brevo } from './providers';
 
 async function captureInterest(request: Request, env: Env) {
@@ -53,6 +53,7 @@ export default {
         if (url.pathname === '/api/webhooks/asaas') return await webhook(request, env);
         sameOrigin(request, env);
         if (url.pathname === '/api/orders') return await createOrder(request, env);
+        if (url.pathname === '/api/orders/status') return await orderStatus(request, env);
         if (url.pathname === '/api/interest') return await captureInterest(request, env);
       }
       throw new HttpError(404, 'Recurso não encontrado.');

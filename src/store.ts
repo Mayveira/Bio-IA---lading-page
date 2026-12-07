@@ -1,3 +1,5 @@
+import { rememberOrder } from './order-reference';
+
 interface Offer {
   amount: number | null;
   displayPrice: string | null;
@@ -110,6 +112,7 @@ async function init() {
     orderMessage.textContent = 'Criando pedido…';
     try {
       const result = await api<OrderResult>('/api/orders', { ...data, id: attempt.id });
+      rememberOrder(result.id);
       if (result.redirect) {
         window.location.assign(result.redirect);
         return;

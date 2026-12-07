@@ -17,3 +17,9 @@
 3. Confirme Pix de homologação usando referência fictícia e um PDF de teste. Valide separadamente a leitura do QR oficial com nome e cidade confirmados, sem autorizar transferência.
 4. Com Brevo e remetente verificado, confira uma entrega em caixa de teste, expiração, reenvio, falhas temporárias e descadastro de marketing. Execute validação manual de leitor de tela e zoom com os arquivos oficiais.
 5. Meça o tempo de CPU real do Worker no plano Free, resposta de Pages e cadência de fila. Verifique o bloqueio de acesso anônimo ao bucket e a ausência de dados sensíveis na telemetria.
+
+### Acompanhamento pela compradora
+
+- Confirmar que código e e-mail corretos exibem os estados registrados, sem dados pessoais na resposta ou na URL.
+- Confirmar que e-mail incorreto e pedido inexistente recebem a mesma mensagem e permitem corrigir o formulário.
+- Simular o retorno de sucesso do checkout com cobrança ainda pendente e conferir que a página exibe a pendência até a confirmação.

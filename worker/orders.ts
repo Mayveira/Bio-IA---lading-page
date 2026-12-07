@@ -19,10 +19,10 @@ import type { Payment } from './providers';
 export async function createOrder(request: Request, env: Env) {
   const input = await body(request);
   const offer = settings(env);
-  const { id, method, name, email } = input;
+  const { id: submittedId, method, name, email } = input;
   if (
-    typeof id !== 'string' ||
-    !uuid.test(id) ||
+    typeof submittedId !== 'string' ||
+    !uuid.test(submittedId) ||
     (method !== 'pix' && method !== 'card') ||
     typeof name !== 'string' ||
     name.trim().length < 2 ||
@@ -32,6 +32,7 @@ export async function createOrder(request: Request, env: Env) {
     input.terms !== true
   )
     throw new HttpError(400, 'Confira os dados e aceite as condições.');
+  const id = submittedId.toLowerCase();
   if (!offer.amount || !offer[method])
     throw new HttpError(503, 'As vendas ainda não estão disponíveis nesta modalidade.');
   if (
@@ -98,6 +99,21 @@ export async function createOrder(request: Request, env: Env) {
   if (order.created_at + 1800 <= epoch())
     throw new HttpError(409, 'Checkout expirado. Atualize a página para iniciar outro pedido.');
   return json({ id, status: 'pending', redirect }, inserted.meta.changes ? 201 : 200);
+}
+
+export async function orderStatus(request: Request, env: Env) {
+  await rateLimit(request, env, 'order-status', 12);
+  const { id, email } = await body(request);
+  if (typeof id !== 'string' || !uuid.test(id) || !validEmail(email)) {
+    throw new HttpError(400, 'Confira o código do pedido e o e-mail informado na compra.');
+  }
+  const status = await env.DB.prepare(
+    'SELECT method, payment_status, delivery_status FROM orders WHERE id IN (?, ?) AND email=?',
+  )
+    .bind(id, id.toLowerCase(), email.toLowerCase())
+    .first<Pick<Order, 'method' | 'payment_status' | 'delivery_status'>>();
+  if (!status) throw new HttpError(404, 'Nenhum pedido encontrado com esses dados.');
+  return json(status);
 }
 
 const paymentEvents = new Set([

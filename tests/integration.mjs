@@ -210,6 +210,24 @@ test('Pix pendente exige privilégio, conciliação e referência bancária úni
     401,
   );
   assert.equal((await call('/api/admin/orders', undefined, admin)).status, 200);
+  const lookupData = { id: data.id, email: data.email.toUpperCase() };
+  const lookup = () => call('/api/orders/status', lookupData);
+  const pending = await lookup();
+  assert.equal(pending.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await pending.json(), {
+    method: 'pix',
+    payment_status: 'pending',
+    delivery_status: 'waiting',
+  });
+  const mismatch = await call('/api/orders/status', { id: data.id, email: 'other@example.test' });
+  const missing = await call('/api/orders/status', { id: crypto.randomUUID(), email: data.email });
+  assert.equal(mismatch.status, 404);
+  assert.equal(missing.status, 404);
+  assert.deepEqual(await mismatch.json(), await missing.json());
+  assert.equal(
+    (await call('/api/orders/status', lookupData, { origin: 'https://outro.example' })).status,
+    403,
+  );
   assert.equal((await write(data.id, 'confirm', { reference: 'E123456789', verified: false })).status, 400);
   assert.equal((await write(data.id, 'confirm', { reference: 'E123456789', verified: true })).status, 200);
   const other = order('pix');
@@ -229,6 +247,12 @@ test('Pix pendente exige privilégio, conciliação e referência bancária úni
   assert.equal((await write(data.id, 'refund', { verified: true })).status, 200);
   assert.equal((await call(mailLink(1))).status, 404);
   assert.equal((await status(data.id)).payment_status, 'refunded');
+  assert.deepEqual(await (await lookup()).json(), {
+    method: 'pix',
+    payment_status: 'refunded',
+    delivery_status: 'revoked',
+  });
+
   const audits = await db
     .prepare('SELECT action FROM admin_audit WHERE order_id=? ORDER BY id')
     .bind(data.id)
