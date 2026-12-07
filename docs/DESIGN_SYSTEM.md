@@ -30,6 +30,6 @@ A regra do Git ignora PDFs por padrão, com exceção do caminho exato do capít
 | Recuperação de erros | Mensagens contextualizadas orientam a nova tentativa e mantêm os dados do formulário. |
 | Ajuda | FAQ, condições comerciais, política de privacidade e suporte quando configurado. |
 
-A demonstração de um assistente de documentos é um exemplo didático da landing. A primeira dobra usa apenas as iniciais B, I e O nas cores institucionais enquanto a arte oficial não estiver disponível. A capa final tem um espaço reservado no bloco do livro. O painel de direção visual e os cartazes enviados orientam composição e copy sem serem usados como capa.
+A demonstração de um assistente de documentos é um exemplo didático da landing. Enquanto a arte principal não está disponível, a primeira dobra apresenta a frase da peça de divulgação “Inteligência é apenas uma parte da equação” sobre uma composição abstrata. A capa aparece no bloco do livro quando o arquivo original estiver disponível. O painel de direção visual e os cartazes enviados orientam composição e copy sem serem usados como capa.
 
 [NN/g · 10 Usability Heuristics for User Interface Design](https://www.nngroup.com/articles/ten-usability-heuristics/)

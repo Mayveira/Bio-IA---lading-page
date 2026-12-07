@@ -205,9 +205,3 @@ input[type='checkbox'] {
   display: block;
   object-fit: contain;
 }
-
-.raster-logo {
-  width: 54px;
-  height: 54px;
-  object-fit: contain;
-}

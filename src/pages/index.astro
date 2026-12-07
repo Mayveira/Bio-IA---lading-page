@@ -44,9 +44,15 @@ const faqs = [
   ],
 ];
 const support = import.meta.env.PUBLIC_SUPPORT_EMAIL;
-const logo = official('bio-origin.svg', 'bio-origin.webp', 'bio-origin.png', 'bio-origin.jpg');
+const logo = official(
+  'bio-origin.svg',
+  'bio-origin.webp',
+  'bio-origin.png',
+  'bio-origin.jpg',
+  'bio-origin.jpeg',
+);
 const cover = official('capa.webp', 'capa.png', 'capa.jpg');
-const keyVisual = official('key-visual.webp', 'key-visual.png', 'key-visual.jpg', 'key-visual.svg') ?? logo;
+const keyVisual = official('key-visual.webp', 'key-visual.png', 'key-visual.jpg', 'key-visual.svg');
 const manifesto = official('manifesto.mp4');
 const captions = official('manifesto.pt.vtt');
 const summary = official('sumario.html');
@@ -58,13 +64,7 @@ const sample = official('capitulo-demonstrativo.pdf');
     <div class="wrap land-header-inner">
       <a class="wordmark" href="/" aria-label="BIO-IA, início">
         {logo ? (
-          <img
-            class:list={['official-logo', { 'raster-logo': !logo.endsWith('.svg') }]}
-            src={logo}
-            alt="BIO-IA™"
-            width="120"
-            height="40"
-          />
+          <img class="official-logo" src={logo} alt="BIO-IA™" width="120" height="40" />
         ) : (
           <>
             BIO-IA<sup>™</sup>
@@ -98,28 +98,26 @@ const sample = official('capitulo-demonstrativo.pdf');
             Por <a href="#autora">Mayla de Oliveira Lemos</a>
           </p>
           <div class="actions hero-actions">
-            <a class="btn" href="#framework">
-              Explorar o framework <span class="link-arrow down" aria-hidden="true"></span>
-            </a>
-            <a class="hero-link" href="#oferta" data-offer-cta>
-              <span data-offer-label>Sobre o lançamento</span>{' '}
+            <a class="btn" href="#livro" data-offer-cta>
+              <span data-offer-label>Conhecer o livro</span>
               <span class="link-arrow diagonal" aria-hidden="true"></span>
+            </a>
+            <a class="hero-link" href="#framework">
+              Explorar o framework <span class="link-arrow down" aria-hidden="true"></span>
             </a>
           </div>
         </div>
-        <figure class="hero-figure">
+        <figure class:list={['hero-figure', { 'has-official-visual': keyVisual }]}>
           {keyVisual ? (
-            <img
-              class="official-visual"
-              src={keyVisual}
-              alt={keyVisual === logo ? '' : 'Arte oficial BIO-IA™'}
-              fetchpriority="high"
-            />
+            <img class="official-visual" src={keyVisual} alt="Arte oficial BIO-IA™" fetchpriority="high" />
           ) : (
-            <div class="dimension-initials" aria-hidden="true">
-              <span class="base">B</span>
-              <span class="intelligence">I</span>
-              <span class="organization">O</span>
+            <div class="hero-study">
+              <div class="study-art" aria-hidden="true">
+                <i class="study-orbit base"></i>
+                <i class="study-orbit intelligence"></i>
+                <i class="study-orbit organization"></i>
+              </div>
+              <p class="study-caption">Inteligência é apenas uma parte da equação.</p>
             </div>
           )}
           <figcaption>
@@ -136,39 +134,44 @@ const sample = official('capitulo-demonstrativo.pdf');
         </figure>
       </div>
     </section>
-    <section class="land-section wrap book-grid" id="livro" aria-labelledby="book-title">
+    <section
+      class:list={['land-section wrap book-grid', { 'with-cover': cover }]}
+      id="livro"
+      aria-labelledby="book-title"
+    >
       <div class="book-copy">
         <p class="eyebrow">O livro</p>
         <h2 id="book-title">Entenda a IA para além da resposta que aparece na tela.</h2>
-        <p>
-          Em <em>Biologia da IA</em>, Mayla de Oliveira Lemos apresenta um framework para observar o que
-          sustenta um sistema de IA, como ele produz respostas e como se encaixa nas decisões de uma equipe.
+        <p class="book-description">
+          Em <em>Biologia da IA</em>, Mayla de Oliveira Lemos mostra como analisar um sistema de IA pelas suas
+          bases, pela forma como responde e pelo modo como é usado em uma organização.
         </p>
-        <ul class="benefits">
-          <li>Identifique os dados e recursos de que um sistema depende.</li>
-          <li>Entenda o papel do modelo na produção das respostas.</li>
-          <li>Reconheça onde entram a supervisão humana e as decisões da equipe.</li>
+        <ul class="benefits" role="list">
+          <li class="base">
+            <strong>O que sustenta a IA?</strong>
+            <span>Identifique os dados e recursos de que um sistema depende.</span>
+          </li>
+          <li class="intelligence">
+            <strong>Como ela responde?</strong>
+            <span>Entenda o papel do modelo na produção das respostas.</span>
+          </li>
+          <li class="organization">
+            <strong>Como pôr em prática?</strong>
+            <span>Localize a supervisão humana e as decisões da equipe.</span>
+          </li>
         </ul>
         <a class="hero-link" href="#leitura">
           Ver materiais de leitura <span class="link-arrow" aria-hidden="true"></span>
         </a>
       </div>
-      <figure class="book-visual">
-        {cover ? (
+      {cover && (
+        <figure class="book-visual">
           <img class="real-cover" src={cover} alt="Capa oficial de Biologia da IA" loading="lazy" />
-        ) : (
-          <div class="cover-placeholder">
-            <span>
-              Capa oficial
-              <br />
-              em preparação
-            </span>
-          </div>
-        )}
-        <figcaption>
-          Biologia da IA <span>Livro digital</span>
-        </figcaption>
-      </figure>
+          <figcaption>
+            Biologia da IA <span>Livro digital</span>
+          </figcaption>
+        </figure>
+      )}
     </section>
     <section class="framework land-section" id="framework" aria-labelledby="framework-title">
       <div class="wrap">
