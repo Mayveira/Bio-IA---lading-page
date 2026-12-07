@@ -350,3 +350,37 @@ test('Falha transacional permanece recuperável com a mesma entrega', async () =
   assert.equal((await status(data.id)).delivery_status, 'sent');
   assert.equal(emails.at(-1).headers.idempotencyKey, delivery.id);
 });
+
+test('diagnóstico exige autenticação e oferta bloqueia compra sem arquivo privado', async () => {
+  await db.prepare('DELETE FROM rate_limits').run();
+  const bucket = await mf.getR2Bucket('BOOKS');
+  const readinessPath = '/api/admin/readiness';
+  assert.equal((await call(readinessPath)).status, 401);
+  const report = await (await call(readinessPath, undefined, admin)).json();
+  assert.deepEqual(report, {
+    sandbox: true,
+    salesEnabled: true,
+    database: true,
+    book: true,
+    pixConfigured: true,
+    cardConfigured: true,
+    interestConfigured: true,
+  });
+
+  await bucket.delete('fixture.pdf');
+  const unavailable = await (await call('/api/offer')).json();
+  assert.equal(unavailable.pix, false);
+  assert.equal(unavailable.card, false);
+  assert.equal(unavailable.displayPrice, null);
+  assert.equal(unavailable.interest, true);
+  const data = order('card');
+  const before = checkoutRequests.length;
+  assert.equal((await call('/api/orders', data)).status, 503);
+  assert.equal(checkoutRequests.length, before);
+  assert.equal(await status(data.id), null);
+  assert.equal((await (await call(readinessPath, undefined, admin)).json()).book, false);
+  await bucket.put('fixture.pdf', '');
+  assert.equal((await (await call('/api/offer')).json()).card, false);
+  await bucket.put('fixture.pdf', '%PDF-fixture');
+  assert.equal((await (await call('/api/offer')).json()).card, true);
+});

@@ -169,3 +169,51 @@ next.addEventListener('click', () => {
   page++;
   void load();
 });
+
+interface Readiness {
+  sandbox: boolean;
+  salesEnabled: boolean;
+  database: boolean;
+  book: boolean;
+  pixConfigured: boolean;
+  cardConfigured: boolean;
+  interestConfigured: boolean;
+}
+
+const readinessButton = document.querySelector<HTMLButtonElement>('#admin-readiness')!;
+const readinessMessage = document.querySelector<HTMLElement>('#readiness-message')!;
+const readinessResult = document.querySelector<HTMLElement>('#readiness-result')!;
+readinessButton.addEventListener('click', async () => {
+  readinessButton.disabled = true;
+  readinessResult.hidden = true;
+  readinessMessage.textContent = 'Verificando configuração…';
+  try {
+    const current = await query<Readiness>('/api/admin/readiness');
+    const rows = [
+      ['Ambiente de pagamento', current.sandbox ? 'Teste' : 'Produção'],
+      ['Chave geral de vendas', current.salesEnabled ? 'Ativada na configuração' : 'Desativada'],
+      [
+        'Banco de pedidos',
+        current.database ? 'Tabelas verificadas' : 'Não foi possível verificar as tabelas',
+      ],
+      ['Arquivo privado do livro', current.book ? 'Encontrado' : 'Ausente, vazio ou indisponível'],
+      ['Configuração de Pix', current.pixConfigured ? 'Preenchida' : 'Incompleta'],
+      ['Configuração de cartão', current.cardConfigured ? 'Preenchida' : 'Incompleta'],
+      ['Lista de interessados', current.interestConfigured ? 'Configurada' : 'Incompleta'],
+    ];
+    readinessResult.replaceChildren(
+      ...rows.map(([label, value]) => {
+        const row = element('div');
+        row.append(element('dt', label), element('dd', value));
+        return row;
+      }),
+    );
+    readinessResult.hidden = false;
+    readinessMessage.textContent =
+      'Verificação concluída. Confirme as integrações com os testes de homologação.';
+  } catch (error) {
+    readinessMessage.textContent = error instanceof Error ? error.message : 'Verificação indisponível.';
+  } finally {
+    readinessButton.disabled = false;
+  }
+});

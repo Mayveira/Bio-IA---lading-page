@@ -15,6 +15,22 @@ const local = import.meta.env.PUBLIC_LOCAL_ADMIN === 'true';
         Token administrativo local <input id="admin-token" type="password" autocomplete="off" />
       </label>
     )}
+    <details class="configuration">
+      <summary>Verificar configuração</summary>
+      <div class="stack">
+        <p>
+          Confira o banco, o arquivo de entrega e a presença das configurações. A verificação não envia
+          cobranças ou e-mails.
+        </p>
+        <div>
+          <button id="admin-readiness" class="btn outline" type="button">
+            Verificar configuração
+          </button>
+        </div>
+        <p id="readiness-message" role="status"></p>
+        <dl id="readiness-result" class="stack" hidden></dl>
+      </div>
+    </details>
     <form id="admin-search" class="stack">
       <label>
         Código do pedido <input id="admin-order-id" maxlength="36" />
@@ -46,6 +62,30 @@ const local = import.meta.env.PUBLIC_LOCAL_ADMIN === 'true';
   }
   .admin h1 {
     font-size: clamp(2.5rem, 8vw, 5rem);
+  }
+  .configuration {
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+  }
+  .configuration summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .configuration > div {
+    margin-top: 0.8rem;
+  }
+  .configuration dl {
+    margin: 0;
+  }
+  .configuration :global(dt) {
+    font-weight: 700;
+  }
+  .configuration :global(dd) {
+    margin: 0.2rem 0 0;
+  }
+  .configuration p:empty {
+    display: none;
   }
   .admin input {
     max-width: 460px;

@@ -197,10 +197,27 @@ export async function admin(request: Request, env: Env) {
   throw new HttpError(403, 'Acesso administrativo não autorizado.');
 }
 
-export function settings(env: Env) {
+function validOrigin(env: Env) {
+  try {
+    const url = new URL(env.SITE_ORIGIN ?? '');
+    return (
+      url.origin === env.SITE_ORIGIN &&
+      (url.protocol === 'https:' ||
+        (env.MODE === 'local' &&
+          url.protocol === 'http:' &&
+          ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)))
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function settings(env: Env, salesEnabled = env.SALES_ENABLED === 'true') {
   const amount = Number(env.PRICE_CENTS);
+  const publicConfigured = validOrigin(env) && (env.RATE_SECRET?.length ?? 0) >= 32;
   const configured =
-    env.SALES_ENABLED === 'true' &&
+    salesEnabled &&
+    publicConfigured &&
     !!env.TERMS_VERSION &&
     !!env.PRIVACY_VERSION &&
     Number.isSafeInteger(amount) &&
@@ -210,15 +227,13 @@ export function settings(env: Env) {
     !!env.DOWNLOAD_SECRET &&
     env.DOWNLOAD_SECRET.length >= 32 &&
     !!env.BREVO_KEY &&
-    validEmail(env.BREVO_SENDER) &&
-    !!env.RATE_SECRET &&
-    env.RATE_SECRET.length >= 32 &&
-    !!env.SITE_ORIGIN &&
-    (env.MODE !== 'producao' || env.SITE_ORIGIN.startsWith('https://'));
+    validEmail(env.BREVO_SENDER);
   const adminConfigured =
     env.MODE === 'local'
-      ? !!env.LOCAL_ADMIN_TOKEN
-      : !!env.ACCESS_TEAM && !!env.ACCESS_AUD && !!env.ADMIN_EMAILS;
+      ? (env.LOCAL_ADMIN_TOKEN?.length ?? 0) >= 32
+      : /^[a-z0-9-]+\.cloudflareaccess\.com$/.test(env.ACCESS_TEAM ?? '') &&
+        !!env.ACCESS_AUD &&
+        (env.ADMIN_EMAILS?.split(',').some((email) => validEmail(email.trim())) ?? false);
   return {
     amount: configured ? amount : null,
     termsVersion: configured ? env.TERMS_VERSION : undefined,
@@ -226,6 +241,7 @@ export function settings(env: Env) {
     pix: configured && adminConfigured,
     card: configured && !!env.ASAAS_KEY && (env.ASAAS_WEBHOOK_TOKEN?.length ?? 0) >= 32,
     interest:
+      publicConfigured &&
       !!env.BREVO_KEY &&
       Number.isSafeInteger(Number(env.BREVO_LIST)) &&
       Number(env.BREVO_LIST) > 0 &&

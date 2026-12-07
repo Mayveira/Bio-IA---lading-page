@@ -3,6 +3,7 @@ import { body, epoch, HttpError, json, rateLimit, sameOrigin, settings, validEma
 import type { Env } from './core';
 import { dispatchDelivery, download } from './delivery';
 import { createOrder, orderStatus, webhook } from './orders';
+import { purchasableOffer } from './readiness';
 import { brevo } from './providers';
 
 async function captureInterest(request: Request, env: Env) {
@@ -35,7 +36,7 @@ export default {
       if (url.pathname.startsWith('/api/admin/')) return await adminRoute(request, env, url);
       if (request.method === 'GET') {
         if (url.pathname === '/api/offer') {
-          const offer = settings(env);
+          const offer = await purchasableOffer(env);
           return json({
             ...offer,
             displayPrice: offer.amount

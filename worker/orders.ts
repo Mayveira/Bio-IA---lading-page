@@ -7,18 +7,17 @@ import {
   money,
   PRODUCT,
   rateLimit,
-  settings,
   uuid,
   validEmail,
 } from './core';
 import type { Env, Order } from './core';
+import { purchasableOffer } from './readiness';
 import { pixDetails } from './pix';
 import { asaas, checkout } from './providers';
 import type { Payment } from './providers';
 
 export async function createOrder(request: Request, env: Env) {
   const input = await body(request);
-  const offer = settings(env);
   const { id: submittedId, method, name, email } = input;
   if (
     typeof submittedId !== 'string' ||
@@ -32,6 +31,8 @@ export async function createOrder(request: Request, env: Env) {
     input.terms !== true
   )
     throw new HttpError(400, 'Confira os dados e aceite as condições.');
+  await rateLimit(request, env, 'order', 8);
+  const offer = await purchasableOffer(env);
   const id = submittedId.toLowerCase();
   if (!offer.amount || !offer[method])
     throw new HttpError(503, 'As vendas ainda não estão disponíveis nesta modalidade.');
@@ -42,7 +43,6 @@ export async function createOrder(request: Request, env: Env) {
   ) {
     throw new HttpError(409, 'A oferta mudou. Atualize a página antes de continuar.');
   }
-  await rateLimit(request, env, 'order', 8);
   const inserted = await env.DB.prepare(
     `INSERT OR IGNORE INTO orders
     (id,name,email,product,amount,method,terms_version,privacy_version,created_at) VALUES (?,?,?,?,?,?,?,?,?)`,

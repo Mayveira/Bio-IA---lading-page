@@ -23,3 +23,9 @@ Para interromper vendas, desligue `SALES_ENABLED`. Mantenha webhook, processamen
 
 - [Cloudflare · Service bindings de Pages](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings)
 - [Cloudflare · Verificação de JWT do Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
+
+## Verificação antes de habilitar vendas
+
+Com `SALES_ENABLED=false`, acesse `/admin` pela conta autorizada e use **Verificar configuração**. O diagnóstico confere a presença das tabelas D1, verifica se o objeto privado de entrega existe e tem bytes e indica se as variáveis esperadas para Pix, cartão e cadastro estão preenchidas. O Worker oculta os meios de compra e recusa novos pedidos se o arquivo estiver ausente, vazio ou indisponível.
+
+O diagnóstico confere presença e configuração local. Abra o PDF de teste, faça os testes reais no Asaas Sandbox e no Brevo, valide a autorização do Access e confira a conciliação Pix antes de habilitar vendas. Mantenha `SITE_ORIGIN` como origem HTTPS exata em ambientes remotos. Para desenvolvimento local, o Worker aceita HTTP em endereço de loopback.

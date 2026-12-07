@@ -23,3 +23,9 @@
 - Confirmar que código e e-mail corretos exibem os estados registrados, sem dados pessoais na resposta ou na URL.
 - Confirmar que e-mail incorreto e pedido inexistente recebem a mesma mensagem e permitem corrigir o formulário.
 - Simular o retorno de sucesso do checkout com cobrança ainda pendente e conferir que a página exibe a pendência até a confirmação.
+
+### Configuração antes de abrir vendas
+
+- Em `/admin`, conferir que somente a conta autorizada acessa o diagnóstico.
+- Remover ou esvaziar o PDF fictício em R2 e verificar que as compras ficam indisponíveis, mesmo com as credenciais de teste configuradas.
+- Restaurar o arquivo e validar a retomada da oferta no ambiente de teste. O diagnóstico verifica existência e tamanho. O teste de abertura do PDF e os testes dos fornecedores continuam necessários.

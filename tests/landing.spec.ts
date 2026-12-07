@@ -137,3 +137,25 @@ test('consulta confirma estado pelo servidor e permite corrigir o e-mail', async
   await expect(page.getByRole('status')).toContainText('Aguardando confirmação.');
   await expect(page).toHaveURL(/\/pedido\?retorno=sucesso$/);
 });
+
+test('admin diferencia configuração preenchida de arquivo ausente', async ({ page }) => {
+  await page.route('**/api/admin/readiness', (route) =>
+    route.fulfill({
+      json: {
+        sandbox: true,
+        salesEnabled: false,
+        database: true,
+        book: false,
+        pixConfigured: true,
+        cardConfigured: false,
+        interestConfigured: false,
+      },
+    }),
+  );
+  await page.goto('/admin');
+  await page.locator('summary').getByText('Verificar configuração').click();
+  await page.getByRole('button', { name: 'Verificar configuração' }).click();
+  await expect(page.getByText('Ausente, vazio ou indisponível')).toBeVisible();
+  await expect(page.getByText('Desativada', { exact: true })).toBeVisible();
+  await expect(page.locator('#readiness-message')).toContainText('Confirme as integrações');
+});

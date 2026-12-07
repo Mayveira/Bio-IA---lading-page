@@ -8,12 +8,13 @@
 | Carteira de pedidos, Pix direto, checkout Asaas e retorno | `worker/orders.ts`, `worker/pix.ts`, `worker/providers.ts`, `src/pages/pedido.astro` |
 | Área administrativa, autenticação e auditoria | `src/pages/admin.astro`, `src/admin.ts`, `worker/admin.ts`, `worker/core.ts` |
 | Entrega individual, expirável e revogável | `worker/delivery.ts`, `worker/index.ts` |
+| Diagnóstico de homologação e bloqueio de venda sem arquivo | `worker/readiness.ts`, `src/admin.ts` e `src/pages/admin.astro` |
 | Infraestrutura e armazenamento | `functions/api/[[path]].ts`, `wrangler.toml`, `worker/wrangler.toml`, `worker/migrations/0001_initial.sql`, `public/_headers` |
 | Documentação e validação | `AGENTS.md`, `README.md`, `docs/`, `tests/` e `playwright.config.ts` |
 
 ## Validação
 
-O build Astro gerou cinco rotas. A verificação TypeScript strict incluiu o frontend, Worker e função Pages. Cinco testes integrados exercitaram D1 e R2 locais, autorização por JWT assinado de teste, Pix pendente e conferência manual, consulta simulada de cartão, webhook forjado e duplicado, QR, estornos, link expirado, reenvio e falha transitória de entrega. Seis testes Chromium/axe verificaram responsividade nas larguras de 320, 390, 768 e 1440 px, links, navegação por teclado e formulários. O ambiente real do Asaas Sandbox, Brevo e Cloudflare Access continua pendente de provisionamento e credenciais de teste.
+O build Astro gerou cinco rotas. A verificação TypeScript strict incluiu o frontend, Worker e função Pages. Seis testes integrados exercitaram D1 e R2 locais, autorização por JWT assinado de teste, Pix pendente e conferência manual, consulta simulada de cartão, webhook forjado e duplicado, QR, estornos, link expirado, reenvio, falha transitória de entrega e bloqueio de venda sem arquivo privado. Nove testes Chromium/axe verificaram responsividade nas larguras de 320, 390, 768 e 1440 px, links, navegação por teclado, formulários, consulta de pedidos e diagnóstico administrativo. O ambiente real do Asaas Sandbox, Brevo e Cloudflare Access continua pendente de provisionamento e credenciais de teste.
 
 ## Custos e operação
 
