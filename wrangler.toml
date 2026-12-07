@@ -1,0 +1,12 @@
+name = "bio-ia-homologacao"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-20"
+
+[[services]]
+binding = "COMMERCE"
+service = "bio-ia-homologacao-api"
+
+[env.preview]
+[[env.preview.services]]
+binding = "COMMERCE"
+service = "bio-ia-homologacao-api"

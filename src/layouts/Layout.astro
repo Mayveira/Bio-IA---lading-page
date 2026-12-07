@@ -1,0 +1,54 @@
+---
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
+import '@fontsource/lato/latin-900.css';
+import '../styles/site.css';
+import { officialAsset } from '../official';
+const { title, description = 'Biologia da IA, de Mayla de Oliveira Lemos.', noindex = true } = Astro.props;
+const analytics = Astro.url.pathname === '/' && import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
+const logo = officialAsset('bio-origin.svg');
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F6F5F2" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title}</title>
+    {analytics && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analytics })}
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">
+      Ir para o conteúdo
+    </a>
+    <slot />
+    <footer class="footer">
+      <div class="wrap">
+        <a class="wordmark" href="/" aria-label="BIO-IA, início">
+          {logo ? (
+            <img class="official-logo" src={logo} alt="BIO-IA™" width="120" height="40" />
+          ) : (
+            <>
+              BIO-IA<sup>™</sup>
+            </>
+          )}
+        </a>
+        <nav aria-label="Rodapé">
+          <a href="/#suporte">Suporte</a>
+          <a href="/privacidade">Privacidade</a>
+          <a href="/condicoes">Condições comerciais</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

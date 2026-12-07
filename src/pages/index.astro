@@ -1,0 +1,646 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { officialAsset as official } from '../official';
+const dimensions = [
+  {
+    name: 'Base',
+    color: 'base',
+    text: 'A infraestrutura, os dados e os recursos que dão sustentação aos sistemas de IA.',
+  },
+  {
+    name: 'Inteligência',
+    color: 'intelligence',
+    text: 'Os modelos e processos que permitem reconhecer padrões, gerar respostas e atuar sobre informações.',
+  },
+  {
+    name: 'Organização',
+    color: 'organization',
+    text: 'As relações entre pessoas, processos e decisões que dão contexto ao uso da IA.',
+  },
+];
+const faqs = [
+  ['Em que formato o livro será lançado?', 'Biologia da IA será disponibilizado em formato digital.'],
+  [
+    'Quando poderei comprar?',
+    'O lançamento está previsto para janeiro de 2027. A abertura das vendas e o preço serão divulgados após aprovação.',
+  ],
+  [
+    'Como funciona o pagamento via Pix?',
+    'Após criar o pedido, siga as instruções de pagamento. A entrega ocorre depois que a administradora confere o crédito na conta bancária.',
+  ],
+  [
+    'Como receberei o livro?',
+    'Após a confirmação do pagamento, você receberá por e-mail um link individual com validade limitada.',
+  ],
+];
+const support = import.meta.env.PUBLIC_SUPPORT_EMAIL;
+const logo = official('bio-origin.svg');
+const cover = official('capa.webp');
+const keyVisual = official('key-visual.webp');
+const manifesto = official('manifesto.mp4');
+const captions = official('manifesto.pt.vtt');
+const summary = official('sumario.html');
+const sample = official('capitulo-demonstrativo.pdf');
+---
+
+<Layout title="BIO-IA™ | Biologia da IA" noindex={import.meta.env.PUBLIC_INDEXABLE !== 'true'}>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/" aria-label="BIO-IA, início">
+        {logo ? (
+          <img class="official-logo" src={logo} alt="BIO-IA™" width="120" height="40" />
+        ) : (
+          <>
+            BIO-IA<sup>™</sup>
+          </>
+        )}
+      </a>
+      <nav aria-label="Menu principal">
+        <a href="#livro">O livro</a>
+        <a href="#framework">O framework</a>
+        <a href="#autora">A autora</a>
+      </nav>
+      <a class="btn outline" href="#oferta">
+        Quero ler <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-label">
+            <span></span> BIOLOGIA DA IA
+          </p>
+          <h1>
+            E se a IA tivesse uma <em>anatomia?</em>
+          </h1>
+          <p class="hero-subtitle">Uma nova forma de compreender a inteligência artificial.</p>
+          <div class="actions">
+            <a class="btn" href="#oferta">
+              Conhecer o livro <span aria-hidden="true">↗</span>
+            </a>
+            <a class="hero-link" href="#framework">
+              Explorar framework <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+        <div
+          class="visual"
+          aria-label={cover && keyVisual ? 'Biologia da IA' : 'Material oficial em preparação'}
+        >
+          {keyVisual ? (
+            <img class="official-visual" src={keyVisual} alt="" fetchpriority="high" />
+          ) : (
+            <>
+              <div class="orbit orbit-one" aria-hidden="true"></div>
+              <div class="orbit orbit-two" aria-hidden="true"></div>
+              <div class="orb orb-green" aria-hidden="true"></div>
+              <div class="orb orb-blue" aria-hidden="true"></div>
+              <div class="orb orb-violet" aria-hidden="true"></div>
+            </>
+          )}
+          {cover ? (
+            <div class="cover-placeholder real-cover">
+              <img src={cover} alt="Capa de Biologia da IA" fetchpriority="high" />
+            </div>
+          ) : (
+            <div class="cover-placeholder">
+              <span class="cover-corner" aria-hidden="true">
+                ⌜
+              </span>
+              <span>
+                Capa oficial
+                <br />a disponibilizar
+              </span>
+              <span class="cover-corner last" aria-hidden="true">
+                ⌟
+              </span>
+            </div>
+          )}
+          {!keyVisual && <p class="visual-label">VISUAL DE HOMOLOGAÇÃO</p>}
+        </div>
+      </div>
+    </section>
+    <div class="signature">
+      <div class="wrap">
+        <span class="signature-dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <p>Três dimensões. Uma visão integrada.</p>
+      </div>
+    </div>
+    <section class="section wrap split" id="livro">
+      <div class="stack">
+        <p class="eyebrow">O livro</p>
+        <h2>Biologia da IA</h2>
+        <p class="lede">Uma nova forma de compreender a inteligência artificial.</p>
+        <p>
+          Explore o que sustenta um sistema de IA, como ele processa informações e como suas capacidades se
+          inserem em um contexto humano e organizacional.
+        </p>
+      </div>
+      {manifesto && captions ? (
+        <video class="media" controls preload="metadata">
+          <source src={manifesto} type="video/mp4" />
+          <track kind="captions" src={captions} srclang="pt-BR" label="Português" default />
+        </video>
+      ) : (
+        <div class="media">
+          <span aria-hidden="true">▷</span>
+          <p>Vídeo manifesto a disponibilizar</p>
+        </div>
+      )}
+    </section>
+    <section class="framework section" id="framework">
+      <div class="wrap stack">
+        <p class="eyebrow">Framework BIO-IA™</p>
+        <h2>Três dimensões da IA.</h2>
+        <div class="cards">
+          {dimensions.map(({ name, color, text }) => (
+            <article class={color}>
+              <div class="dim-shape" aria-hidden="true"></div>
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="section wrap split" id="leitura">
+      <div class="stack">
+        <p class="eyebrow">Experiência de leitura</p>
+        <h2>Veja a IA em conjunto.</h2>
+        <p>
+          Use as três dimensões para organizar perguntas sobre sistemas de IA, relacionar tecnologia e
+          contexto e conversar sobre o tema com um vocabulário compartilhado.
+        </p>
+      </div>
+      <div class="stack">
+        <article class="resource">
+          <h3>Sumário</h3>
+          {summary ? (
+            <p>
+              <a href={summary}>Ler o sumário</a>
+            </p>
+          ) : (
+            <p>Aguardando validação editorial.</p>
+          )}
+        </article>
+        <article class="resource">
+          <h3>Capítulo demonstrativo</h3>
+          {sample ? (
+            <p>
+              <a href={sample}>Ler o capítulo demonstrativo (PDF)</a>
+            </p>
+          ) : (
+            <p>Aguardando o arquivo oficial.</p>
+          )}
+        </article>
+      </div>
+    </section>
+    <section class="author" id="autora">
+      <div class="section wrap stack">
+        <p class="eyebrow">A autora</p>
+        <h2>Mayla de Oliveira Lemos</h2>
+        <p>
+          Autora de <em>Biologia da IA</em> e do framework BIO-IA™.
+        </p>
+      </div>
+    </section>
+    <section class="section wrap split" id="oferta">
+      <div class="stack">
+        <p class="eyebrow">Livro digital</p>
+        <h2>Biologia da IA</h2>
+        <p id="offer-label">
+          Lançamento previsto para janeiro de 2027. O preço será divulgado após aprovação.
+        </p>
+        <div class="actions" id="prelaunch-actions">
+          <button class="btn" disabled>
+            Comprar via Pix
+          </button>
+          <button class="btn outline" disabled>
+            Comprar com cartão
+          </button>
+        </div>
+        <form class="stack" id="order-form" hidden>
+          <label>
+            Nome completo <input name="name" maxlength="120" autocomplete="name" required />
+          </label>
+          <label>
+            E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
+          </label>
+          <label class="check">
+            <input name="terms" type="checkbox" required />
+            <span>
+              Aceito as <a href="/condicoes">condições comerciais</a> e li a{' '}
+              <a href="/privacidade">política de privacidade</a>.
+            </span>
+          </label>
+          <div class="actions">
+            <button class="btn" name="method" value="pix">
+              Comprar via Pix
+            </button>
+            <button class="btn outline" name="method" value="card">
+              Comprar com cartão
+            </button>
+          </div>
+        </form>
+        <p class="result" id="order-message" role="status"></p>
+        <div id="pix-details" class="stack notice" hidden>
+          <p>
+            Pedido <strong id="pix-id"></strong>
+          </p>
+          <p>
+            Valor <strong id="pix-value"></strong>
+          </p>
+          <p>
+            Chave Pix <strong id="pix-key"></strong>
+          </p>
+          <div class="actions">
+            <button class="btn outline" type="button" id="copy-pix">
+              Copiar chave
+            </button>
+            <button class="btn outline" type="button" id="copy-code" hidden>
+              Copiar código Pix
+            </button>
+          </div>
+          <img id="pix-qr" width="200" height="200" alt="QR Code Pix do pedido" hidden />
+          <p id="pix-instructions">
+            Use a chave ou o QR Code no aplicativo do banco. Confira o beneficiário e o valor antes de pagar.
+            A equipe confere o crédito na conta antes de enviar o livro por e-mail. Guarde o código do pedido
+            para o suporte.
+          </p>
+        </div>
+      </div>
+      <div class="signup stack">
+        <h3>Receba notícias do lançamento</h3>
+        <p>Cadastre seu e-mail para receber novidades da BIO-IA™.</p>
+        <form class="stack" id="interest-form" hidden>
+          <label>
+            E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
+          </label>
+          <label class="check">
+            <input type="checkbox" name="consent" required />{' '}
+            <span>
+              Quero receber novidades por e-mail e li a <a href="/privacidade">política de privacidade</a>.
+            </span>
+          </label>
+          <div>
+            <button class="btn">Cadastrar e-mail</button>
+          </div>
+        </form>
+        <p id="interest-message" role="status">
+          Cadastro disponível após configuração da lista de lançamento.
+        </p>
+      </div>
+    </section>
+    <section class="section faq" id="suporte">
+      <div class="wrap split">
+        <div class="stack">
+          <p class="eyebrow">Suporte</p>
+          <h2>Perguntas frequentes.</h2>
+          {support ? (
+            <p>
+              <a href={'mailto:' + support}>Falar com o suporte</a>
+            </p>
+          ) : (
+            <p>O canal de atendimento será divulgado antes da abertura das vendas.</p>
+          )}
+        </div>
+        <div>
+          {faqs.map(([question, answer]) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+<script src="../store.ts"></script>
+<style>
+  .official-visual {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .real-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  video.media {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .header {
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    min-height: 77px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .header nav {
+    display: flex;
+    gap: 2rem;
+  }
+  .header nav a {
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+  .header nav a:hover {
+    text-decoration: underline;
+  }
+  .header .btn {
+    min-height: 40px;
+    font-size: 0.86rem;
+  }
+  .hero {
+    overflow: hidden;
+    background: radial-gradient(ellipse at 77% 41%, #e7ebe5, transparent 49%), var(--paper);
+  }
+  .hero-grid {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    min-height: 590px;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding-block: 4rem;
+  }
+  .hero-label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #315a46;
+  }
+  .hero-label span,
+  .signature-dots i {
+    display: block;
+    border-radius: 50%;
+    background: var(--green);
+    width: 0.48rem;
+    height: 0.48rem;
+  }
+  .hero h1 {
+    font-size: clamp(3.4rem, 7.3vw, 7.1rem);
+    margin: 1.4rem 0;
+    max-width: 700px;
+  }
+  .hero h1 em {
+    font-weight: 400;
+    color: #456d56;
+  }
+  .hero-subtitle {
+    font-size: clamp(1.15rem, 2.15vw, 1.5rem);
+    color: var(--muted);
+    max-width: 390px;
+  }
+  .hero .actions {
+    margin-top: 2rem;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .hero-link {
+    font-weight: 700;
+  }
+  .visual {
+    position: relative;
+    min-height: 530px;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+  }
+  .orb,
+  .orbit {
+    position: absolute;
+    pointer-events: none;
+  }
+  .orb {
+    height: 57%;
+    width: 61%;
+    opacity: 0.67;
+    border: 1px solid #ffffffb5;
+    background: radial-gradient(ellipse at 34% 21%, #ffffffc9, transparent 45%), var(--orb);
+    border-radius: 47% 53% 58% 42%/52% 40% 60% 48%;
+    box-shadow: inset 0 0 35px #ffffff90;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  .orb-green {
+    --orb: #a7c1ad;
+    top: 11%;
+    left: 6%;
+    rotate: -25deg;
+  }
+  .orb-blue {
+    --orb: #a6c4d3;
+    top: 27%;
+    right: 1%;
+    rotate: 27deg;
+    animation-delay: -2s;
+  }
+  .orb-violet {
+    --orb: #bfb0d4;
+    bottom: 5%;
+    left: 15%;
+    rotate: -30deg;
+    animation-delay: -4s;
+  }
+  .orbit {
+    width: 94%;
+    height: 78%;
+    border: 1px solid #718f874b;
+    border-radius: 50%;
+    rotate: -25deg;
+  }
+  .orbit-two {
+    rotate: 23deg;
+    width: 102%;
+    height: 75%;
+  }
+  .cover-placeholder {
+    position: relative;
+    width: 43%;
+    aspect-ratio: 0.71;
+    display: grid;
+    place-items: center;
+    border: 1px solid #fff9;
+    background: #f5f5f1bc;
+    box-shadow:
+      12px 20px 48px #193c433c,
+      inset 5px 0 0 #37564826;
+    transform: rotate(9deg);
+    text-align: center;
+    color: #324d55;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    line-height: 1.6;
+  }
+  .cover-corner {
+    position: absolute;
+    top: 1rem;
+    left: 1.1rem;
+    font-size: 1.16rem;
+  }
+  .cover-corner.last {
+    inset: auto 1rem 1rem auto;
+  }
+  .visual-label {
+    position: absolute;
+    bottom: 1.4%;
+    right: 0;
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    color: #415761;
+  }
+  .signature {
+    border-block: 1px solid var(--line);
+    background: #eef0e9;
+  }
+  .signature .wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+    padding-block: 1rem;
+    font-weight: 700;
+  }
+  .signature-dots {
+    display: flex;
+    gap: 0.2rem;
+  }
+  .signature-dots i:nth-child(2) {
+    background: var(--blue);
+  }
+  .signature-dots i:nth-child(3) {
+    background: var(--violet);
+  }
+  .section {
+    padding-block: clamp(3.8rem, 8vw, 7rem);
+    scroll-margin-top: 1rem;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .lede {
+    font-size: 1.28rem;
+  }
+  .media {
+    min-height: 230px;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    background: linear-gradient(140deg, #e2ebe0, #ece7ef);
+    gap: 0.45rem;
+  }
+  .media span {
+    font-size: 2.2rem;
+  }
+  .framework,
+  .faq {
+    background: #ecefe9;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .cards article,
+  .resource,
+  .signup {
+    border: 1px solid var(--line);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: #fafaf7;
+  }
+  .cards article {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .base {
+    --tint: #a7c1ad;
+  }
+  .intelligence {
+    --tint: #a6c4d3;
+  }
+  .organization {
+    --tint: #bfb0d4;
+  }
+  .dim-shape {
+    width: 48px;
+    height: 45px;
+    border-radius: 52% 36% 46% 36%;
+    transform: rotate(-22deg);
+    background: var(--tint);
+  }
+  .author {
+    background: #e8ebea;
+  }
+  .faq details {
+    border-bottom: 1px solid #aabbb2;
+    padding: 0.8rem 0;
+  }
+  .faq summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0.35rem 0;
+  }
+  .faq details p {
+    margin-top: 0.5rem;
+  }
+  @keyframes drift {
+    to {
+      transform: translateY(-10px) scale(1.035);
+    }
+  }
+  @media (max-width: 760px) {
+    .hero-grid,
+    .split {
+      grid-template-columns: 1fr;
+    }
+    .hero-copy {
+      padding: 3.3rem 0 0;
+    }
+    .hero-grid {
+      min-height: 0;
+    }
+    .visual {
+      min-height: 0;
+      aspect-ratio: 1.12;
+      margin-bottom: 1rem;
+    }
+    .cover-placeholder {
+      width: 35%;
+    }
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .header nav {
+      display: none;
+    }
+    .header-inner {
+      min-height: 66px;
+    }
+  }
+</style>

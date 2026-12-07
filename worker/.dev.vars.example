@@ -1,0 +1,15 @@
+MODE=local
+SALES_ENABLED=false
+SITE_ORIGIN=http://localhost:3000
+# Use dados fictícios e segredos próprios com pelo menos 32 caracteres.
+# PRICE_CENTS=
+# TERMS_VERSION=
+# PRIVACY_VERSION=
+# LOCAL_ADMIN_TOKEN=
+# RATE_SECRET=
+# DOWNLOAD_SECRET=
+# ASAAS_KEY=
+# ASAAS_WEBHOOK_TOKEN=
+# BREVO_KEY=
+# BREVO_SENDER=
+# BREVO_LIST=

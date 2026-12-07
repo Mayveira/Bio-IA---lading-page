@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+const local = import.meta.env.PUBLIC_LOCAL_ADMIN === 'true';
+---
+
+<Layout title="Pedidos | BIO-IA™">
+  <main class="wrap stack admin" id="conteudo">
+    <h1>Pedidos</h1>
+    <p>
+      Confira o crédito no extrato do banco antes de confirmar Pix. Para reembolso, registre a operação depois
+      de efetuá-la no banco.
+    </p>
+    {local && (
+      <label>
+        Token administrativo local <input id="admin-token" type="password" autocomplete="off" />
+      </label>
+    )}
+    <form id="admin-search" class="stack">
+      <label>
+        Código do pedido <input id="admin-order-id" maxlength="36" />
+      </label>
+      <div class="actions">
+        <button class="btn">Consultar</button>
+        <button id="admin-all" class="btn outline" type="button">
+          Listar pedidos
+        </button>
+      </div>
+    </form>
+    <p id="admin-message" role="status"></p>
+    <div id="admin-orders" class="stack"></div>
+    <div class="actions" id="admin-pagination" hidden>
+      <button id="admin-prev" class="btn outline" type="button">
+        Página anterior
+      </button>
+      <button id="admin-next" class="btn outline" type="button">
+        Próxima página
+      </button>
+    </div>
+  </main>
+</Layout>
+<script src="../admin.ts"></script>
+<style>
+  .admin {
+    padding-block: 4rem;
+    min-height: 70vh;
+  }
+  .admin h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+  }
+  .admin input {
+    max-width: 460px;
+  }
+  #admin-orders :global(article) {
+    background: #fafaf7;
+    border: 1px solid var(--line);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  #admin-orders :global(form) {
+    margin-top: 0.5rem;
+  }
+  #admin-orders :global(h2) {
+    font-size: 1.4rem;
+    letter-spacing: 0;
+  }
+</style>

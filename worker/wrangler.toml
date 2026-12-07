@@ -1,0 +1,25 @@
+name = "bio-ia-homologacao-api"
+main = "index.ts"
+compatibility_date = "2026-11-20"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+MODE = "homologacao"
+SALES_ENABLED = "false"
+BOOK_KEY = "biologia-da-ia.pdf"
+MAX_INSTALLMENTS = "1"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bio-ia-homologacao"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BOOKS"
+bucket_name = "bio-ia-homologacao-privado"
+
+[triggers]
+crons = ["*/2 * * * *"]

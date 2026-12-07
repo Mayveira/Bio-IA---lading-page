@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Retorno do checkout | BIO-IA™">
+  <main class="wrap prose stack" id="conteudo">
+    <p class="eyebrow">Biologia da IA</p>
+    <h1>Retorno do checkout</h1>
+    <p id="checkout-message">
+      Se você concluiu o pagamento, aguarde a confirmação do Asaas. Enviaremos o link de download quando a
+      cobrança for confirmada.
+    </p>
+    <a href="/#suporte">Consultar canais de suporte</a>
+  </main>
+</Layout>
+<script>
+  const messages = {
+    cancelado:
+      'Você voltou da página de cancelamento. Consulte o Asaas ou o suporte se tiver dúvidas sobre a cobrança.',
+    expirado: 'Você voltou da página de expiração. Confira se houve cobrança antes de criar outro pedido.',
+  } as const;
+  const type = new URL(window.location.href).searchParams.get('retorno');
+  const message = document.getElementById('checkout-message');
+  if (message && (type === 'cancelado' || type === 'expirado')) message.textContent = messages[type];
+</script>

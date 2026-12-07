@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEntry } from '../policy';
+const approved = getEntry('privacidade');
+---
+
+<Layout title="Privacidade | BIO-IA™">
+  <main class="wrap prose" id="conteudo">
+    <h1>Política de privacidade</h1>
+    {approved ? (
+      <Fragment set:html={approved} />
+    ) : (
+      <>
+        <p class="notice">Minuta para homologação. A política definitiva depende de aprovação da autora.</p>
+        <h2>Dados e finalidade</h2>
+        <p>
+          O pedido usa nome, e-mail, identificadores da transação e registros de aceite para processar o
+          pagamento, entregar o livro e atender solicitações. Os dados do cartão são preenchidos diretamente
+          no Asaas. O cadastro de novidades usa consentimento separado e pode ser revogado pelo link de
+          descadastro.
+        </p>
+        <h2>Serviços e conservação</h2>
+        <p>
+          Cloudflare hospeda a plataforma, Asaas processa pagamentos com cartão e Brevo envia mensagens. A
+          versão aprovada informará o canal de atendimento, os prazos de guarda e as formas de exercer os
+          direitos previstos na LGPD.
+        </p>
+      </>
+    )}
+  </main>
+</Layout>

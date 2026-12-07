@@ -1,0 +1,19 @@
+# Plano de testes
+
+| Verificação | Ferramenta |
+| --- | --- |
+| HTML estático e bundle Worker | `npm run build` e `wrangler deploy --dry-run --config worker/wrangler.toml` |
+| TypeScript strict | `npm run check` |
+| Larguras 320, 390, 768 e 1440, navegação por teclado, links e WCAG 2.1 AA automatizado | `npm run test:browser` com Chromium e axe |
+| Pix pendente, idempotência de pedido, cheque de origem, autorização, referência única, cancelamento e reembolso | `npm test` com D1/R2 local |
+| Checkout, parcelas, confirmação, webhook forjado e duplicado, expiração do checkout e estorno | `npm test` com Asaas simulado |
+| Entrega, link expirado/revogado, reenvio e recuperação de falha | `npm test` com R2 local e Brevo simulado |
+| Cadastro consentido e conteúdo Pix condicionado aos dados de recebedor | `npm test` |
+
+## Homologação com fornecedores
+
+1. Faça pedidos com dados fictícios, valide o administrador autorizado via Access e confirme a negação para usuário fora da lista.
+2. Use o checkout do Asaas Sandbox, simule à vista e parcelado, capture webhook e valide confirmação por consulta. Repita a notificação. Simule expiração e reembolso e confirme revogação. Confira a URL redirecionada, o payload e a associação dos parcelamentos.
+3. Confirme Pix de homologação usando referência fictícia e um PDF de teste. Valide separadamente a leitura do QR oficial com nome e cidade confirmados, sem autorizar transferência.
+4. Com Brevo e remetente verificado, confira uma entrega em caixa de teste, expiração, reenvio, falhas temporárias e descadastro de marketing. Execute validação manual de leitor de tela e zoom com os arquivos oficiais.
+5. Meça o tempo de CPU real do Worker no plano Free, resposta de Pages e cadência de fila. Verifique o bloqueio de acesso anônimo ao bucket e a ausência de dados sensíveis na telemetria.
