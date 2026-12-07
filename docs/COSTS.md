@@ -21,3 +21,7 @@ A R$ 190, valor em avaliação, as tarifas padrão de cartão seriam aproximadam
 - [GitHub](https://github.com/pricing), [Pages](https://developers.cloudflare.com/pages/platform/limits/), [Workers](https://developers.cloudflare.com/workers/platform/limits/), [D1](https://developers.cloudflare.com/d1/platform/pricing/), [limites por banco D1](https://developers.cloudflare.com/d1/platform/limits/) e [R2](https://developers.cloudflare.com/r2/pricing/)
 - [Cloudflare Access](https://www.cloudflare.com/plans/zero-trust-services/) e [Web Analytics](https://developers.cloudflare.com/pages/how-to/web-analytics/)
 - [Brevo](https://help.brevo.com/hc/en-us/articles/208589409-About-Brevo-s-pricing-plans) e [Asaas](https://www.asaas.com/precos-e-taxas)
+
+## BIO-IA™ Toolkit
+
+O Prontuário, os formulários e o motor financeiro executam localmente, sem custos de inferência ou serviços novos. A comercialização futura usará os serviços e tarifas previstos para a plataforma.

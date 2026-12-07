@@ -8,3 +8,4 @@
 - Execute build, tipos, testes de integração e de navegador. Use dados fictícios, Asaas Sandbox e ambientes separados.
 - Abra PR para revisão. Produção, cobranças reais e serviços pagos exigem autorização da autora.
 - Preserve os enunciados aprovados do Discover e versione perguntas, rubrica e leituras. Separe o resultado gratuito, o envio solicitado e o consentimento comercial. Use dados fictícios para testar Turnstile e Brevo.
+- Mantenha projetos do Toolkit no navegador. Use backups versionados, dados fictícios em testes e mantenha o build de homologação separado do acesso comercial.

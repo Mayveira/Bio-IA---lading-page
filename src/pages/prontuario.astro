@@ -1,0 +1,100 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { cycles, fields, recordKinds, statuses } from '../toolkit/project';
+import '../styles/toolkit.css';
+import { gates, gateStatuses } from '../toolkit/gates';
+import { guidance, instruments } from '../toolkit/instruments';
+const review = import.meta.env.PUBLIC_TOOLKIT_REVIEW === 'true';
+---
+<SiteLayout title="Prontuário Digital | BIO-IA™ Toolkit">
+  <section class="wrap toolkit" aria-labelledby="toolkit-heading">
+    <header>
+      <p class="eyebrow">BIO-IA™ Toolkit</p>
+      <h1 id="toolkit-heading">Prontuário Digital</h1>
+      <p>Organize iniciativas de IA e acompanhe suas decisões em um só lugar.</p>
+    </header>
+    {review ? <>
+      <aside class="toolkit-note">Homologação local. Use dados fictícios. Os projetos ficam neste navegador e podem ser perdidos se o armazenamento for apagado. Exporte backups e guarde-os em local seguro.</aside>
+      <noscript>Ative o JavaScript para usar o armazenamento local do Prontuário.</noscript>
+      <p id="toolkit-status" role="status">Abrindo armazenamento local…</p>
+      <p id="toolkit-error" role="alert" hidden></p>
+      <div id="toolkit-workspace" class="toolkit-grid" hidden>
+        <section class="toolkit-panel" aria-labelledby="initiative-list-title">
+          <h2 id="initiative-list-title">Iniciativas</h2>
+          <button type="button" class="btn" id="new-initiative">Nova iniciativa</button>
+          <ul id="initiative-list"></ul>
+          <form id="backup-import">
+            <label for="backup-file">Importar cópia de um backup JSON</label>
+            <input id="backup-file" type="file" accept=".json,application/json" required />
+            <button type="submit">Importar backup</button>
+          </form>
+        </section>
+        <section class="toolkit-panel" aria-labelledby="editor-title">
+          <h2 id="editor-title" tabindex="-1">Editar prontuário</h2>
+          <p id="initiative-empty">Selecione uma iniciativa ou crie seu primeiro prontuário.</p>
+          <form id="initiative-edit" hidden>
+            <p id="initiative-meta"></p>
+            <div class="toolkit-fields">
+              {Object.entries(fields).map(([key, label]) => <label>{label}
+                {key === 'name' || key === 'owner' ?
+                  <input name={key} maxlength="4000" required={key === 'name'} /> :
+                  <textarea name={key} maxlength="4000" rows="2"></textarea>}
+              </label>)}
+              <label>Status<select name="status">{statuses.map(status => <option>{status}</option>)}</select></label>
+              <label>Ciclo em foco<select name="cycle">{cycles.map((cycle, i) => <option value={i}>{cycle}</option>)}</select></label>
+            </div>
+            <button type="submit" class="btn">Salvar prontuário</button>
+          </form>
+          <div id="initiative-tools" hidden>
+            <div class="actions">
+              <button type="button" id="project-copy">Duplicar</button>
+              <button type="button" id="project-archive">Arquivar</button>
+              <button type="button" id="project-export">Exportar JSON</button>
+              <button type="button" id="project-delete">Excluir</button>
+            </div>
+            <h3>Riscos, evidências, decisões e indicadores</h3>
+            <ul id="project-records"></ul>
+            <form id="record-add" class="toolkit-fields">
+              <label>Tipo<select name="kind">{recordKinds.map(kind => <option>{kind}</option>)}</select></label>
+              <label>Responsável pelo registro<input name="owner" maxlength="4000" /></label>
+              <label>Descrição do registro<textarea name="text" maxlength="4000" required></textarea></label>
+              <button type="submit">Adicionar registro</button>
+            </form>
+            <h3>Gates de decisão</h3>
+            <p>Decisões declaradas no prontuário. Revise um gate registrando uma nova decisão.</p>
+            {gates.map(([label, checks], index) => <details>
+              <summary>G{index + 1} · {label}</summary>
+              <p data-gate-state={index}>Pendente</p>
+              <ol data-gate-history={index}></ol>
+              <form class="toolkit-fields" data-gate={index}>
+                <label>Decisão<select name="state">{gateStatuses.map(value => <option>{value}</option>)}</select></label>
+                <label>Responsável<input name="owner" required maxlength="4000" /></label>
+                {checks.map((check, i) => <label class="toolkit-check"><input name={'check' + i} type="checkbox" />{check}</label>)}
+                <label class="toolkit-check"><input name="blocker" type="checkbox" /> Risco crítico ou critério eliminatório pendente</label>
+                <label>Justificativa<textarea name="rationale" required maxlength="4000"></textarea></label>
+                <label>Evidências<textarea name="evidence" maxlength="4000"></textarea></label>
+                <label>Condições<textarea name="conditions" maxlength="4000"></textarea></label>
+                <label>Pendências<textarea name="pending" maxlength="4000"></textarea></label>
+                <button type="submit">Registrar G{index + 1}</button>
+              </form>
+            </details>)}
+            <h3>Instrumentos</h3>
+            <p id="instrument-progress"></p>
+            {instruments.map(instrument => <details>
+              <summary>{instrument.id} · {instrument.title}</summary>
+              <p>{cycles[instrument.cycle]}</p>
+              {guidance[instrument.id] && <p>{guidance[instrument.id]}</p>}
+              <form class="toolkit-fields" data-instrument={instrument.id}>
+                {instrument.fields.map((label, index) => <label>{label}
+                  <textarea name={'f' + index} rows="2" maxlength="4000"></textarea>
+                </label>)}
+                <button type="submit">Salvar {instrument.id}</button>
+              </form>
+            </details>)}
+          </div>
+        </section>
+      </div>
+      <script src="../toolkit/workspace.ts"></script>
+    </> : <p>A área de trabalho está em preparação. <a href="/toolkit">Conheça o Toolkit</a>.</p>}
+  </section>
+</SiteLayout>

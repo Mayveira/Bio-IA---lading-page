@@ -34,3 +34,7 @@ O teste de integração executa Worker, D1 e R2 locais e simula os fornecedores.
 ### BIO-IA™ Discover
 
 Abra `/discover` para usar as trilhas aprovadas. O resultado local não requer credenciais. Veja [configuração e métricas](docs/DIAGNOSTIC.md), [pontuação](docs/DIAGNOSTIC_SCORING.md), [dados](docs/DATA_MODEL.md) e [privacidade](docs/PRIVACY.md) para habilitar o relatório em homologação.
+
+## Homologação local do Toolkit
+
+Execute `ASTRO_TELEMETRY_DISABLED=1 PUBLIC_TOOLKIT_REVIEW=true npm run build` e depois `npm run preview -- --host 127.0.0.1`. Abra `/prontuario` no endereço informado. Use dados fictícios. A flag de homologação deve ficar desabilitada em produção.

@@ -12,3 +12,7 @@
 A consulta de pedido exige código e e-mail via POST da mesma origem. O endpoint aplica limite de tentativas, responde com `Cache-Control: no-store` e retorna apenas método de pagamento e estados. O código é mantido em `sessionStorage` para facilitar a consulta na mesma aba. E-mail e links de download ficam fora do armazenamento de sessão da página.
 
 Em produção, o Pages lê o manifesto de hashes do build e encaminha as versões na chamada interna. Os cabeçalhos homônimos enviados pelo cliente são descartados. A API recusa novos pedidos quando as versões estiverem ausentes ou divergirem da configuração aprovada. O aceite continua gravado no pedido. Mantenha o Worker acessível apenas pelo binding do Pages.
+
+## BIO-IA™ Toolkit
+
+O Prontuário trata valores de projetos como texto e valida backups antes de gravar. A revisão exige build separado. Entitlements ainda precisam ser implementados antes da venda dos instrumentos.

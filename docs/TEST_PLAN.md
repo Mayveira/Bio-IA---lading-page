@@ -36,3 +36,7 @@
 - Verificar as duas trilhas, etapas incompletas, revisão, teclado, layout móvel, resultado antes do formulário e cartão.
 - Simular Turnstile inválido, falha no Brevo, entrega de PDF, aceite comercial independente e métricas agregadas. Verificar atribuição de compra apenas após confirmação.
 - Em homologação remota, validar CSP do Pages, hostname/action do Turnstile, PDF em pelo menos dois clientes de e-mail, acessibilidade manual e limites de CPU/volume.
+
+## BIO-IA™ Toolkit
+
+No build de revisão, rode npm run test:browser -- toolkit. A jornada cobre armazenamento, backup, reabertura de gates e checagem automatizada de acessibilidade. A suíte unitária verifica formato, respostas e fluxo financeiro.

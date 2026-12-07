@@ -49,3 +49,7 @@ A referência aprovada combina folhas para Base, rede luminosa para Inteligênci
 ## Discover
 
 A interface usa Lato, fundo #F6F5F2 e texto #12343F. Base usa #56846A, Inteligência #397EA5 e Organização #8974AB. Cada etapa anuncia avanço, suporta teclado, permite retornar e exibe opções explícitas de resposta. O radar tem pontuações equivalentes em texto. O PDF usa a mesma paleta e tipografia embutida padrão para manter o arquivo leve. A identidade usa os arquivos oficiais quando disponíveis no site. Referência de acessibilidade para o lançamento: WCAG 2.2 AA.
+
+## BIO-IA™ Toolkit
+
+O Prontuário reutiliza SiteLayout, Lato e a paleta BIO-IA™. Estados têm texto, foco visível, rótulos e layout responsivo.

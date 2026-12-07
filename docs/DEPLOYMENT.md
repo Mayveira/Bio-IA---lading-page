@@ -37,3 +37,7 @@ Mantenha `SALES_ENABLED=false` durante a publicação. Configure `CARD_ENABLED=t
 Após aprovar os textos legais, adicione os HTMLs finais e publique o build. Leve os hashes do manifesto `/politicas-publicadas.json` aos campos `TERMS_VERSION` e `PRIVACY_VERSION` do Worker. O manifesto é gerado do conteúdo publicado. Em produção, alterar ou remover os textos fecha a oferta até atualizar as versões com os textos aprovados. A política de privacidade correspondente também é necessária para abrir o cadastro. O Pages remove cabeçalhos do cliente antes de enviar a evidência do próprio build ao Worker. Mantenha o Worker de comércio acessível apenas por service binding.
 
 A área de verificação administrativa indica títulos legais sem correspondência e o total de pedidos pagos com falha de envio ou na fila há 15 minutos. Consulte pendências antes da abertura e durante o lançamento.
+
+## BIO-IA™ Toolkit
+
+Use PUBLIC_TOOLKIT_REVIEW=true apenas em builds separados de revisão com dados fictícios. O deploy comercial deve usar o padrão desligado.

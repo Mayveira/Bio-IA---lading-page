@@ -29,7 +29,8 @@ import SiteLayout from '../layouts/SiteLayout.astro';
       </li>
     </ul>
     <div class="actions">
-      <a class="btn" href="/diagnostico">
+      {import.meta.env.PUBLIC_TOOLKIT_REVIEW === 'true' && <a class="btn" href="/prontuario">Abrir Prontuário Digital</a>}
+      <a class="btn" href="/discover">
         Fazer o diagnóstico gratuito
       </a>
       <a class="btn outline" href="/livro#novidades">
