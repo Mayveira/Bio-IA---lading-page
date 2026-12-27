@@ -72,10 +72,10 @@ async function asset(pathname) {
   try { return new Response(await readFile(path), { headers: { 'Content-Type': mime[extname(path)] ?? 'application/octet-stream' } }); }
   catch { return new Response('Página indisponível.', { status: 404 }); }
 }
-const redirects = new Set(['/conta', '/conta/discovery-intelligence', '/conta/discovery-intelligence/knowledge', '/conta/discovery-intelligence/academy', '/conta/discovery-intelligence/lab', '/conta/discovery-intelligence/consulting']);
+const redirects = new Set(['/conta', '/conta/discovery-intelligence', '/conta/discovery-intelligence/knowledge', '/conta/discovery-intelligence/academy', '/conta/discovery-intelligence/lab', '/conta/discovery-intelligence/consulting', '/conta/discovery-intelligence/mentoring']);
 const routes = new Set([
   '/api/account/session', '/api/account/login', '/api/account/logout',
-  '/api/account/intelligence/scenario', '/api/account/intelligence/explain', '/api/account/intelligence/progress', '/api/account/intelligence/cycles', '/api/account/intelligence/cycles/export', '/api/account/intelligence/knowledge', '/api/account/intelligence/academy', '/api/account/intelligence/lab', '/api/account/intelligence/consulting',
+  '/api/account/intelligence/scenario', '/api/account/intelligence/explain', '/api/account/intelligence/progress', '/api/account/intelligence/cycles', '/api/account/intelligence/cycles/export', '/api/account/intelligence/knowledge', '/api/account/intelligence/academy', '/api/account/intelligence/lab', '/api/account/intelligence/consulting', '/api/account/intelligence/mentoring',
 ]);
 createServer(async (incoming, outgoing) => {
   try {

@@ -9,7 +9,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -282,6 +282,26 @@ assert.equal((await (await call(consulting,undefined,secondCookie)).json()).draf
 const edited=await (await call(consulting,{...draftInput,revision:1,objective:'Testar os critérios de parada e revisão.'},liveCookie)).json();
 assert.equal(edited.draft.revision,2);
 assert.deepEqual((await (await call(consulting,undefined,liveCookie)).json()).draft,edited.draft);
+const mentoring='intelligence/mentoring';
+assert.equal((await call(mentoring)).status,401);
+const mentoringCatalog=await (await call(mentoring,undefined,liveCookie)).json();
+assert.equal(mentoringCatalog.demo,true);
+assert.equal(mentoringCatalog.plan,null);
+assert.ok(mentoringCatalog.competencies.every(item=>new Set(Object.values(item.practice)).size===3));
+const pdi={competencyId:'review',confidence:'practicing',goal:'Praticar revisão humana no piloto fictício.',stage:'planned',reflection:'',revision:0,planVersion:mentoringCatalog.version};
+assert.equal((await call(mentoring,{...pdi,confidence:'invalid'},liveCookie)).status,400);
+assert.equal((await call(mentoring,{...pdi,stage:'reviewed'},liveCookie)).status,400);
+assert.equal((await call(mentoring,{...pdi,planVersion:'old'},liveCookie)).status,409);
+assert.equal((await call(mentoring,pdi,liveCookie,'https://other.example.test')).status,403);
+const mentoringSaved=(await (await call(mentoring,pdi,liveCookie)).json()).plan;
+assert.equal(mentoringSaved.revision,1);
+assert.equal((await call(mentoring,pdi,liveCookie)).status,409);
+assert.equal((await (await call(mentoring,undefined,secondCookie)).json()).plan,null);
+const mentoringUpdated=(await (await call(mentoring,{...pdi,revision:1,stage:'reviewed',reflection:'Identifiquei o ponto de revisão e o critério de parada.'},liveCookie)).json()).plan;
+assert.equal(mentoringUpdated.stage,'reviewed');
+assert.equal(mentoringUpdated.revision,2);
+assert.deepEqual((await (await call(mentoring,undefined,liveCookie)).json()).plan,mentoringUpdated);
+assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
@@ -293,6 +313,8 @@ assert.equal((await call(lab,undefined,liveCookie)).status,404);
 assert.equal((await call(lab,labInput,liveCookie)).status,404);
 assert.equal((await call(consulting,undefined,liveCookie)).status,404);
 assert.equal((await call(consulting,draftInput,liveCookie)).status,404);
+assert.equal((await call(mentoring,undefined,liveCookie)).status,404);
+assert.equal((await call(mentoring,pdi,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,cycle,liveCookie)).status,404);
 assert.equal((await call(exportRoute,undefined,liveCookie)).status,404);
 console.log('Ciclos versionados, cálculo, repetição, evidência insuficiente e isolamento passaram.');

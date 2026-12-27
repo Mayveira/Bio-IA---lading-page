@@ -214,7 +214,10 @@ function renderRecommendation(data: CycleHistory) {
   learning.href = '/conta/discovery-intelligence/academy/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
   const planning = el('a', 'Planejar no Consulting');
   planning.href = '/conta/discovery-intelligence/consulting/?' + new URLSearchParams({ phase: recommendation.phaseId });
-  related.append(reading, document.createTextNode(' · '), learning, document.createTextNode(' · '), planning);
+  const mentoring = el('a', 'Desenvolver competência no Mentoring');
+  mentoring.href = '/conta/discovery-intelligence/mentoring/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
+  related.append(reading, document.createTextNode(' · '), learning, document.createTextNode(' · '), planning,
+    document.createTextNode(' · '), mentoring);
   panel.append(related);
   container.append(panel);
 }

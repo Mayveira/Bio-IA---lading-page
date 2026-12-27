@@ -155,3 +155,9 @@ O Worker valida a versão do cenário e as opções permitidas, com sessão exig
 O módulo privado permite transformar uma atividade do Grupo Aurora em plano de ação com objetivo fictício, responsável sugerido, prazo, dependência, risco, entregável e critério de aceite. A recomendação do Discovery pode abrir o formulário com a atividade correspondente. Um rascunho já salvo tem precedência sobre essa sugestão. O plano é uma proposta de simulação, com conteúdo editorial derivado do roadmap. Nenhum pedido de atendimento humano é enviado.
 
 A migração 0017 guarda um rascunho por conta e versão do plano e aplica controle de revisão para impedir sobrescrita silenciosa entre abas. O texto do objetivo fica no banco da homologação e não é enviado ao modelo. Testes cobrem os campos permitidos, recarga, concorrência, isolamento e bloqueio em produção.
+
+## Incremento · Mentoring
+
+O PDI fictício do Grupo Aurora combina três competências, três níveis de autopercepção, objetivo, prática sugerida, critério de revisão e reflexão. Uma recomendação do Discovery pode sugerir a competência. A prática é selecionada de forma editorial pela combinação escolhida, e leva à aula relevante na Academy. A autopercepção não é uma avaliação formal nem altera a nota do Discovery. Atendimento e agenda humana ficam pendentes.
+
+A migração 0018 grava um plano por conta e versão, com controle de revisão. Marcar como revisado exige uma reflexão fictícia. Os textos não são enviados ao modelo. Os testes cobrem práticas distintas por nível, validação de revisão, isolamento de conta, conflito de edição e bloqueio em produção.
