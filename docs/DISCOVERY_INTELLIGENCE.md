@@ -143,3 +143,9 @@ O catálogo distingue a apresentação pública do livro, referências externas 
 A trilha fictícia **Governança de IA na prática** cobre inventário e responsabilidades, revisão humana e reavaliação com evidências. O Discovery leva à aula da dimensão prioritária. Cada aula explicita a competência e liga ao catálogo Knowledge para aprofundamento.
 
 O Worker corrige os exercícios de forma determinística e o catálogo de aulas omite o gabarito. A migração 0016 grava somente conclusões por conta, versão da trilha e aula, sem armazenar respostas incorretas. Repetir uma resposta correta não duplica o progresso. A regra de conclusão da aula não afeta a nota do Discovery. Certificação, tutores, vídeos e curadoria editorial continuam pendentes. O serviço de prévia cria a tabela apenas em memória.
+
+## Incremento · Lab
+
+Dois casos fictícios tratam da liberação de triagem com IA e da demonstração de evolução de maturidade. Cada caso oferece três decisões. A pessoa pode comparar, na mesma sessão da página, a consequência simulada, os riscos e a evidência sugerida. Cada resultado aponta para o roadmap fictício e o caso liga às referências da respectiva dimensão no Knowledge.
+
+O Worker valida a versão do cenário e as opções permitidas, com sessão exigida e controle de origem no envio. Consequências são editoriais, calculadas pela escolha e sem chamadas a modelos. Decisões não são persistidas e não alteram a nota de maturidade. Sem migração adicional. Os testes verificam os seis caminhos, as opções inválidas, as versões obsoletas, o bloqueio anônimo e o bloqueio em produção.

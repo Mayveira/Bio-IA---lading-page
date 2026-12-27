@@ -238,6 +238,32 @@ assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM intelligence_academy_comp
 assert.equal((await (await call(academy,undefined,liveCookie)).json()).lessons[0].complete,true);
 assert.ok((await (await call(academy,undefined,secondCookie)).json()).lessons.every(lesson=>!lesson.complete));
 assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
+const lab='intelligence/lab';
+assert.equal((await call(lab)).status,401);
+const labCatalog=await (await call(lab,undefined,liveCookie)).json();
+assert.equal(labCatalog.demo,true);
+assert.equal(labCatalog.cases.length,2);
+for (const scenario of labCatalog.cases) {
+  assert.equal(scenario.options.length,3);
+  const outcomes=[];
+  for (const option of scenario.options) {
+    assert.deepEqual(Object.keys(option),['id','label']);
+    const input={caseId:scenario.id,optionId:option.id,scenarioVersion:labCatalog.version};
+    const response=await call(lab,input,liveCookie);
+    assert.equal(response.status,200);
+    const outcome=await response.json();
+    assert.equal(outcome.demo,true);
+    assert.equal(outcome.reference.id,'aurora-roadmap-v1');
+    assert.ok(outcome.option.risk && outcome.option.evidence);
+    outcomes.push(outcome.option.result);
+  }
+  assert.equal(new Set(outcomes).size,3);
+}
+const labInput={caseId:'triagem',optionId:'piloto',scenarioVersion:labCatalog.version};
+assert.equal((await call(lab,{...labInput,optionId:'reavaliar'},liveCookie)).status,400);
+assert.equal((await call(lab,{...labInput,scenarioVersion:'old'},liveCookie)).status,409);
+assert.equal((await call(lab,labInput,liveCookie,'https://other.example.test')).status,403);
+assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
@@ -245,6 +271,8 @@ assert.equal((await call(cyclesRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(knowledge,undefined,liveCookie)).status,404);
 assert.equal((await call(academy,undefined,liveCookie)).status,404);
 assert.equal((await call(academy,correct,liveCookie)).status,404);
+assert.equal((await call(lab,undefined,liveCookie)).status,404);
+assert.equal((await call(lab,labInput,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,cycle,liveCookie)).status,404);
 assert.equal((await call(exportRoute,undefined,liveCookie)).status,404);
 console.log('Ciclos versionados, cálculo, repetição, evidência insuficiente e isolamento passaram.');
