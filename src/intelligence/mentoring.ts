@@ -57,11 +57,30 @@ function setupAssessment(catalog: Catalog, apply: (id: string) => void) {
       const card = document.createElement('li');
       const label = document.createElement('strong');
       label.textContent = titleFor(score.competency);
-      const values = document.createElement('p');
       const prior = previous?.scores.find(item => item.competency === score.competency);
-      values.textContent = `${score.correct} de ${score.total} acertos` + (prior
-        ? ` · Anterior: ${prior.correct} de ${prior.total}` : '');
-      card.append(label, values);
+      const attempt = (name: string, correct: number, total: number) => {
+        const row = document.createElement('div');
+        row.className = 'skill-attempt';
+        const text = document.createElement('span');
+        text.textContent = `${name} · ${correct} de ${total} acertos`;
+        const bar = document.createElement('progress');
+        bar.value = correct;
+        bar.max = total;
+        bar.setAttribute('aria-label', `${label.textContent} · ${name}`);
+        row.append(text, bar);
+        return row;
+      };
+      card.append(label, attempt('Atual', score.correct, score.total));
+      if (prior) {
+        card.append(attempt('Anterior', prior.correct, prior.total));
+        const delta = score.correct - prior.correct;
+        const change = document.createElement('p');
+        change.className = 'skill-change';
+        const unit = Math.abs(delta) === 1 ? 'acerto' : 'acertos';
+        change.textContent = delta === 0 ? 'Mesmo número de acertos'
+          : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} ${unit} desde a anterior`;
+        card.append(change);
+      }
       if (current.recommended.includes(score.competency)) {
         const use = document.createElement('button');
         use.type = 'button';
@@ -83,7 +102,11 @@ function setupAssessment(catalog: Catalog, apply: (id: string) => void) {
       answers.append(row);
     }
     notes.append(summary, answers);
-    results.replaceChildren(list, notes);
+    const period = document.createElement('p');
+    const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' });
+    period.textContent = 'Última tentativa em ' + date.format(current.completedAt * 1000)
+      + (previous ? ' · Anterior em ' + date.format(previous.completedAt * 1000) : '');
+    results.replaceChildren(period, list, notes);
   };
 
   for (const [index, question] of catalog.assessmentQuestions.entries()) {

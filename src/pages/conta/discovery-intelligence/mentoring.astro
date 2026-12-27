@@ -10,7 +10,8 @@ import Layout from '../../../layouts/Layout.astro';
     </nav>
     <header>
       <h1>BIO-IA™ Mentoring</h1>
-      <p>Monte um plano de desenvolvimento individual usando situações fictícias do Grupo Aurora.</p>
+      <p>Avalie suas competências, escolha o que praticar e acompanhe sua evolução no plano de desenvolvimento individual.</p>
+      <p class="scenario">Grupo Aurora · Simulação de homologação</p>
     </header>
     <p id="mentoring-status" role="status">Carregando plano…</p>
     <section id="mentoring-assessment" class="panel stack" aria-labelledby="mentoring-assessment-heading" hidden>
@@ -23,7 +24,7 @@ import Layout from '../../../layouts/Layout.astro';
       </details>
       <p id="mentoring-assessment-status" role="status"></p>
     </section>
-    <form id="mentoring-form" class="stack panel" hidden>
+    <form id="mentoring-form" class="stack panel pdi" hidden>
       <h2>Seu objetivo de desenvolvimento</h2>
       <label>Competência <select name="competencyId" required></select></label>
       <label>Como você se avalia nesta competência? <select name="confidence" required></select></label>
@@ -47,7 +48,10 @@ import Layout from '../../../layouts/Layout.astro';
 <script src="../../../intelligence/mentoring.ts"></script>
 <style>
   .mentoring { max-width: 900px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
-  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  header { background: radial-gradient(ellipse at 100% 0, #285658, transparent 65%), #102a43; color: #f5f2ea; border-radius: 1.25rem; padding: clamp(1.5rem, 5vw, 3.4rem); }
+  header p { max-width: 37rem; color: #e0e9e8; }
+  .scenario { margin-top: .75rem; font-size: .9rem; }
+  .pdi { border-top: .3rem solid #477d77; }
   h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
   h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
   .panel, .practice { padding: 1rem; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
@@ -57,6 +61,11 @@ import Layout from '../../../layouts/Layout.astro';
   #mentoring-assessment-form :global(fieldset) { min-width: 0; border: 1px solid #d8d4c9; border-radius: .5rem; padding: .75rem; }
   #mentoring-assessment-form :global(label) { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
   #mentoring-results :global(.skills-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; padding: 0; list-style: none; }
-  #mentoring-results :global(.skills-grid li) { background: #edf3ef; padding: .75rem; border-radius: .5rem; }
+  #mentoring-results :global(.skills-grid li) { display: grid; align-content: start; gap: .55rem; background: #edf3ef; padding: .85rem; border-radius: .65rem; }
+  #mentoring-results :global(.skill-attempt) { display: grid; gap: .25rem; }
+  #mentoring-results :global(progress) { width: 100%; accent-color: #477d77; }
+  #mentoring-results :global(.skill-attempt + .skill-attempt progress) { accent-color: #756449; }
+  #mentoring-results :global(.skill-change) { font-weight: 700; }
+  #mentoring-results :global(.btn) { white-space: normal; }
   select, textarea { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
 </style>
