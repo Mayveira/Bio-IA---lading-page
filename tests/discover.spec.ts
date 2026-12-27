@@ -9,7 +9,7 @@ for (const [track, title, first] of [
     'A organização possui objetivos claros para a adoção de IA?',
   ],
 ]) {
-  test(`Discover ${track} tem 15 perguntas e resultado gratuito`, async ({ page }) => {
+  test(`Discovery ${track} tem 15 perguntas e resultado gratuito`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route('**/api/**', (route) => route.fulfill({ json: { ok: true, available: false } }));
     await page.goto('/');
@@ -29,10 +29,9 @@ for (const [track, title, first] of [
       for (const entry of list) await entry.selectOption(step === 1 ? '0' : '4');
       await page.getByRole('button', { name: step === 3 ? 'Ver meu resultado' : 'Avançar' }).click();
     }
-    await expect(page.getByRole('heading', { name: 'Seu resultado BIO-IA™' })).toBeFocused();
-    await expect(page.getByText('Integrador · 67/100')).toBeVisible();
-    await expect(page.getByText('Capítulos 1 e 2', { exact: false })).toBeVisible();
-    await expect(page.locator('#discover-radar svg')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sua pontuação em IA' })).toBeFocused();
+    await expect(page.locator('#discover-score')).toHaveText('67/100');
+    await expect(page.locator('#discover-reading, #discover-radar, #discover-dimensions')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze())

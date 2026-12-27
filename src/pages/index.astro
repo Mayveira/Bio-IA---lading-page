@@ -1,4 +1,5 @@
 ---
+import { bookLaunchDate } from '../book-launch';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import BookCover from '../components/BookCover.astro';
 import { officialAsset } from '../official';
@@ -77,6 +78,15 @@ const dimensions = [
       <span aria-hidden="true">⊞</span>Toolkit de implementação
     </a>
   </div>
+  <section class="wrap land-section" aria-labelledby="launch-title">
+    <div class="stack">
+      <p class="eyebrow">Lançamento · {bookLaunchDate}</p>
+      <h2 id="launch-title">Biologia da IA em edição digital</h2>
+      <p>15% do valor da compra da edição digital serão destinados à instituição que você escolher.</p>
+      <div><a class="btn outline" href="/livro#oferta">Conhecer o livro</a></div>
+    </div>
+  </section>
+
   <section class="framework land-section" id="framework" aria-labelledby="framework-title">
     <div class="wrap">
       <div class="framework-intro">
@@ -152,41 +162,51 @@ const dimensions = [
         Escolha sua jornada
       </h2>
     </div>
-    <div class="journey-cards">
+    <p class="journey-availability">O Discovery já está disponível. As vendas do livro e do Toolkit ainda não abriram.</p>
+    <div class="journey-cards journey-options">
       <article class="journey-card">
-        <span class="journey-icon" aria-hidden="true">
-          ▤
-        </span>
+        <div class="journey-art journey-art-discovery"><img src="/oficial/discovery-relatorio.webp" alt="Ilustração do relatório do Discovery em papel creme sobre fundo verde-escuro" width="900" height="720" loading="lazy" /></div>
+        <h3>BIO-IA™ Discovery</h3>
+        <p>Descubra seu perfil de maturidade em IA.</p>
+        <p class="journey-price">Gratuito</p>
+        <a class="btn outline" href="/discover">Fazer o diagnóstico</a>
+      </article>
+      <article class="journey-card">
+        <div class="journey-art journey-art-book"><img src="/oficial/capa.jpg" alt="Capa oficial do livro Biologia da IA" width="853" height="1280" loading="lazy" /></div>
         <h3>Biologia da IA</h3>
         <p>Livro digital com o framework e sua aplicação prática.</p>
-        <p class="journey-price" data-journey-price hidden></p>
-        <a class="btn outline" href="/livro#oferta" data-offer-cta>
-          <span data-offer-label>Sobre o lançamento</span>
-        </a>
-      </article>
-      <article class="journey-card journey-featured">
-        <span class="journey-icon" aria-hidden="true">
-          ⊞
-        </span>
-        <h3>Livro + Toolkit</h3>
-        <p>Conhecimento e instrumentos de implementação.</p>
-        <p class="journey-status">Oferta em avaliação</p>
+        <p class="journey-price" data-journey-price>R$ 190,00</p>
+        <a class="btn outline" href="/livro#oferta" data-offer-cta><span data-offer-label>Conhecer o livro</span></a>
       </article>
       <article class="journey-card" id="toolkit">
-        <span class="journey-icon" aria-hidden="true">
-          ◇
-        </span>
+        <div class="journey-art journey-art-toolkit"><img src="/oficial/caderno-aplicacao.jpg" alt="Capa do Caderno de Aplicação BIO-IA" width="854" height="1280" loading="lazy" /></div>
         <h3>BIO-IA™ Toolkit</h3>
-        <p>Proposta de materiais e ferramentas para implementar o framework.</p>
-        <a class="btn outline" href="/toolkit">
-          Conhecer o Toolkit
-        </a>
+        <p>Prontuário Digital e modelos editáveis para implementar IA na empresa.</p>
+        <p class="journey-price">R$ 297,00</p>
+        <a class="btn outline" href="/toolkit">Conhecer o Toolkit</a>
+      </article>
+      <article class="journey-card journey-featured">
+        <div class="journey-art journey-art-bundle"><img src="/oficial/caderno-aplicacao.jpg" alt="Capa do Caderno de Aplicação BIO-IA" width="854" height="1280" loading="lazy" /><img src="/oficial/capa.jpg" alt="Capa oficial do livro Biologia da IA" width="853" height="1280" loading="lazy" /></div>
+        <h3>Livro + Toolkit</h3>
+        <p>O livro digital e os instrumentos de implementação juntos.</p>
+        <p class="journey-price">R$ 397,00</p>
+        <a class="btn outline" href="/toolkit#conjunto">Conhecer o conjunto</a>
       </article>
     </div>
-    <ul class="journey-payments" role="list">
-      <li>Pagamento via Pix</li>
-      <li>Cartão de crédito</li>
-      <li>Envio por e-mail após confirmação</li>
-    </ul>
+    <p class="journey-availability"><a href="/livro#compromisso-social">Conheça o compromisso social do livro</a></p>
+  </section>
+  <section class="wrap home-help" aria-labelledby="home-help-title">
+    <h2 id="home-help-title">Mais sobre a BIO-IA™</h2>
+    <div class="home-help-links">
+      <a href="/autora"><strong>Sobre a autora</strong><span>Conheça Mayla de Oliveira Lemos e a trajetória por trás de Biologia da IA.</span></a>
+      <a href="/faq"><strong>Dúvidas frequentes</strong><span>Encontre respostas sobre o diagnóstico, o livro e o Toolkit.</span></a>
+    </div>
   </section>
 </SiteLayout>
+<style>
+  .home-help { padding-block: 2rem 3.5rem; }
+  .home-help h2 { color: #12343f; margin-bottom: 1rem; }
+  .home-help-links { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .home-help-links a { display: grid; gap: .35rem; color: #12343f; background: #fff; padding: 1.15rem; border: 1px solid #c6d3ca; border-radius: .75rem; text-decoration: none; }
+  .home-help-links strong { text-decoration: underline; text-underline-offset: .18em; }
+</style>

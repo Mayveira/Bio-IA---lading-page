@@ -1,3 +1,5 @@
+import { rankOpportunities } from './planning';
+import { assessPlan, scenarioNames } from './finance';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { fields, cycles } from './project';
 import { instruments } from './instruments';
@@ -57,6 +59,35 @@ export async function projectReport(project: Initiative) {
       const answer = response['f' + index];
       if (answer?.trim()) print(label + ' — ' + answer);
     });
+  }
+  for (const name of scenarioNames) {
+    const plan = project.financial?.[name];
+    if (!plan) continue;
+    const result = assessPlan(plan);
+    const money = (value: number) => (value / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    print('Cenário ' + name, true);
+    print([plan.basis, 'Confiança ' + plan.confidence, plan.months + ' meses'].join(' · '));
+    print('Custo total ' + money(result.cost) + ' · Benefícios ' + money(result.benefit) + ' · Líquido ' + money(result.net));
+    print('ROI ' + (result.roi === null ? 'indefinido' : result.roi.toFixed(1) + '%') +
+      ' · Payback ' + (result.payback === null ? 'fora do horizonte' : result.payback + ' mês(es)'));
+    if (plan.assumptions) print('Premissas — ' + plan.assumptions);
+    if (plan.source) print('Fontes — ' + plan.source);
+    if (plan.capacity) print('Capacidade liberada — ' + plan.capacity);
+    if (plan.qualitative) print('Benefícios qualitativos — ' + plan.qualitative);
+  }
+  if (project.planning?.opportunities.length) {
+    print('Matriz de Oportunidades', true);
+    for (const item of rankOpportunities(project.planning)) {
+      print(item.name + ' · ' + (item.score === null ? 'Eliminada: ' + item.blocker : item.score + '/100'));
+    }
+  }
+  if (project.planning?.milestones.length) {
+    print('Roadmap por ciclos', true);
+    const milestones = [...project.planning.milestones].sort((a, b) => a.due.localeCompare(b.due));
+    for (const item of milestones) {
+      print([item.due, item.name, cycles[item.cycle], item.done ? 'Concluído' : 'Pendente', item.owner,
+        item.deliverable, item.dependency].filter(Boolean).join(' · '));
+    }
   }
   if (project.records.length) {
     print('Registros da iniciativa', true);

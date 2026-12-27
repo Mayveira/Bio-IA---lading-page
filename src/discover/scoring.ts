@@ -19,13 +19,13 @@ export function validateAnswers(input: unknown, items: Questionnaire, track: Tra
 }
 
 export function evaluate(items: Questionnaire, track: Track, answers: Answers) {
-  if (!validateAnswers(answers, items, track)) throw new Error('Respostas incompletas ou incorretas.');
-  const topics = new Map<keyof typeof readingMap, number>();
+  if (!validateAnswers(answers, items, track)) throw new Error('Preencha todas as opções da autoavaliação.');
+  const topics: { topic: keyof typeof readingMap; score: number; dimension: string }[] = [];
   const results = dimensions.map((dimension) => {
     const responses = items[track][dimension.id].map(([, action, measurement, topic], index) => {
       const answer = answers[itemKey(dimension.id, index)];
       const score = answer === 'na' ? null : Number(answer);
-      if (score !== null) topics.set(topic, Math.min(topics.get(topic) ?? 4, score));
+      if (score !== null) topics.push({ topic, score, dimension: dimension.id });
       return { measurement, action, score };
     });
     const valid = responses.filter(({ score }) => score !== null);
@@ -50,15 +50,20 @@ export function evaluate(items: Questionnaire, track: Track, answers: Answers) {
     : Math.round(results.reduce((sum, { score }) => sum + score!, 0) / dimensions.length);
   const minimum = ranked[0].score;
   const priorities = ranked.filter(({ score }) => score === minimum).map(({ id }) => id);
+  const calibrated = topics.filter(({ dimension, score }) =>
+    score < 4 && results.some(result => result.id === dimension && result.score !== null));
+  calibrated.sort((a, b) => {
+    const rank = (id: string) => results.find(result => result.id === id)?.score ?? 101;
+    return track === 'individual' ? rank(a.dimension) - rank(b.dimension) || a.score - b.score : a.score - b.score;
+  });
+  const reading = [...new Set(calibrated.map(({ topic }) => topic))].slice(0, 3);
+  if (!reading.length && total === 100) reading.push('evolution');
   return {
     results,
     total,
     priorities,
     profile: total === null ? null : profileFor(total),
-    reading: [...topics.entries()]
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, 3)
-      .map(([topic]) => readingMap[topic]),
+    reading: reading.map(topic => readingMap[topic]),
   };
 }
 

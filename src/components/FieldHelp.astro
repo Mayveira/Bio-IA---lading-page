@@ -1,0 +1,9 @@
+---
+interface Props { label: string; hint: string; example?: string }
+const { label, hint, example } = Astro.props;
+---
+<details class="field-help">
+  <summary aria-label={'Ajuda para ' + label}><span aria-hidden="true">?</span> Ajuda</summary>
+  <p>{hint}</p>
+  {example && <p><strong>Exemplo fictício</strong><br />{example}</p>}
+</details>

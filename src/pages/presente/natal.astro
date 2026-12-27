@@ -1,0 +1,85 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Um presente de Natal | Biologia da IA" noindex noReferrer>
+  <main class="wrap gift" id="conteudo">
+    <div class="gift-letter">
+      <img src="/oficial/capa.jpg" width="853" height="1280" alt="Capa do livro Biologia da IA" />
+      <div>
+        <p class="gift-kicker">Biologia da IA</p>
+        <h1>Um presente de Natal para você</h1>
+        <p>Desejo a você e à sua família um Natal cheio de paz, saúde e bons momentos juntos. Compartilho com carinho um exemplar digital do meu livro.</p>
+        <p><em>Mayla de Oliveira Lemos</em></p>
+      </div>
+    </div>
+    <section class="gift-form" aria-labelledby="claim-title">
+      <h2 id="claim-title">Receba seu exemplar</h2>
+      <p id="gift-instructions">Use o mesmo e-mail indicado no seu convite. O link do PDF chegará por e-mail.</p>
+      <form id="christmas-form" class="stack" aria-describedby="gift-instructions" hidden>
+        <label>Nome completo <input name="name" maxlength="100" autocomplete="name" required /></label>
+        <label>CPF <input name="cpf" inputmode="numeric" maxlength="14" autocomplete="off" required /></label>
+        <label>WhatsApp com DDD <input name="whatsapp" type="tel" maxlength="22" autocomplete="tel" required /></label>
+        <label>E-mail <input name="email" type="email" maxlength="254" autocomplete="email" required /></label>
+        <label class="check"><input name="accepted" type="checkbox" required />
+          <span>Concordo que meu nome e o código individual apareçam no rodapé do meu exemplar. O CPF é validado no cadastro e não aparece no PDF. O e-mail será usado para a entrega e o WhatsApp ficará registrado com o convite durante sua validade.</span>
+        </label>
+        <div><button class="btn" type="submit">Enviar meu exemplar por e-mail</button></div>
+      </form>
+      <p id="christmas-status" role="status">Abra o link individual que a Mayla compartilhou com você.</p>
+      <noscript><p>Ative o JavaScript para resgatar o convite.</p></noscript>
+    </section>
+  </main>
+</Layout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#christmas-form')!;
+  const status = document.querySelector<HTMLElement>('#christmas-status')!;
+  const token = location.hash.slice(1);
+  if (/^[a-f0-9]{64}$/.test(token)) {
+    status.textContent = '';
+    form.hidden = false;
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button')!;
+    const fields = new FormData(form);
+    button.disabled = true;
+    status.textContent = 'Preparando seu exemplar…';
+    try {
+      const response = await fetch('/api/cortesia/natal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token, name: fields.get('name'), cpf: fields.get('cpf'),
+          whatsapp: fields.get('whatsapp'), email: fields.get('email'), accepted: fields.has('accepted'),
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok !== true) {
+        status.textContent = result?.error ?? 'O envio está indisponível no momento. Tente novamente.';
+        return;
+      }
+      form.reset();
+      form.hidden = true;
+      history.replaceState(null, '', location.pathname);
+      status.textContent = 'Seu exemplar foi enviado. Confira sua caixa de entrada e a pasta de spam.';
+    } catch {
+      status.textContent = 'Não foi possível concluir o envio. Tente novamente pelo mesmo convite.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+<style>
+  .gift { max-width: 62rem; display: grid; gap: clamp(1rem, 4vw, 2.5rem); align-items: start; padding-block: 2rem 4rem; }
+  .gift-letter, .gift-form { border-radius: 1.25rem; padding: clamp(1.2rem, 4vw, 2.3rem); }
+  .gift-letter { color: #fff9ec; background: radial-gradient(ellipse at top, #3c5f4c, #183b32 55%); }
+  .gift-letter h1 { font: 700 clamp(2rem, 5vw, 3.4rem)/1.05 Georgia, serif; }
+  .gift-kicker { color: #f0d994; font-weight: 700; }
+  .gift-letter img { display: block; width: min(34%, 8rem); height: auto; margin-bottom: 1rem; box-shadow: .3rem .5rem 1rem #071e17; }
+  .gift-form { background: #fffdf7; border: 1px solid #d1d9cd; }
+  .gift-form .check { display: flex; align-items: start; gap: .6rem; }
+  .gift-form .check input { margin-top: .3rem; }
+  #christmas-status:empty { margin: 0; }
+  @media (min-width: 48rem) { .gift { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -46,10 +46,12 @@ A capa em creme ganha contraste sobre um painel verde-floresta na página inicia
 
 A referência aprovada combina folhas para Base, rede luminosa para Inteligência e uma estrutura de células para Organização. A versão de revisão usa motivos em CSS quando as artes ainda não estão no projeto. Para usar os arquivos autorizados, coloque em `public/oficial/` as artes `base.webp`, `inteligencia.webp`, `organizacao.webp` e `diagnostico.webp` ou as respectivas versões PNG/JPG. A capa e o logo oficiais mantêm as convenções de arquivo descritas acima.
 
-## Discover
+## Discovery
 
 A interface usa Lato, fundo #F6F5F2 e texto #12343F. Base usa #56846A, Inteligência #397EA5 e Organização #8974AB. Cada etapa anuncia avanço, suporta teclado, permite retornar e exibe opções explícitas de resposta. O radar tem pontuações equivalentes em texto. O PDF usa a mesma paleta e tipografia embutida padrão para manter o arquivo leve. A identidade usa os arquivos oficiais quando disponíveis no site. Referência de acessibilidade para o lançamento: WCAG 2.2 AA.
 
 ## BIO-IA™ Toolkit
 
 O Prontuário reutiliza SiteLayout, Lato e a paleta BIO-IA™. Estados têm texto, foco visível, rótulos e layout responsivo.
+
+O Toolkit concentra os tokens de cor, contorno, raio, foco e área de toque em `src/styles/toolkit.css`. A abertura usa sobreposições translúcidas da paleta oficial. A página utiliza títulos em Lato, botões primários para criação e gravação, ações secundárias contornadas e indicação textual de iniciativa selecionada. Os atalhos de seção e os painéis expansíveis permitem explorar formulários longos com teclado e em telas pequenas.

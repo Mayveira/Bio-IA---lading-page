@@ -1,3 +1,7 @@
+import { bindFillGuides } from './fill-guide';
+import { bindPlanning } from './planning-view';
+import { emptyPlanning } from './planning';
+import { readPlan, renderPlans, scenarioName } from './finance-view';
 import { checkGate, gates, gateStatuses } from './gates';
 import { backup, copyInitiative, cycles, fields, newInitiative, parseBackup, recordKinds, statuses } from './project';
 import type { Initiative } from './project';
@@ -11,13 +15,24 @@ const error = get('toolkit-error');
 const title = get('editor-title');
 
 async function init() {
-  const store = await openProjects();
+  let workspace: string | undefined;
+  if (get('toolkit-workspace').dataset.paid === 'true') {
+    const session = await fetch('/api/toolkit/session');
+    if (!session.ok) {
+      location.replace('/toolkit/acesso');
+      return;
+    }
+    const data = await session.json() as { workspace?: string };
+    if (!data.workspace) throw new Error('Não foi possível identificar o acesso ao Toolkit.');
+    workspace = data.workspace;
+  }
+  const store = await openProjects(workspace);
   let selection: Initiative | undefined;
-  let dirty = false;
+  const dirty = new Set<HTMLFormElement>();
   let busy = false;
 
-  function discard() {
-    return !dirty || confirm('Descartar alterações ainda não salvas?');
+  function discard(except?: HTMLFormElement) {
+    return ![...dirty].some(form => form !== except) || confirm('Descartar alterações ainda não salvas em outros formulários?');
   }
 
   async function action(operation: () => Promise<void>) {
@@ -38,14 +53,23 @@ async function init() {
     return editor.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
   }
 
+  const recordForm = get<HTMLFormElement>('record-add');
   const gateForms = [...document.querySelectorAll<HTMLFormElement>('[data-gate]')];
+  const financeForms = [...document.querySelectorAll<HTMLFormElement>('[data-finance]')];
   const instrumentForms = [...document.querySelectorAll<HTMLFormElement>('[data-instrument]')];
+
+  const renderPlanning = bindPlanning((operation, form) => void action(async () => {
+    if (!selection || !discard(form)) return;
+    await update({ ...selection, planning: operation(selection.planning ?? emptyPlanning()) });
+  }), form => { dirty.add(form); });
+
+  const resetGuides = bindFillGuides();
 
   async function render(id?: string, focus = true) {
     const projects = (await store.list()).sort((a, b) => b.updated.localeCompare(a.updated));
-    const previous = selection?.id;
     selection = projects.find(project => project.id === id);
-    dirty = false;
+    dirty.clear();
+    resetGuides();
     get('initiative-list').replaceChildren(...projects.map(project => {
       const item = document.createElement('li');
       const button = document.createElement('button');
@@ -71,8 +95,9 @@ async function init() {
         new Date(record.date).toLocaleDateString('pt-BR')].filter(Boolean).join(' · ');
       return item;
     }));
+    recordForm.reset();
     for (const form of gateForms) {
-      if (previous !== selection.id) form.reset();
+      form.reset();
       const gate = Number(form.dataset.gate);
       const decisions = (selection.gates ?? []).filter(value => value.gate === gate).reverse();
       document.querySelector('[data-gate-state="' + gate + '"]')!.textContent = decisions[0]?.state ?? 'Pendente';
@@ -95,29 +120,34 @@ async function init() {
     }
     const total = instruments.reduce((count, item) => count + item.fields.length, 0);
     get('instrument-progress').textContent = filled + ' de ' + total + ' campos preenchidos. Indicador de preenchimento.';
+    renderPlans(financeForms, selection.financial ?? {});
+    renderPlanning(selection.planning ?? emptyPlanning());
     if (focus) title.focus();
   }
 
-  editor.oninput = () => { dirty = true; };
+  editor.oninput = event => {
+    if (!(event.target as Element).closest('[data-fill-guide]')) dirty.add(editor);
+  };
   window.addEventListener('beforeunload', event => {
-    if (dirty) event.preventDefault();
+    if (dirty.size) event.preventDefault();
   });
   get('new-initiative').onclick = () => {
     if (!discard() || busy) return;
     selection = newInitiative();
     editor.reset();
+    resetGuides();
     editor.hidden = false;
     get('initiative-tools').hidden = true;
     get('initiative-empty').hidden = true;
     get('initiative-meta').textContent = 'Nova iniciativa';
-    dirty = false;
+    dirty.clear();
     control('name').focus();
   };
 
   editor.onsubmit = event => {
     event.preventDefault();
     void action(async () => {
-      if (!selection) return;
+      if (!selection || !discard(editor)) return;
       const data = Object.fromEntries(Object.keys(fields).map(key => [key, control(key).value.trim()]));
       const project = parseBackup(backup({ ...selection, fields: data as Initiative['fields'],
         status: statuses.find(value => value === control('status').value)!,
@@ -192,11 +222,11 @@ async function init() {
       status.textContent = 'Backup importado.';
     });
   };
-  const recordForm = get<HTMLFormElement>('record-add');
+  recordForm.oninput = () => { dirty.add(recordForm); };
   recordForm.onsubmit = event => {
     event.preventDefault();
     void action(async () => {
-      if (!selection || !discard()) return;
+      if (!selection || !discard(recordForm)) return;
       const data = new FormData(recordForm);
       const kind = recordKinds.find(value => value === data.get('kind'))!;
       await update({ ...selection, records: [...selection.records, {
@@ -208,10 +238,11 @@ async function init() {
   };
 
   for (const form of gateForms) {
+    form.oninput = () => { dirty.add(form); };
     form.onsubmit = event => {
       event.preventDefault();
       void action(async () => {
-        if (!selection || !discard()) return;
+        if (!selection || !discard(form)) return;
         const data = new FormData(form);
         const gate = Number(form.dataset.gate);
         const value = (key: string) => String(data.get(key)).trim();
@@ -229,26 +260,35 @@ async function init() {
     };
   }
   for (const form of instrumentForms) {
-    form.oninput = () => { dirty = true; };
+    form.oninput = () => { dirty.add(form); };
     form.onsubmit = event => {
       event.preventDefault();
       void action(async () => {
         if (!selection) return;
         const id = form.dataset.instrument!;
         const response = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, String(value).trim()]));
-        const otherChanges = Object.keys(fields).some(key => control(key).value !== selection?.fields[key as keyof Initiative['fields']]) ||
-          control('status').value !== selection.status || Number(control('cycle').value) !== selection.cycle ||
-          instrumentForms.some(other => other !== form && [...new FormData(other)].some(([key, value]) =>
-            value !== (selection?.responses[other.dataset.instrument!]?.[key] ?? '')));
-        if (otherChanges && !confirm('Salvar este instrumento e descartar alterações em outros formulários?')) return;
+        if (!discard(form)) return;
         await update({ ...selection, responses: { ...selection.responses, [id]: response } });
+      });
+    };
+  }
+
+  for (const form of financeForms) {
+    form.oninput = () => { dirty.add(form); };
+    form.onsubmit = event => {
+      event.preventDefault();
+      void action(async () => {
+        if (!selection || !discard(form)) return;
+        const name = scenarioName(form);
+        await update({ ...selection, financial: { ...selection.financial, [name]: readPlan(form) } });
+        status.textContent = 'Cenário ' + name.toLowerCase() + ' salvo.';
       });
     };
   }
 
   await render();
   get('toolkit-workspace').hidden = false;
-  status.textContent = 'Armazenamento local disponível.';
+  status.textContent = '';
 }
 
 void init().catch(() => {

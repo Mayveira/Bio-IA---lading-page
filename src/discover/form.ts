@@ -1,51 +1,14 @@
-import { approvedQuestionnaire, dimensions, profileDescriptions, scale } from './content';
+import { organizationHelp } from './organization-help';
+import { approvedQuestionnaire, dimensions, scale } from './content';
 import type { Track } from './content';
 import { evaluate, itemKey } from './scoring';
 import type { Answer, Answers } from './scoring';
-import { point } from './radar';
 import type { browserEvents } from './events';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) {
   const node = document.createElement(tag);
   if (text) node.textContent = text;
   return node;
-}
-
-function radar(scores: readonly number[]) {
-  const namespace = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(namespace, 'svg');
-  svg.setAttribute('viewBox', '0 0 200 200');
-  svg.setAttribute('aria-hidden', 'true');
-  for (const level of [0.25, 0.5, 0.75, 1]) {
-    const grid = document.createElementNS(namespace, 'polygon');
-    grid.setAttribute('points', [0, 1, 2].map((index) => point(index, level).join(',')).join(' '));
-    grid.setAttribute('fill', 'none');
-    grid.setAttribute('stroke', '#97aaa1');
-    svg.append(grid);
-  }
-  const data = document.createElementNS(namespace, 'polygon');
-  data.setAttribute('points', scores.map((value, index) => point(index, value / 100).join(',')).join(' '));
-  data.setAttribute('fill', '#56846a55');
-  data.setAttribute('stroke', '#12343f');
-  svg.append(data);
-  dimensions.forEach(({ title, color }, index) => {
-    const [x, y] = point(index, index === 0 ? 1.2 : 1.13);
-    const label = document.createElementNS(namespace, 'text');
-    label.setAttribute('x', String(x));
-    label.setAttribute('y', String(y));
-    label.setAttribute('text-anchor', 'middle');
-    label.setAttribute('font-size', '8');
-    label.setAttribute('fill', '#12343f');
-    label.textContent = title;
-    const marker = document.createElementNS(namespace, 'circle');
-    const [cx, cy] = point(index, scores[index] / 100);
-    marker.setAttribute('cx', String(cx));
-    marker.setAttribute('cy', String(cy));
-    marker.setAttribute('r', '3');
-    marker.setAttribute('fill', color);
-    svg.append(marker, label);
-  });
-  return svg;
 }
 
 function launch(root: HTMLElement) {
@@ -62,6 +25,64 @@ function launch(root: HTMLElement) {
   let completed = false;
   let hasCompleted = false;
   let reportLoaded = false;
+  let registration: { pass?: string; privacyVersion?: string; phoneVerified?: boolean; automatic?: boolean } | undefined;
+  let reportAttempt: { key: string; id: string; sent?: boolean; available?: boolean } | undefined;
+  const sendReport = get<HTMLButtonElement>('send-registered');
+  const emailStatus = get('registered-status');
+  root.addEventListener('discover:registered', (event) => {
+    registration = (event as CustomEvent<typeof registration>).detail;
+    reportAttempt = undefined;
+  });
+
+  const download = get<HTMLAnchorElement>('download');
+  let pdfUrl: string | undefined;
+  const scores = get('dimension-scores');
+
+  download?.addEventListener('click', async event => {
+    if (pdfUrl) return;
+    event.preventDefault();
+    if (!reportAttempt || !registration?.pass || !track || download.getAttribute('aria-busy') === 'true') return;
+    download.setAttribute('aria-busy', 'true');
+    try {
+      const response = await fetch('/api/discover/download', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId: reportAttempt.id, reportPass: registration.pass, track }),
+      });
+      if (!response.ok) throw new Error('Não foi possível baixar o PDF. Tente novamente.');
+      pdfUrl = URL.createObjectURL(await response.blob());
+      download.href = pdfUrl;
+      download.click();
+    } catch (error) {
+      emailStatus.textContent = error instanceof Error ? error.message : 'Não foi possível baixar o PDF.';
+    } finally {
+      download.removeAttribute('aria-busy');
+    }
+  });
+
+  sendReport?.addEventListener('click', async () => {
+    if (!registration?.pass || !track || !completed || !reportAttempt || reportAttempt.sent) return;
+    const attempt = reportAttempt;
+    sendReport.disabled = true;
+    emailStatus.textContent = 'Enviando seu relatório…';
+    try {
+      const response = await fetch('/api/discover/report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reportPass: registration.pass, privacyVersion: registration.privacyVersion, track,
+          answers, version: bank.version, marketing: false, requestId: attempt.id,
+        }),
+      });
+      const receipt = await response.json().catch(() => null);
+      if (!response.ok || receipt?.ok !== true) throw new Error(receipt?.error ?? 'Não foi possível enviar. Tente novamente.');
+      attempt.sent = true;
+      if (reportAttempt === attempt) emailStatus.textContent = 'Relatório encaminhado ao e-mail que você informou. Confira também o spam.';
+    } catch (error) {
+      if (reportAttempt === attempt) emailStatus.textContent = error instanceof Error ? error.message : 'Não foi possível enviar. Tente novamente.';
+    } finally {
+      if (reportAttempt === attempt) sendReport.disabled = !!attempt.sent;
+    }
+  });
+
 
   function metric(event: (typeof browserEvents)[number]) {
     if (demo || root.dataset.metrics !== 'true' || !track) return;
@@ -84,6 +105,7 @@ function launch(root: HTMLElement) {
     const dimension = dimensions[step];
     get('stage').textContent = `Etapa ${step + 1} de ${dimensions.length}`;
     get('dimension').textContent = dimension.title;
+    get('help-intro').hidden = track !== 'organization';
     get('questions').replaceChildren(
       ...bank.items[track][dimension.id].map(([question], index) => {
         const key = itemKey(dimension.id, index);
@@ -106,7 +128,19 @@ function launch(root: HTMLElement) {
           progress();
         });
         label.append(element('span', question), select);
-        return label;
+        if (track !== 'organization') return label;
+
+        const group = element('div');
+        const help = element('details');
+        help.className = 'discover-item-help';
+        const summary = element('summary');
+        summary.setAttribute('aria-label', 'Ajuda para a pergunta ' + (index + 1) + ': ' + question);
+        const icon = element('span', '?');
+        icon.setAttribute('aria-hidden', 'true');
+        summary.append(icon, ' Ajuda');
+        help.append(summary, element('p', organizationHelp[dimension.id][index]));
+        group.append(label, help);
+        return group;
       }),
     );
     get('next').textContent = step < 2 ? 'Avançar' : 'Ver meu resultado';
@@ -135,9 +169,15 @@ function launch(root: HTMLElement) {
     } else {
       if (!completed) metric('abandon');
       track = undefined;
-      choice.hidden = false;
       form.hidden = true;
-      get('choice-heading').focus();
+      const registration = root.querySelector<HTMLElement>('#discover-registration');
+      if (registration) {
+        registration.hidden = false;
+        registration.querySelector<HTMLElement>('#registration-title')?.focus();
+      } else {
+        choice.hidden = false;
+        get('choice-heading').focus();
+      }
     }
   });
   get('review').addEventListener('click', () => {
@@ -147,7 +187,7 @@ function launch(root: HTMLElement) {
     showStep();
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!track || !bank) return;
     if (step < 2) {
@@ -156,78 +196,69 @@ function launch(root: HTMLElement) {
       return;
     }
     const outcome = evaluate(bank.items, track, answers);
+    const key = JSON.stringify([track, answers]);
+    if (reportAttempt?.key !== key) reportAttempt = { key, id: crypto.randomUUID() };
+    let score = outcome.total;
+    let delivery: string | undefined;
+    let dimensionScores: { title: string; score: number | null }[] | undefined;
+    if (registration?.phoneVerified || registration?.automatic) {
+      const next = get<HTMLButtonElement>('next');
+      const back = get<HTMLButtonElement>('back');
+      const message = get('completion-status');
+      if (next.disabled) return;
+      next.disabled = back.disabled = true;
+      message.textContent = 'Confirmando a tentativa…';
+      try {
+        const response = await fetch('/api/discover/complete', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reportPass: registration.pass, track, answers, version: bank.version, requestId: reportAttempt.id }),
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data) throw new Error(data?.error ?? 'Não foi possível confirmar a tentativa.');
+        score = data.score;
+        delivery = data.delivery;
+        dimensionScores = data.scores;
+        reportAttempt.available = data.reportAvailable === true;
+        message.textContent = '';
+      } catch (error) {
+        message.textContent = error instanceof Error ? error.message : 'Não foi possível confirmar a tentativa.';
+        return;
+      } finally {
+        next.disabled = back.disabled = false;
+      }
+    }
     completed = true;
     if (!hasCompleted) metric('complete');
     hasCompleted = true;
     form.hidden = true;
     result.hidden = false;
-    get('feedback').textContent = '';
-    get('score').textContent = outcome.profile
-      ? `${outcome.profile} · ${outcome.total}/100`
-      : 'Perfil geral indisponível. São necessárias três respostas válidas em cada dimensão.';
-    get('description').textContent = outcome.profile ? profileDescriptions[outcome.profile] : '';
-    get('priority').textContent =
-      'Prioridades de revisão: ' +
-      outcome.results
-        .filter(({ id }) => outcome.priorities.includes(id))
-        .map(({ title }) => title)
-        .join(', ') +
-      '.';
-    const scores = outcome.results.map(({ score }) => score);
-    get('radar').replaceChildren(
-      scores.every((score) => score !== null)
-        ? radar(scores)
-        : element('p', 'Radar indisponível enquanto houver dimensões sem pontuação.'),
-    );
-    get('dimensions').replaceChildren(
-      ...outcome.results.map((section) => {
-        const card = element('article');
-        card.className = 'discover-card ' + section.id;
-        card.append(
-          element('h3', section.title),
-          element(
-            'p',
-            section.score === null
-              ? `${section.valid} respostas válidas. São necessárias pelo menos três.`
-              : `${section.score}/100 · ${section.valid} respostas válidas`,
-          ),
-        );
-        if (section.recommendations.length) {
-          const list = element('ul');
-          list.append(...section.recommendations.map((item) => element('li', item)));
-          card.append(list);
-        } else {
-          card.append(
-            element(
-              'p',
-              section.score === null
-                ? 'Reúna exemplos para responder aos pontos em aberto.'
-                : 'Mantenha práticas consistentes e faça revisões periódicas.',
-            ),
-          );
-        }
-        return card;
-      }),
-    );
-    const readings = outcome.reading.map(({ title, chapters }) => element('li', `${chapters} · ${title}`));
-    get('reading').replaceChildren(
-      ...(readings.length
-        ? readings
-        : [element('li', 'Revise as respostas sem evidências para receber indicações personalizadas.')]),
-    );
-    get<HTMLButtonElement>('share').hidden = !outcome.profile;
-    get<HTMLButtonElement>('share').onclick = async () => {
-      const summary = `Meu perfil no BIO-IA™ Discover é ${outcome.profile}. ${location.origin}/discover`;
-      try {
-        const { shareProfile } = await import('./share');
-        const shared = await shareProfile(outcome.profile!, summary);
-        if (!shared) return;
-        metric('share');
-        get('feedback').textContent = 'Cartão de perfil pronto para compartilhar.';
-      } catch {
-        get('feedback').textContent = summary;
-      }
-    };
+    get('score').textContent = score === null
+      ? 'Pontuação geral indisponível'
+      : `${score}/100`;
+    get('score-rule').textContent = score === null
+      ? 'São necessárias pelo menos três respostas válidas em cada dimensão.'
+      : 'Escala de 0 a 100. As três dimensões têm o mesmo peso na média geral.';
+    if (registration?.automatic) {
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      pdfUrl = undefined;
+      download.href = '#discover-result';
+      download.download = 'BIO-IA-Discovery.pdf';
+      download.hidden = false;
+      scores.replaceChildren(...(dimensionScores ?? []).map(({ title, score }) =>
+        element('li', title + ' · ' + (score === null ? 'pontuação indisponível' : score + '/100'))));
+      scores.hidden = false;
+      sendReport.hidden = true;
+      emailStatus.textContent = delivery === 'delivered' ? 'Entrega por e-mail confirmada.' :
+        delivery === 'failed' ? 'O e-mail não pôde ser entregue. Baixe o PDF acima.' :
+        'O envio por e-mail está em processamento. Você já pode baixar o PDF.';
+    } else if (sendReport && emailStatus) {
+      const available = !!registration?.pass && reportAttempt.available !== false;
+      sendReport.hidden = !available;
+      sendReport.disabled = !!reportAttempt.sent;
+      emailStatus.textContent = !available
+        ? 'O envio por e-mail está indisponível nesta versão.'
+        : reportAttempt.sent ? 'Relatório encaminhado ao e-mail informado.' : 'Usaremos o e-mail do seu cadastro.';
+    }
     if (!demo && !reportLoaded && get('report')) {
       reportLoaded = true;
       void import('./report-form')

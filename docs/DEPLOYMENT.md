@@ -41,3 +41,28 @@ A área de verificação administrativa indica títulos legais sem correspondên
 ## BIO-IA™ Toolkit
 
 Use PUBLIC_TOOLKIT_REVIEW=true apenas em builds separados de revisão com dados fictícios. O deploy comercial deve usar o padrão desligado.
+
+## Aceite da homologação do livro
+
+Use um projeto Pages e um Worker de homologação com D1 e R2 próprios. Aplique as migrações de `0001` a `0006` e carregue um PDF identificado como fictício antes do primeiro pedido. Use Asaas Sandbox e uma caixa de e-mail de teste controlada no Brevo.
+
+1. Com vendas desligadas, execute **Verificar configuração** em `/admin`. Confira o banco, o arquivo privado e o remetente. Confirme que a oferta de compra está indisponível.
+2. Habilite pedidos apenas no ambiente isolado e com o Asaas Sandbox confirmado. Crie um pedido do livro e verifique no acompanhamento que o estado está pendente. Confirme que nenhum e-mail de entrega saiu nessa etapa.
+3. Confirme o pagamento pelo sandbox. Confira que o pedido passou a pago pelo webhook, que o e-mail chegou à caixa de teste e que o PDF baixado abre no celular. Reenvie o acesso e valide o vencimento do link.
+4. Simule um estorno e confirme que o link deixa de funcionar. Desligue a criação de novos pedidos de teste ao concluir.
+5. Repita a conciliação manual do Pix apenas se esse meio fizer parte da abertura aprovada. Use referência e pagamento de teste.
+
+A suíte local usa Miniflare e adaptações de teste para as respostas dos provedores. Os testes do Pix e do cartão abrem o PDF válido baixado pelo link de entrega e verificam a revogação. A etapa de sandbox continua necessária para validar a comunicação com os serviços externos.
+
+### Discovery com validação de celular
+
+Aplique as migrações D1, incluindo `0010_discover_phone.sql`, e publique o Discovery
+com `PUBLIC_DISCOVER_REGISTRATION=true` e a chave pública do Turnstile. Configure no
+Worker `DISCOVER_PHONE_REQUIRED=true`, `BREVO_SMS_SENDER` com o remetente de SMS
+aprovado e `BREVO_KEY` como segredo. Para o relatório, configure também
+`BREVO_SENDER` com o remetente de e-mail verificado. A conta do Brevo precisa
+estar habilitada para SMS transacional e ter crédito de envio.
+
+O código SMS expira em dez minutos. Uma tentativa conta ao concluir as respostas,
+com limite de duas conclusões por modalidade e celular. Repetir o mesmo pedido
+de conclusão ou reenvio de relatório não consome outra tentativa.

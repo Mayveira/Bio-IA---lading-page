@@ -1,10 +1,18 @@
 ---
+import { bookLaunchDate } from '../book-launch';
+import SupportChat from '../components/SupportChat.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 const faqs = [
+  ['O e-mail com o livro não chegou. O que faço?', 'Confira se você está consultando o e-mail usado na compra e verifique as pastas Spam e Promoções.'],
+  ['Como baixo meu exemplar do livro?', 'Abra o link individual enviado ao e-mail do destinatário, informe esse mesmo endereço e aceite a licença de uso pessoal. O link vale por sete dias.'],
+  ['O Discovery envia relatório por e-mail?', 'A demonstração mostra a pontuação ao final do diagnóstico. O envio do relatório completo por e-mail ainda não está disponível no site oficial.'],
+
+  ['Como faço o diagnóstico gratuito?', 'Preencha o cadastro e escolha se quer avaliar seu perfil individual ou sua empresa. Você verá o resultado ao concluir as 15 perguntas.'],
+  ['Já comprei o Toolkit. Onde entro?', 'Use o link individual enviado ao e-mail da compra para abrir o Prontuário Digital e acessar os modelos Word.'],
   ['Em que formato o livro será lançado?', 'Biologia da IA será disponibilizado em formato digital.'],
   [
     'Quando poderei comprar?',
-    'O lançamento está previsto para janeiro de 2027. A abertura das vendas e o preço serão divulgados após aprovação.',
+    `As vendas do livro digital abrem em ${bookLaunchDate}.`,
   ],
   [
     'Como funciona o pagamento via Pix?',
@@ -29,10 +37,14 @@ const support = import.meta.env.PUBLIC_SUPPORT_EMAIL;
             <a href={'mailto:' + support}>Falar com o suporte</a>
           </p>
         ) : (
-          <p>O canal de suporte será divulgado antes da abertura das vendas.</p>
+          <p>Encontre ajuda para acessar o Toolkit, baixar o livro ou consultar seu pedido. O atendimento direto ainda não está disponível.</p>
         )}
+        <div class="actions">
+          <a class="btn outline" href="/discover">Fazer diagnóstico gratuito</a>
+          {import.meta.env.PUBLIC_TOOLKIT_WORKSPACE === 'true' && <a class="btn outline" href="/toolkit/acesso">Acessar meu Toolkit</a>}
+        </div>
       </div>
-      <div>
+      <div id="perguntas-frequentes">
         {faqs.map(([question, answer]) => (
           <details name="faq">
             <summary>{question}</summary>
@@ -42,4 +54,5 @@ const support = import.meta.env.PUBLIC_SUPPORT_EMAIL;
       </div>
     </div>
   </section>
+  <div class="wrap land-section"><SupportChat /></div>
 </SiteLayout>

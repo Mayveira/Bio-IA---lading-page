@@ -9,6 +9,7 @@ for (const width of [320, 390, 768, 1440]) {
     );
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('E se a IA tivesse uma anatomia?');
+    if (width < 1000) await page.locator('.nav-mobile summary').click();
     await expect(
       page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'O livro' }),
     ).toHaveAttribute('href', '/livro');
@@ -78,6 +79,7 @@ test('oferta habilitada e cadastro chamam a API com versões exibidas', async ({
     expect(body.method).toBe('pix');
     expect(body.termsVersion).toBe('teste-1');
     expect(body.amount).toBe(12345);
+    expect(body.beneficiary).toBe('abrace');
     return route.fulfill({ json: { id: body.id, status: 'pending', sandbox: true, value: 'R$ 123,45' } });
   });
   await page.route('**/api/interest', (route) => {
@@ -97,7 +99,8 @@ test('oferta habilitada e cadastro chamam a API com versões exibidas', async ({
   await expect(page).toHaveURL(/livro#oferta$/);
   const form = page.locator('#order-form');
   await form.getByLabel('Nome completo').fill('Compradora Teste');
-  await form.getByLabel('E-mail').fill('buyer@example.test');
+  await form.getByLabel('E-mail', { exact: true }).fill('buyer@example.test');
+  await form.getByLabel('Qual instituição você quer apoiar?').selectOption('abrace');
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Comprar via Pix' }).click();
   await expect(page.locator('#order-message')).toContainText('Pix de teste pendente');
@@ -225,16 +228,71 @@ test('páginas editoriais têm navegação ativa e acessível no celular', async
     ['O livro', '/livro'],
     ['Diagnóstico', '/discover'],
     ['Toolkit', '/toolkit'],
-    ['A autora', '/autora'],
-    ['Dúvidas', '/faq'],
+    ['Sobre a autora', '/autora'],
+    ['Dúvidas frequentes', '/faq'],
   ]) {
     await page.goto(route);
+    const menu = page.locator('.nav-mobile summary');
+    await menu.focus();
+    await page.keyboard.press('Enter');
     await expect(
       page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name, exact: true }),
     ).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Voltar ao início' })).toHaveAttribute('href', '/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations,
     ).toEqual([]);
   }
+});
+
+test('checkout do Toolkit conserva o produto e o preço ao criar o pedido', async ({ page }) => {
+  await page.route('**/api/offer?produto=bio-ia-toolkit', route => route.fulfill({ json: {
+    amount: 29700, displayPrice: 'R$ 297,00', pix: true, card: false, interest: false,
+    termsVersion: 'teste-1', privacyVersion: 'teste-1', sandbox: true,
+  } }));
+  await page.route('**/api/orders', route => {
+    const data = route.request().postDataJSON();
+    expect(data.product).toBe('bio-ia-toolkit');
+    expect(data.amount).toBe(29700);
+    return route.fulfill({ json: { id: data.id, status: 'pending', value: 'R$ 297,00', sandbox: true } });
+  });
+  await page.goto('/toolkit');
+  await page.route('**/api/offer', route => route.fulfill({json:{pix:false,card:false,interest:false}}));
+  await page.getByRole('link', { name: 'Ver oferta do Toolkit' }).click();
+  await expect(page.locator('#offer-title')).toHaveText('BIO-IA™ Toolkit');
+  await expect(page.locator('#offer-label')).toContainText('R$ 297,00');
+  const form = page.locator('#order-form');
+  await form.getByLabel('Nome completo').fill('Pessoa fictícia');
+  await form.getByLabel('E-mail', { exact: true }).fill('ficticia@example.test');
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', { name: 'Comprar via Pix' }).click();
+  await expect(page.locator('#pix-value')).toHaveText('R$ 297,00');
+});
+
+test('checkout do livro separa dados de compra e de presente', async ({ page }) => {
+  await page.route('**/api/offer', route => route.fulfill({ json: {
+    amount: 19000, displayPrice: 'R$ 190,00', pix: true, card: false, interest: false, gift: true,
+    termsVersion: 'teste-1', privacyVersion: 'teste-1', sandbox: true,
+  } }));
+  await page.route('**/api/orders', route => {
+    const data = route.request().postDataJSON();
+    expect(data.email).toBe('compradora@example.test');
+    expect(data.gift).toEqual({ recipient: 'Pessoa presenteada', email: 'presente@example.test', message: 'Boas leituras!' });
+    return route.fulfill({ json: { id: data.id, status: 'pending', value: 'R$ 190,00', sandbox: true } });
+  });
+  await page.goto('/livro?modo=presente#oferta');
+  const form = page.locator('#order-form');
+  await expect(form.getByLabel('Quero presentear alguém')).toBeChecked();
+  await form.getByLabel('Nome completo').fill('Pessoa compradora');
+  await form.getByLabel('E-mail', { exact: true }).fill('compradora@example.test');
+  await form.getByLabel('Nome de quem recebe').fill('Pessoa presenteada');
+  await form.getByLabel('E-mail de quem recebe').fill('presente@example.test');
+  await form.getByLabel('Dedicatória (opcional)').fill('Boas leituras!');
+  await form.getByLabel('Qual instituição você quer apoiar?').selectOption('casa-de-ismael');
+  await form.getByRole('checkbox', { name: /Aceito/ }).check();
+  await form.getByRole('button', { name: 'Comprar via Pix' }).click();
+  await expect(page.locator('#pix-value')).toHaveText('R$ 190,00');
 });

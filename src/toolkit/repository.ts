@@ -1,8 +1,8 @@
 import type { Initiative } from './project';
 
-export async function openProjects() {
+export async function openProjects(workspace?: string) {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('bio-ia-toolkit', 1);
+    const request = indexedDB.open(workspace ? 'bio-ia-toolkit-' + workspace : 'bio-ia-toolkit', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('initiatives', { keyPath: 'id' });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

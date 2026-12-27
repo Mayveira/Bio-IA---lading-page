@@ -9,6 +9,10 @@ const policyRoutes = new Set([
   '/api/interest',
   '/api/admin/readiness',
   '/api/discover/report',
+  '/api/discover/lead',
+  '/api/discover/phone/verify',
+  '/api/discover/complete',
+  '/api/discover/download',
   '/api/discover/report-settings',
 ]);
 

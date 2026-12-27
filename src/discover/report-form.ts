@@ -23,7 +23,7 @@ declare global {
   }
 }
 
-async function loadTurnstile() {
+export async function loadTurnstile() {
   if (window.turnstile) return window.turnstile;
   await new Promise<void>((resolve, reject) => {
     const script = document.createElement('script');
@@ -48,13 +48,22 @@ export async function enableReport(
   if (!response.ok) return;
   const settings = (await response.json()) as {
     available: boolean;
+    leads?: boolean;
     marketing: boolean;
     privacyVersion?: string;
   };
-  if (!settings.available || !settings.privacyVersion) return;
+  if ((!settings.available && !settings.leads) || !settings.privacyVersion) return;
   const details = form.closest('details')!;
   const status = form.querySelector<HTMLElement>('#discover-send-status')!;
-  const button = form.querySelector('button')!;
+  const reportButton = form.querySelector<HTMLButtonElement>('[value="report"]')!;
+  const leadOptions = form.querySelector<HTMLFieldSetElement>('#discover-lead-options')!;
+  const leadButton = leadOptions.querySelector('button')!;
+  reportButton.hidden = !settings.available;
+  reportButton.disabled = !settings.available;
+  leadOptions.hidden = !settings.leads;
+  leadOptions.disabled = !settings.leads;
+  if (!settings.available) details.querySelector('summary')!.textContent = 'Deixar meu contato';
+  else if (!settings.leads) details.querySelector('summary')!.textContent = 'Solicitar relatório detalhado';
   const challenge = form.querySelector<HTMLElement>('#discover-turnstile')!;
   const marketing = form.querySelector<HTMLElement>('#discover-marketing')!;
   let token = '';
@@ -98,43 +107,54 @@ export async function enableReport(
   });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    const isLead = event.submitter === leadButton || !settings.available;
+    const values = new FormData(form);
+    if (isLead && !values.has('contactConsent')) {
+      status.textContent = 'Autorize o contato para concluir seu cadastro.';
+      form.querySelector<HTMLInputElement>('[name="contactConsent"]')?.focus();
+      return;
+    }
     if (!token) {
       await verify();
       if (widget !== undefined && !token) status.textContent = 'Conclua a verificação antes de enviar.';
       return;
     }
-    const values = new FormData(form);
-    const payload = {
+    const contact = {
       name: values.get('name'),
       email: values.get('email'),
-      marketing: values.has('marketing'),
-      ...current(),
-      version: approvedQuestionnaire.version,
       privacyVersion: settings.privacyVersion,
     };
+    const selection = current();
+    const payload = isLead
+      ? { ...contact, track: selection.track, whatsapp: values.get('whatsapp'), contactConsent: true }
+      : { ...contact, ...selection, marketing: values.has('marketing'), version: approvedQuestionnaire.version };
     const key = JSON.stringify(payload);
     if (attempt?.key !== key) attempt = { key, id: crypto.randomUUID() };
-    button.disabled = true;
-    status.textContent = 'Enviando relatório…';
+    reportButton.disabled = true;
+    leadButton.disabled = true;
+    status.textContent = isLead ? 'Salvando cadastro…' : 'Enviando relatório…';
     try {
-      const sent = await fetch('/api/discover/report', {
+      const sent = await fetch(isLead ? '/api/discover/lead' : '/api/discover/report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, token, requestId: attempt.id }),
       });
       const data = (await sent.json()) as { marketing?: boolean; error?: string };
       status.textContent = sent.ok
-        ? payload.marketing && !data.marketing
+        ? isLead
+          ? 'Solicitação de cadastro recebida.'
+          : 'marketing' in payload && payload.marketing && !data.marketing
           ? 'Relatório aceito para envio. O cadastro de novidades não foi concluído.'
           : 'Relatório aceito para envio. Confira sua caixa de entrada.'
-        : (data.error ?? 'Não foi possível enviar o relatório.');
+        : (data.error ?? 'Não foi possível concluir a solicitação.');
       if (sent.ok) form.reset();
     } catch {
       status.textContent = 'Envio indisponível. Tente novamente em instantes.';
     } finally {
       token = '';
       if (widget !== undefined) window.turnstile?.reset(widget);
-      button.disabled = false;
+      reportButton.disabled = !settings.available;
+      leadButton.disabled = false;
     }
   });
   details.hidden = false;

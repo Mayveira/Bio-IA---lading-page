@@ -2,12 +2,31 @@ import { approvedQuestionnaire } from '../src/discover/content';
 import { evaluate, profileFor, validateAnswers } from '../src/discover/scoring';
 import { onRequest as pagesProxy } from '../functions/api/[[path]]';
 import worker from '../worker/index';
+import { dispatchDiscovery } from '../worker/discover-delivery';
 import { pixCode, pixDetails } from '../worker/pix';
 import type { Env } from '../worker/core';
 
 export default {
-  fetch(request, env) {
+  fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/__test_discovery_poll') {
+      return dispatchDiscovery({ ...env, DISCOVER_REPORTS_ENABLED: 'true' }).then(() => new Response(null, { status: 204 }));
+    }
+    if (pathname.startsWith('/__test_delivery/')) {
+      const url = new URL(request.url);
+      url.pathname = pathname.slice('/__test_delivery'.length);
+      return worker.fetch(new Request(url, request), { ...env,
+        DISCOVER_REPORTS_ENABLED: 'true', DISCOVER_TEST_EMAIL: 'delivery@example.test',
+        BREVO_DISCOVER_WEBHOOK_SECRET: 'fixture-brevo-webhook-token-12345678',
+      }, ctx);
+    }
+    if (pathname.startsWith('/__test_phone/')) {
+      const url = new URL(request.url);
+      url.pathname = pathname.slice('/__test_phone'.length);
+      return worker.fetch(new Request(url, request), {
+        ...env, DISCOVER_PHONE_REQUIRED: 'true', BREVO_SMS_SENDER: 'BIOIA',
+      }, ctx);
+    }
     if (pathname === '/__test_discover_scores') {
       return request.json<{ answers: unknown }>().then(({ answers }) => {
         const bank = approvedQuestionnaire.items;
@@ -42,7 +61,7 @@ export default {
               }),
           },
           COMMERCE: {
-            fetch: async (incoming: Parameters<typeof worker.fetch>[0]) => worker.fetch(incoming, production),
+            fetch: async (incoming: Parameters<typeof worker.fetch>[0]) => worker.fetch(incoming, production, ctx),
           },
         },
       } as unknown as Parameters<typeof pagesProxy>[0]);
@@ -67,6 +86,6 @@ export default {
         }),
       );
     }
-    return worker.fetch(request, env);
+    return worker.fetch(request, env, ctx);
   },
 } satisfies ExportedHandler<Env>;

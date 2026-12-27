@@ -4,7 +4,7 @@ import '@fontsource/lato/latin-700.css';
 import '@fontsource/lato/latin-900.css';
 import '../styles/site.css';
 import { officialAsset } from '../official';
-const { title, description = 'Biologia da IA, de Mayla de Oliveira Lemos.', noindex = true } = Astro.props;
+const { title, description = 'Biologia da IA, de Mayla de Oliveira Lemos.', noindex = true, noReferrer = false } = Astro.props;
 const analytics = Astro.url.pathname === '/' && import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const logo = officialAsset(
   'bio-origin.svg',
@@ -22,6 +22,7 @@ const logo = officialAsset(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#F6F5F2" />
+    {noReferrer && <meta name="referrer" content="no-referrer" />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     {analytics && (
@@ -51,7 +52,8 @@ const logo = officialAsset(
         </a>
         <nav aria-label="Rodapé">
           <a href="/pedido">Acompanhar pedido</a>
-          <a href="/faq">Suporte</a>
+          <a href="/autora">Sobre a autora</a>
+          <a href="/faq">Dúvidas e suporte</a>
           <a href="/privacidade">Privacidade</a>
           <a href="/condicoes">Condições comerciais</a>
         </nav>

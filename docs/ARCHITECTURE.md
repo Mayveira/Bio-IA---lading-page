@@ -14,7 +14,7 @@ O pedido é criado em D1 com UUID, valor em centavos, produto, dados essenciais 
 
 O Cron cria um acesso por tentativa de entrega, grava o hash do token assinado e usa uma chave de idempotência no Brevo. O mesmo link é usado nas tentativas de recuperação e expira após 24 horas. O download faz streaming de um único objeto privado de R2. O status “enviado” significa aceitação pelo provedor. O reenvio revoga o link anterior. Estorno, disputa ou cancelamento revogam acessos ativos.
 
-O Discover calcula o resultado no navegador com TypeScript compartilhado. O Worker valida Turnstile e a política publicada, recalcula a avaliação, gera o PDF e envia um anexo por Brevo. A migração 0002 armazena contadores agregados, consentimento explícito de marketing e a origem opcional de pedidos. O fluxo do livro usa os mesmos mecanismos anteriores de reconciliação e entrega.
+O Discovery calcula o resultado no navegador com TypeScript compartilhado. O Worker valida Turnstile e a política publicada, recalcula a avaliação, gera o PDF e envia um anexo por Brevo. A migração 0002 armazena contadores agregados, consentimento explícito de marketing e a origem opcional de pedidos. O fluxo do livro usa os mesmos mecanismos anteriores de reconciliação e entrega.
 
 ## BIO-IA™ Toolkit
 

@@ -31,7 +31,7 @@ O teste de integração executa Worker, D1 e R2 locais e simula os fornecedores.
 - [Pagamentos](docs/PAYMENTS.md), [segurança e privacidade](docs/SECURITY.md)
 - [Deploy de homologação](docs/DEPLOYMENT.md), [plano de testes](docs/TEST_PLAN.md) e [custos](docs/COSTS.md)
 
-### BIO-IA™ Discover
+### BIO-IA™ Discovery
 
 Abra `/discover` para usar as trilhas aprovadas. O resultado local não requer credenciais. Veja [configuração e métricas](docs/DIAGNOSTIC.md), [pontuação](docs/DIAGNOSTIC_SCORING.md), [dados](docs/DATA_MODEL.md) e [privacidade](docs/PRIVACY.md) para habilitar o relatório em homologação.
 

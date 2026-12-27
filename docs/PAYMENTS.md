@@ -22,3 +22,9 @@ Reconcilie divergências, notificações pausadas e pedidos travados pelo painel
 ## Acompanhamento do pedido
 
 A compradora pode abrir `/pedido` e informar o código do pedido com o e-mail usado na compra. A consulta exibe o estado do pagamento e da entrega registrados em D1. O retorno do Asaas orienta a consulta. No mesmo navegador, o código do último pedido é preenchido durante a sessão. O e-mail precisa ser informado.
+
+## Livro digital para presentear
+
+Aplique `0004_gift_orders.sql` antes de habilitar o checkout atualizado. Mantenha `GIFT_SALES_ENABLED=false` até a homologação com o PDF definitivo no R2. A opção aparece no checkout do livro quando o Worker a autoriza. O comprador informa nome e e-mail de quem vai receber e uma dedicatória opcional. Pagamento e consulta do pedido continuam vinculados ao comprador. A entrega do livro é enviada somente ao destinatário, após o pagamento confirmado.
+
+O Worker gera um PDF com página de dedicatória, nome e número de série nas páginas internas. O PDF fica no R2 privado. O primeiro envio e os reenvios do mesmo pedido usam o mesmo exemplar. O download verifica pagamento, estado da entrega e validade do link. Reembolso e disputa revogam o acesso. O PDF definitivo deve ser homologado quanto a tamanho, caracteres, rodapé, CPU e memória. A compra para si mantém a entrega padrão nesta fase.

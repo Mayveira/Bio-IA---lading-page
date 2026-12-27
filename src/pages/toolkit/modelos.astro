@@ -1,0 +1,77 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { workbook } from '../../toolkit/caderno';
+import '../../styles/toolkit.css';
+---
+<SiteLayout title="Modelos Word | BIO-IA™ Toolkit">
+  <section class="wrap toolkit" aria-labelledby="models-title">
+    <header class="toolkit-hero">
+      <p class="eyebrow">BIO-IA™ Toolkit</p>
+      <h1 id="models-title">Biblioteca de modelos Word</h1>
+      <p>Use o acesso individual enviado após a confirmação da compra do Toolkit.</p>
+    </header>
+    <form id="word-library" class="toolkit-panel">
+      <div id="library-code">
+        <label for="library-token">Código de acesso</label>
+        <input id="library-token" name="token" required pattern="[a-f0-9]{64}" maxlength="64" autocomplete="off" spellcheck="false" />
+      </div>
+      <p id="library-session" hidden><a href="/prontuario">Abrir Prontuário Digital</a></p>
+      <p id="library-status" role="status"></p>
+      <ul class="toolkit-models">
+        {workbook.map(([id, title, description]) => <li>
+          <h2>{title}</h2>
+          <p>{description}</p>
+          <button name="model" value={id} aria-label={'Baixar Word — ' + title}>Baixar Word</button>
+        </li>)}
+      </ul>
+    </form>
+  </section>
+</SiteLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#word-library')!;
+  const token = document.querySelector<HTMLInputElement>('#library-token')!;
+  const status = document.querySelector('#library-status')!;
+  const fragment = location.hash.slice(1);
+  if (/^[a-f0-9]{64}$/.test(fragment)) {
+    token.value = fragment;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  void fetch('/api/toolkit/session').then(response => {
+    if (!response.ok) return;
+    token.value = '';
+    token.required = false;
+    document.getElementById('library-code')!.hidden = true;
+    document.getElementById('library-session')!.hidden = false;
+  }).catch(() => {});
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = event.submitter as HTMLButtonElement | null;
+    if (!button?.value || form.dataset.busy) return;
+    form.dataset.busy = 'true';
+    status.textContent = 'Verificando o acesso…';
+    try {
+      const response = await fetch('/api/toolkit/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: button.value, token: token.value || undefined }),
+      });
+      if (!response.ok) {
+        status.textContent = response.status === 404
+          ? 'Confira o código, a validade do link e o produto adquirido.'
+          : 'Modelo temporariamente indisponível. Tente novamente.';
+        return;
+      }
+      const file = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = file;
+      link.download = 'bio-ia-' + button.value + '.docx';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(file), 1000);
+      status.textContent = 'Modelo pronto para baixar.';
+    } catch {
+      status.textContent = 'Não foi possível baixar agora. Verifique sua conexão.';
+    } finally {
+      delete form.dataset.busy;
+    }
+  });
+</script>

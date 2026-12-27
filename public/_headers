@@ -10,3 +10,6 @@
   X-Robots-Tag: noindex
 /admin
   X-Robots-Tag: noindex
+/presente/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer

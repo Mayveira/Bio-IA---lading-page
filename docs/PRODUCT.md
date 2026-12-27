@@ -8,4 +8,4 @@ Janeiro de 2027 é uma previsão. R$ 190 é valor em avaliação. A abertura com
 
 ## BIO-IA™ Toolkit
 
-O Toolkit acrescenta o Prontuário e os instrumentos locais. O Discover permanece gratuito e a oferta do livro segue o catálogo vigente.
+O Toolkit acrescenta o Prontuário e os instrumentos locais. O Discovery permanece gratuito e a oferta do livro segue o catálogo vigente.

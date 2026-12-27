@@ -84,3 +84,47 @@
 .discover h2:focus {
   outline-offset: 0.2rem;
 }
+
+.discover-item-help summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; }
+.discover-item-help summary span { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 1px solid currentColor; border-radius: 50%; }
+.discover-item-help p { margin: 0 0 .5rem; padding: .65rem; background: #eaf2ef; border-radius: .4rem; }
+
+.discover-registration {
+  max-width: 38rem;
+  margin: 1.5rem auto 3rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+}
+.discover-registration label { display: grid; gap: .4rem; font-weight: 700; }
+.discover-registration label.check { display: flex; align-items: flex-start; font-weight: 400; }
+.discover-registration input:not([type="checkbox"]), .discover-registration select { width: 100%; min-height: 48px; }
+.discover-registration :focus-visible { outline: 3px solid #397ea5; outline-offset: 3px; }
+
+.discover-score-card {
+  display: grid; gap: .65rem; padding: clamp(1.25rem, 5vw, 2.4rem);
+  color: #f5f8f3; background: #183f34; border-radius: 1.25rem;
+}
+.discover-score-card h2, .discover-score-card p { margin: 0; color: inherit; }
+.discover-score-card .discover-score-value { font: 700 clamp(2rem, 9vw, 4.6rem)/1.1 Georgia, serif; color: #efdc9e; }
+.discover-email-result { display: grid; gap: .65rem; }
+.discover-email-result h3, .discover-email-result p { margin: 0; }
+.discover-email-result button { justify-self: start; min-height: 44px; }
+
+#discover-christmas {
+  border-inline-start: 3px solid #a17b35;
+  background: #f6f0e0;
+  color: #244638;
+  font-weight: 700;
+}
+
+#discover-dimension-scores {
+  padding: 0;
+  margin: 0.85rem 0;
+  list-style: none;
+}
+
+#discover-dimension-scores li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(36, 70, 56, 0.16);
+}
+
+#discover [hidden] { display: none !important; }

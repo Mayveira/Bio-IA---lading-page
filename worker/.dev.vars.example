@@ -19,3 +19,15 @@ SITE_ORIGIN=http://localhost:3000
 # TURNSTILE_SECRET=
 DISCOVER_METRICS_ENABLED=false
 # BREVO_DISCOVER_LIST=
+
+# Identidade Cloudflare Access autorizada para emitir cortesias.
+COURTESY_OWNER_EMAIL=
+
+# Habilite somente após homologar a entrega personalizada.
+GIFT_SALES_ENABLED=false
+
+# Relatórios transacionais do Discovery. Use uma caixa autorizada em homologação.
+DISCOVER_REPORTS_ENABLED=false
+# DISCOVER_TEST_EMAIL=
+# DISCOVER_OWNER_EMAIL=
+# BREVO_DISCOVER_WEBHOOK_SECRET=

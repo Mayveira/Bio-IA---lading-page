@@ -610,3 +610,33 @@
     grid-column: 1;
   }
 }
+
+.journey-availability { text-align: center; margin-block: 1rem; }
+.journey-cards.journey-options { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 38rem) { .journey-cards.journey-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 66rem) { .journey-cards.journey-options { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.journey-options .journey-card { display: flex; flex-direction: column; align-items: center; }
+.journey-options .journey-card > .btn { margin-top: auto; }
+.journey-art {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: clamp(10.5rem, 20vw, 13rem);
+  padding: .85rem;
+  margin-bottom: 1rem;
+  border-radius: .75rem;
+  background: radial-gradient(ellipse at 53% 35%, #eef3ed, #d9e5e1);
+}
+.journey-art img { display: block; max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+.journey-art-discovery { padding: 0; overflow: hidden; }
+.journey-art-discovery img { width: 100%; height: 100%; object-fit: cover; }
+.journey-art-book { background: radial-gradient(ellipse at 54% 32%, #426451, #173f32); }
+.journey-art-toolkit { background: radial-gradient(ellipse at 54% 32%, #e9ecd9, #b7c7aa); }
+.journey-art-bundle { background: radial-gradient(ellipse at 54% 32%, #d2b77d, #795f35); }
+.journey-art:not(.journey-art-discovery) img { box-shadow: 0 8px 16px #16342955; border-radius: 2px; }
+.journey-art-bundle img { max-width: 49%; max-height: 86%; }
+.journey-art-bundle img:first-child { transform: rotate(6deg) translateX(5%); }
+.journey-art-bundle img:last-child { position: relative; transform: rotate(-5deg) translateX(-5%); }

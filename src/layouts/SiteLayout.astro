@@ -7,6 +7,15 @@ import '../styles/editorial.css';
 
 const { title, description } = Astro.props;
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const links = [
+  ['/', 'Início'],
+  ['/livro', 'O livro'],
+  ['/discover', 'Diagnóstico'],
+  ['/toolkit', 'Toolkit'],
+  ['/autora', 'Sobre a autora'],
+  ['/faq', 'Dúvidas frequentes'],
+  ['/conta', 'Minha conta'],
+];
 const logo = official(
   'bio-origin.svg',
   'bio-origin.webp',
@@ -28,31 +37,53 @@ const logo = official(
           </>
         )}
       </a>
-      <nav aria-label="Menu principal">
-        <a href="/livro" aria-current={current === '/livro' ? 'page' : undefined}>
-          O livro
-        </a>
-        <a href="/discover" aria-current={current === '/discover' ? 'page' : undefined}>
-          Diagnóstico
-        </a>
-        <a href="/toolkit" aria-current={current === '/toolkit' ? 'page' : undefined}>
-          Toolkit
-        </a>
-        <a href="/autora" aria-current={current === '/autora' ? 'page' : undefined}>
-          A autora
-        </a>
-        <a href="/faq" aria-current={current === '/faq' ? 'page' : undefined}>
-          Dúvidas
-        </a>
+      <nav class="nav-desktop" aria-label="Menu principal">
+        {links.map(([href, label]) => <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>)}
       </nav>
-      <a class="btn outline compact-cta" href="/livro#oferta" data-offer-cta>
-        <span data-offer-label>Sobre o lançamento</span>{' '}
-        <span class="link-arrow diagonal" aria-hidden="true"></span>
-      </a>
+      <details class="nav-mobile">
+        <summary>Menu</summary>
+        <nav aria-label="Menu principal">
+          {links.map(([href, label]) => <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </details>
+      <a class="btn outline book-access" href="/livro">O livro</a>
     </div>
   </header>
   <main id="conteudo">
+    {current !== '/' && <div class="wrap return-bar"><a href="/">Voltar ao início</a></div>}
     <slot />
   </main>
 </Layout>
 <script src="../store.ts"></script>
+<script src="../site-usage.ts"></script>
+
+<style>
+  .land-header-inner { position: relative; gap: .8rem; }
+  .land-header .nav-mobile { display: none; }
+  .book-access { flex: none; min-height: 44px; white-space: nowrap; }
+  .return-bar { padding-block: .8rem .25rem; }
+  .return-bar a { display: inline-flex; min-height: 44px; align-items: center; text-underline-offset: .2rem; }
+  @media (max-width: 68rem) {
+    .land-header .nav-desktop { display: none; }
+    .land-header .nav-mobile { display: block; margin-inline-start: auto; }
+    .nav-mobile summary { display: grid; place-items: center; padding-inline: .75rem; min-height: 44px; cursor: pointer; font-weight: 700; border: 1px solid #b7c5bb; border-radius: .55rem; list-style: none; }
+    .nav-mobile summary::-webkit-details-marker { display: none; }
+    .land-header .nav-mobile nav { position: absolute; inset-inline: 0; top: 100%; z-index: 10; display: grid; background: #f6f5f2; border: 1px solid #b7c5bb; border-radius: .65rem; padding: .5rem; box-shadow: 0 .5rem 1.25rem #12343f20; }
+    .land-header .nav-mobile nav a { min-height: 44px; display: flex; align-items: center; padding: .55rem .75rem; }
+    .book-access { padding-inline: .65rem; }
+  }
+  :is(.nav-mobile, .nav-desktop, .return-bar, .land-header) :focus-visible { outline: 3px solid #397ea5; outline-offset: 3px; }
+</style>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.nav-mobile');
+  const summary = menu?.querySelector('summary');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      summary?.focus();
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+</script>

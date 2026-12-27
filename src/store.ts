@@ -1,3 +1,4 @@
+import { bookProduct, isProduct, products } from './commerce-catalog';
 import { rememberOrder } from './order-reference';
 
 interface Offer {
@@ -9,6 +10,7 @@ interface Offer {
   card: boolean;
   interest: boolean;
   sandbox: boolean;
+  gift?: boolean;
 }
 
 interface OrderResult {
@@ -65,15 +67,30 @@ async function init() {
   const pixDetails = read('pix-details');
   const copyKey = read<HTMLButtonElement>('copy-pix');
   const copyCode = read<HTMLButtonElement>('copy-code');
+  const selected = new URLSearchParams(location.search).get('produto');
+  const product = orderForm && isProduct(selected) ? selected : bookProduct;
+  const productPage = product !== bookProduct;
+  const target = productPage ? '/livro?produto=' + encodeURIComponent(product) + '#oferta' : '/livro#oferta';
+  const beneficiary = orderForm?.querySelector<HTMLSelectElement>('select[name=beneficiary]');
+  if (beneficiary) {
+    beneficiary.disabled = productPage;
+    read('beneficiary-option').hidden = productPage;
+  }
+  if (productPage) {
+    read('offer-title').textContent = products[product].name;
+    read('offer-kind').textContent = 'Oferta BIO-IA™';
+    read('offer-label').textContent = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+      .format(products[product].amount / 100);
+  }
   let offer: Offer;
   try {
-    offer = await api<Offer>('/api/offer');
+    offer = await api<Offer>(productPage ? '/api/offer?produto=' + encodeURIComponent(product) : '/api/offer');
   } catch {
     return;
   }
 
   if (offer.pix || offer.card) {
-    updateOfferLinks('Comprar o livro');
+    updateOfferLinks(productPage ? 'Comprar ' + products[product].name : 'Comprar o livro', target);
     const journeyPrice = document.querySelector<HTMLElement>('[data-journey-price]');
     if (journeyPrice && offer.displayPrice) {
       journeyPrice.textContent = offer.sandbox
@@ -98,6 +115,22 @@ async function init() {
     });
   }
 
+  if (offer.gift && !productPage && (offer.pix || offer.card)) {
+    const giftOption = read('gift-option');
+    const giftFields = read<HTMLFieldSetElement>('gift-fields');
+    const asGift = orderForm.querySelector<HTMLInputElement>('input[name=asGift]');
+    if (giftOption && giftFields && asGift) {
+      giftOption.hidden = false;
+      asGift.checked = new URLSearchParams(location.search).get('modo') === 'presente';
+      const toggleGift = () => {
+        giftFields.hidden = !asGift.checked;
+        giftFields.disabled = !asGift.checked;
+      };
+      toggleGift();
+      asGift.addEventListener('change', toggleGift);
+    }
+  }
+
   let attempt: { signature: string; id: string } | undefined;
   let submitting = false;
   orderForm.addEventListener('submit', async (event) => {
@@ -114,6 +147,10 @@ async function init() {
       termsVersion: offer.termsVersion,
       privacyVersion: offer.privacyVersion,
       amount: offer.amount,
+      ...(productPage ? { product } : { beneficiary: fields.get('beneficiary') }),
+      ...(offer.gift && fields.has('asGift') ? { gift: {
+        recipient: fields.get('giftRecipient'), email: fields.get('giftEmail'), message: fields.get('giftMessage'),
+      } } : {}),
       source: new URLSearchParams(location.search).get('origem') === 'discover' ? 'discover' : undefined,
     };
     const signature = JSON.stringify(data);

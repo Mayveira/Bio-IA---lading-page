@@ -1,3 +1,7 @@
+import { bookProduct, hasBook, hasToolkit } from '../src/commerce-catalog';
+import type { Product } from '../src/commerce-catalog';
+import { toolkitPrefix } from './toolkit-download';
+import { workbook } from '../src/toolkit/caderno';
 import { epoch, settings } from './core';
 import type { Env } from './core';
 
@@ -22,12 +26,24 @@ export function publishedPolicies(request: Request, env: Env) {
   };
 }
 
-export async function purchasableOffer(request: Request, env: Env) {
-  const offer = settings(env);
+export async function toolkitReady(env: Env) {
+  try {
+    const files = await Promise.all(workbook.map(([id]) => env.BOOKS.head(toolkitPrefix + id + '.docx')));
+    return files.every(file => !!file && file.size > 0);
+  } catch {
+    return false;
+  }
+}
+
+export async function purchasableOffer(request: Request, env: Env, product: Product = bookProduct) {
+  const offer = settings(env, undefined, product);
   const policies = publishedPolicies(request, env);
   const policiesReady = env.MODE !== 'producao' || (policies.terms && policies.privacy);
   const interest = offer.interest && (env.MODE !== 'producao' || policies.privacy);
-  if (policiesReady && (offer.pix || offer.card) && (await bookReady(env))) return { ...offer, interest };
+  if (policiesReady && (offer.pix || offer.card) &&
+      (!hasBook(product) || await bookReady(env)) && (!hasToolkit(product) || await toolkitReady(env))) {
+    return { ...offer, interest };
+  }
   return { ...offer, amount: null, termsVersion: undefined, pix: false, card: false, interest };
 }
 

@@ -1,3 +1,7 @@
+import { parsePlanning } from './planning';
+import type { Planning } from './planning';
+import { parseScenarioPlans } from './finance';
+import type { ScenarioPlans } from './finance';
 import { checkGate, gates, gateStatuses } from './gates';
 import type { GateDecision } from './gates';
 import { instruments } from './instruments';
@@ -32,6 +36,8 @@ export interface Initiative {
   revision: number;
   records: ProjectRecord[];
   gates: GateDecision[];
+  planning?: Planning;
+  financial?: ScenarioPlans;
   responses: Record<string, Record<string, string>>;
 }
 
@@ -50,7 +56,7 @@ export function newInitiative(): Initiative {
   const now = new Date().toISOString();
   return {
     id: crypto.randomUUID(), fields: Object.fromEntries(keys.map(key => [key, ''])) as Fields,
-    status: 'Em andamento', cycle: 0, created: now, updated: now, revision: 1, records: [], responses: {}, gates: [],
+    status: 'Em andamento', cycle: 0, created: now, updated: now, revision: 1, records: [], responses: {}, gates: [], financial: {}, planning: parsePlanning(undefined),
   };
 }
 
@@ -103,6 +109,8 @@ export function parseBackup(input: string): Initiative {
     id: project.id, fields: Object.fromEntries(keys.map(key => [key, data[key]])) as Fields,
     status: statuses.find(status => status === project.status)!, cycle: project.cycle,
     created: project.created, updated: project.updated, revision: project.revision, records, responses, gates: history,
+    financial: parseScenarioPlans(project.financial),
+    planning: parsePlanning(project.planning),
   };
 }
 

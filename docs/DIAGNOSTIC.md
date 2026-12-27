@@ -1,4 +1,4 @@
-# BIO-IA™ Discover
+# BIO-IA™ Discovery
 
 Em `/discover`, a pessoa escolhe **Perfil individual de IA** ou **Maturidade organizacional de IA**. O fluxo tem três etapas, cinco perguntas por dimensão, progresso visível e retorno com respostas preservadas. O resultado é gratuito, imediato e calculado no navegador. Inclui pontuação por dimensão, radar quando há três dimensões pontuáveis, perfil, prioridades, recomendações e capítulos. O cartão PNG compartilha apenas o nome do perfil. A rota anterior `/diagnostico` permanece acessível como exercício inicial.
 
@@ -14,4 +14,4 @@ O arquivo versionado `src/discover/questionnaire-v1.json` transcreve as 30 pergu
 
 ## Limites das métricas
 
-Início, conclusão, abandono, compartilhamento, intenção de compra do livro, interesse pelo Toolkit, pedido de relatório e cadastro de lead são contadores distintos. O abandono por etapa é estimado pelo retorno à escolha ou pelo evento de saída da página, que pode não ser entregue. As conversões usam a data de confirmação do pedido. A origem Discover é identificada quando a compra começa pelo link de oferta do resultado e é registrada no pedido, sem vincular a compra a respostas. O Toolkit ainda não tem checkout ativo.
+Início, conclusão, abandono, compartilhamento, intenção de compra do livro, interesse pelo Toolkit, pedido de relatório e cadastro de lead são contadores distintos. O abandono por etapa é estimado pelo retorno à escolha ou pelo evento de saída da página, que pode não ser entregue. As conversões usam a data de confirmação do pedido. A origem Discovery é identificada quando a compra começa pelo link de oferta do resultado e é registrada no pedido, sem vincular a compra a respostas. O Toolkit ainda não tem checkout ativo.

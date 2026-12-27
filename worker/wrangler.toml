@@ -11,13 +11,13 @@ SALES_ENABLED = "false"
 PIX_ENABLED = "false"
 CARD_ENABLED = "true"
 DISCOVER_METRICS_ENABLED = "false"
-BOOK_KEY = "biologia-da-ia.pdf"
+BOOK_KEY = "BIO-IA-dedicatoria-previa.pdf"
 MAX_INSTALLMENTS = "1"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "bio-ia-homologacao"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "9128d60b-4556-4ecb-b3e2-8c509f38d918"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

@@ -1,3 +1,4 @@
+import { emptyPlanning, parsePlanning, rankOpportunities } from '../src/toolkit/planning';
 import { expect, test } from '@playwright/test';
 import { benefitFields, costFields, financialResult } from '../src/toolkit/finance';
 import type { CashPeriod } from '../src/toolkit/finance';
@@ -24,4 +25,20 @@ test('calcula fluxo, custo zero e recuperação sustentável em centavos', () =>
   expect(result).toMatchObject({ cost: 140, benefit: 180, net: 40, payback: 3 });
   expect(result.roi).toBeCloseTo(28.5714);
   expect(() => financialResult({ investment: -1, periods: [] })).toThrow();
+});
+
+
+test('ordena oportunidades pelos pesos e exclui critérios eliminatórios', () => {
+  const plan = emptyPlanning();
+  const id = () => crypto.randomUUID();
+  plan.opportunities = [
+    { id: id(), name: 'Baixo impacto', ratings: { impact: 1, feasibility: 5, complexity: 1, risk: 1 }, blocker: '' },
+    { id: id(), name: 'Maior impacto', ratings: { impact: 5, feasibility: 1, complexity: 4, risk: 4 }, blocker: '' },
+    { id: id(), name: 'Impedida', ratings: { impact: 5, feasibility: 5, complexity: 1, risk: 1 }, blocker: 'Sem autorização' },
+  ];
+  plan.weights = { impact: 10, feasibility: 1, complexity: 1, risk: 1 };
+  const ranked = rankOpportunities(parsePlanning(plan));
+  expect(ranked.map(row => row.name)).toEqual(['Maior impacto', 'Baixo impacto', 'Impedida']);
+  expect(ranked[2].score).toBeNull();
+  expect(() => parsePlanning({ ...plan, weights: { impact: 0, feasibility: 0, complexity: 0, risk: 0 } })).toThrow();
 });

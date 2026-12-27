@@ -1,9 +1,15 @@
+import { beneficiaries, isBeneficiary } from './book-launch';
 export {};
 
 interface Order {
   id: string;
   name: string;
   email: string;
+  gift_recipient?: string | null;
+  gift_email?: string | null;
+  beneficiary?: string | null;
+  gift_serial?: string | null;
+  copy_issued_at?: number | null;
   amount: number;
   method: 'pix' | 'card';
   checkout_id: string | null;
@@ -113,6 +119,10 @@ function render(order: Order) {
     element('p', `${order.method === 'pix' ? 'Pix' : 'Cartão'} · ${brl} · ${messages[order.payment_status]}`),
     element('p', `Entrega ${messages[order.delivery_status]} · Criado em ${date(order.created_at)}`),
   );
+  if (order.gift_recipient) card.append(element('p', 'Presente para ' + order.gift_recipient + ' · ' + order.gift_email));
+  if (isBeneficiary(order.beneficiary)) card.append(element('p', 'Instituição escolhida: ' + beneficiaries[order.beneficiary]));
+  if (order.gift_serial) card.append(element('p', 'Exemplar ' + order.gift_serial +
+    (order.copy_issued_at ? ' · Emitido em ' + date(order.copy_issued_at) : '')));
   if (order.checkout_id) card.append(element('p', 'Checkout Asaas ' + order.checkout_id));
   if (order.confirmed_at) card.append(element('p', 'Confirmado em ' + date(order.confirmed_at)));
   if (order.method === 'pix' && order.payment_status === 'pending') {
@@ -126,7 +136,9 @@ function render(order: Order) {
       card.append(
         action(order, 'refund', 'Registrar reembolso Pix', 'Efetuei e conferi a devolução no banco.'),
       );
-    if (['sent', 'failed'].includes(order.delivery_status))
+    if (['queued', 'sent', 'failed'].includes(order.delivery_status))
+      card.append(action(order, 'revoke', 'Revogar acesso', 'Confirmo a revogação dos links deste pedido.'));
+    if (['sent', 'failed', 'revoked'].includes(order.delivery_status))
       card.append(action(order, 'resend', 'Reenviar link e revogar o anterior'));
   }
   return card;
@@ -138,7 +150,7 @@ async function load(message?: string) {
   container.replaceChildren();
   navigation.hidden = true;
   try {
-    const params = new URLSearchParams(id ? { id } : { page: String(page) });
+    const params = new URLSearchParams(id ? (/^BIO-/i.test(id) ? { serie: id } : { id }) : { page: String(page) });
     const results = await query<Order[]>('/api/admin/orders?' + params);
     container.replaceChildren(...results.map(render));
     status.textContent =
@@ -237,5 +249,99 @@ readinessButton.addEventListener('click', async () => {
     readinessMessage.textContent = error instanceof Error ? error.message : 'Verificação indisponível.';
   } finally {
     readinessButton.disabled = false;
+  }
+});
+
+const leadList = document.getElementById('lead-list')!;
+const leadStatus = document.getElementById('lead-status')!;
+const leadPagination = document.getElementById('lead-pagination')!;
+const leadPrevious = document.querySelector<HTMLButtonElement>('#lead-previous')!;
+const leadNext = document.querySelector<HTMLButtonElement>('#lead-next')!;
+let leadPage = 0;
+let loadingLeads = false;
+let viewingReports = false;
+
+async function showLeads(index: number) {
+  if (loadingLeads) return;
+  loadingLeads = true;
+  leadStatus.textContent = 'Carregando contatos…';
+  leadList.replaceChildren();
+  leadPagination.hidden = true;
+  try {
+    if (viewingReports) {
+      const { reports, more } = await query<{ reports: {
+        name: string; email: string; track: string; created_at: number; status: string;
+      }[]; more: boolean }>('/api/admin/discover/reports?page=' + index);
+      const statuses: Record<string, string> = {
+        queued: 'Na fila', sending: 'Enviando', accepted: 'Aceito pelo provedor',
+        delivered: 'Entrega confirmada', failed: 'Falha de entrega', uncertain: 'Sem confirmação',
+      };
+      for (const report of reports) {
+        const date = new Date(report.created_at * 1000).toLocaleDateString('pt-BR');
+        leadList.append(element('li', [report.name, report.email, report.track === 'individual' ? 'Individual' : 'Organização',
+          date, statuses[report.status] ?? 'Status indisponível'].join(' · ')));
+      }
+      leadPage = index;
+      leadPrevious.disabled = index === 0;
+      leadNext.disabled = !more;
+      leadPagination.hidden = index === 0 && !more;
+      leadStatus.textContent = reports.length ? 'Página ' + (index + 1) : 'Nenhum resultado registrado.';
+      return;
+    }
+    const result = await query<{ leads: {
+      name: string; email: string; whatsapp: string | null; consent_at: number; contact_allowed: number;
+    }[]; more: boolean }>('/api/admin/discover/leads?page=' + index);
+    for (const lead of result.leads) {
+      const date = new Date(lead.consent_at * 1000).toLocaleDateString('pt-BR');
+      leadList.append(element('li', [lead.name, lead.email, lead.whatsapp, date, lead.contact_allowed ? 'Novidades autorizadas' : 'Somente cadastro'].filter(Boolean).join(' · ')));
+    }
+    leadPage = index;
+    leadPrevious.disabled = index === 0;
+    leadNext.disabled = !result.more;
+    leadPagination.hidden = index === 0 && !result.more;
+    leadStatus.textContent = result.leads.length ? 'Página ' + (index + 1) : 'Nenhum contato cadastrado.';
+  } catch (error) {
+    leadStatus.textContent = error instanceof Error ? error.message : 'Não foi possível consultar os contatos.';
+  } finally {
+    loadingLeads = false;
+  }
+}
+
+document.getElementById('lead-load')!.addEventListener('click', () => {
+  if (loadingLeads) return;
+  viewingReports = false;
+  void showLeads(0);
+});
+document.getElementById('discover-reports-load')?.addEventListener('click', () => {
+  if (loadingLeads) return;
+  viewingReports = true;
+  void showLeads(0);
+});
+leadPrevious.addEventListener('click', () => void showLeads(leadPage - 1));
+leadNext.addEventListener('click', () => void showLeads(leadPage + 1));
+
+const inviteForm = document.querySelector<HTMLFormElement>('#christmas-invite-form');
+inviteForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = inviteForm.querySelector('button')!;
+  const message = document.querySelector('#christmas-invite-status')!;
+  const result = document.querySelector<HTMLElement>('#christmas-invite-result')!;
+  const link = result.querySelector('input')!;
+  button.disabled = true;
+  result.hidden = true;
+  message.textContent = 'Gerando convite…';
+  try {
+    const { url } = await query<{ url: string }>('/api/admin/cortesia/convites-natal', {
+      email: new FormData(inviteForm).get('email'),
+    });
+    link.value = url;
+    result.hidden = false;
+    link.focus();
+    link.select();
+    message.textContent = 'Convite pronto. Copie e compartilhe apenas com a pessoa convidada.';
+  } catch (error) {
+    message.textContent = error instanceof Error ? error.message : 'Não foi possível gerar o convite.';
+  } finally {
+    button.disabled = false;
   }
 });

@@ -1,41 +1,43 @@
 ---
+import { officialAsset } from '../official';
 import SiteLayout from '../layouts/SiteLayout.astro';
+const cover = officialAsset('caderno-aplicacao.jpg');
 ---
-
-<SiteLayout title="BIO-IA™ Toolkit | BIO-IA™">
-  <section class="wrap editorial-body" aria-labelledby="toolkit-title">
-    <div class="editorial-lede">
-      <p class="eyebrow">Disponibilidade a confirmar</p>
-      <h1 class="editorial-title" id="toolkit-title">
-        BIO-IA™ Toolkit
-      </h1>
-      <p class="editorial-subtitle">
-        Uma proposta de materiais práticos para levar o framework BIO-IA™ à rotina das equipes.
-      </p>
-      <p>O formato, os materiais e o preço ainda estão em avaliação.</p>
+<SiteLayout title="BIO-IA™ Toolkit | BIO-IA™" description="Organize projetos de inteligência artificial com o Prontuário Digital e os modelos Word do Caderno de Aplicação BIO-IA.">
+<link rel="stylesheet" href="/toolkit-showcase.css?v=ui" />
+<section class="wrap toolkit-showcase" aria-labelledby="toolkit-title">
+  <header class="tk-feature">
+    <div class="tk-intro">
+      <p class="tk-product">BIO-IA™ Toolkit</p>
+      <h1 id="toolkit-title">O que acontece depois da ideia?</h1>
+      <p>O BIO-IA™ Toolkit ajuda sua equipe a decidir o que testar, o que acompanhar e quando avançar com um projeto de IA.</p>
+      <div class="tk-offer"><strong>R$ 297,00</strong><span>Vendas ainda fechadas</span></div>
+      <div class="tk-hero-actions">
+        <a class="btn tk-primary" href="#o-que-inclui">Ver o que está incluído</a>
+        <a class="tk-offer-link" href="/livro?produto=bio-ia-toolkit#oferta">Ver oferta do Toolkit</a>
+      </div>
     </div>
-    <ul class="benefits" role="list">
-      <li class="base">
-        <strong>Base</strong>
-        <span>Organizar objetivos, requisitos e dados para um projeto de IA.</span>
-      </li>
-      <li class="intelligence">
-        <strong>Inteligência</strong>
-        <span>Estruturar perguntas para avaliar modelos e testar respostas.</span>
-      </li>
-      <li class="organization">
-        <strong>Organização</strong>
-        <span>Planejar responsabilidades, governança e acompanhamento.</span>
-      </li>
-    </ul>
-    <div class="actions">
-      {import.meta.env.PUBLIC_TOOLKIT_REVIEW === 'true' && <a class="btn" href="/prontuario">Abrir Prontuário Digital</a>}
-      <a class="btn" href="/discover">
-        Fazer o diagnóstico gratuito
-      </a>
-      <a class="btn outline" href="/livro#novidades">
-        Acompanhar o lançamento
-      </a>
+    {cover && <figure class="tk-cover"><img src={cover} width="854" height="1280" alt="Capa do Caderno de Aplicação BIO-IA, de Mayla de Oliveira Lemos" /></figure>}
+  </header>
+  <section class="tk-section" id="o-que-inclui" aria-labelledby="entrega-title">
+    <h2 id="entrega-title">O que você recebe</h2>
+    <dl class="tk-numbers" aria-label="Conteúdo do Toolkit em números">
+      <div><dt><strong>11</strong> instrumentos</dt><dd>Do caso de uso ao acompanhamento em operação.</dd></div>
+      <div><dt><strong>2</strong> prontuários</dt><dd>Um para a triagem e outro para aprofundar a análise.</dd></div>
+      <div><dt><strong>12</strong> semanas de referência</dt><dd>Um roteiro de implantação ajustável ao ritmo da equipe.</dd></div>
+    </dl>
+    <div class="tk-includes">
+      <article><h3>Prontuário Digital</h3><p>Registre decisões, responsáveis e evidências e acompanhe o progresso de cada iniciativa.</p></article>
+      <article><h3>Caderno de Aplicação</h3><p>Adapte os modelos Word para planejar, avaliar e acompanhar projetos de IA com o framework BIO-IA™.</p></article>
     </div>
   </section>
+  <section class="tk-bundle" id="conjunto" aria-labelledby="conjunto-title">
+    <div><h2 id="conjunto-title">Livro + Toolkit</h2><p>Reúna a edição digital de <em>Biologia da IA</em>, o Prontuário Digital e o Caderno de Aplicação.</p><div class="tk-offer"><strong>R$ 397,00</strong><span>Vendas ainda fechadas</span></div></div>
+    <a class="btn outline" href="/livro?produto=biologia-da-ia-com-toolkit#oferta">Ver oferta do conjunto</a>
+  </section>
+  <div class="tk-end actions">
+    {import.meta.env.PUBLIC_TOOLKIT_WORKSPACE === 'true' && <a href="/toolkit/acesso/" class="tk-buyer-link">Já comprei: acessar o Toolkit</a>}
+    {import.meta.env.PUBLIC_TOOLKIT_REVIEW === 'true' && <a href="/prontuario">Abrir Prontuário Digital</a>}
+  </div>
+</section>
 </SiteLayout>

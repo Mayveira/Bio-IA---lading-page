@@ -1,0 +1,27 @@
+.natal { padding-block: 2rem 4rem; color: #12343f; }
+.natal-hero { text-align: center; }
+.natal img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+.natal-kicker { color: #735019; font-weight: 700; margin-top: 1.5rem; }
+.natal h1, .natal h2 { color: #153627; }
+.natal h1 { font: 700 clamp(2rem, 5vw, 4rem)/1.08 Georgia, serif; }
+.natal h2 { font: 700 clamp(1.55rem, 3vw, 2.45rem)/1.15 Georgia, serif; }
+.natal-status { display: inline-block; background: #f3ead8; padding: .7rem 1rem; border-radius: .65rem; }
+.natal-jump { justify-content: center; flex-wrap: wrap; margin: 1rem 0 2rem; }
+.natal-card { display: grid; align-items: center; gap: clamp(1rem, 4vw, 2.5rem); padding: clamp(1rem, 3vw, 2rem); border: 1px solid #dbcdb5; background: #fffaf1; border-radius: 1rem; margin-bottom: 1rem; scroll-margin-top: 7rem; }
+.natal-card img { max-width: 28rem; margin-inline: auto; }
+.natal summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
+.natal-fields { display: grid; gap: .75rem; }
+.natal-fields label { display: grid; gap: .3rem; }
+.natal-fields input, .natal-fields textarea { width: 100%; min-width: 0; min-height: 44px; padding: .65rem; font: inherit; border: 1px solid #786b54; border-radius: .5rem; }
+.natal-preview { background: #153627; color: #fffaf1; padding: 1rem; border-radius: .65rem; overflow-wrap: anywhere; white-space: pre-line; }
+.natal :focus-visible { outline: 3px solid #397ea5; outline-offset: 3px; }
+@media (min-width: 48rem) { .natal-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+.natal-hero-grid { display: grid; gap: clamp(1.25rem, 5vw, 4rem); align-items: center; padding: clamp(1.25rem, 5vw, 3.75rem); border: 1px solid #dbcdb5; border-radius: 1.5rem; background: #fffaf1; }
+.natal-cover { display: grid; place-items: center; padding: clamp(1rem, 4vw, 2.5rem); border-radius: 1.1rem; background: #153627; }
+.natal .natal-cover img { width: min(100%, 19rem); border-radius: .1rem; box-shadow: 0 16px 35px #0005; }
+.natal-hero-copy { text-align: left; }
+.natal-hero-copy h1 { margin-block: .55em .35em; }
+.natal-hero-copy > p { max-width: 42ch; }
+.natal-campaign-art { display: block; margin-top: 2rem; }
+@media (min-width: 48rem) { .natal-hero-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); } }

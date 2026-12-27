@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Minha conta | BIO-IA™">
+  <main class="wrap stack account" id="conteudo">
+    <h1>Minha conta</h1>
+    <p id="account-status" role="status"></p>
+    <div id="account-forms" class="account-grid" hidden>
+      <form class="stack account-panel" data-action="login">
+        <h2>Entrar</h2>
+        <label>E-mail <input name="email" type="email" autocomplete="username" required /></label>
+        <label>Senha <input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn">Entrar</button>
+      </form>
+      <form class="stack account-panel" data-action="register">
+        <h2>Criar conta</h2>
+        <label>Nome <input name="name" autocomplete="name" minlength="2" maxlength="100" required /></label>
+        <label>E-mail <input name="email" type="email" autocomplete="email" required /></label>
+        <label>Senha (mínimo de 12 caracteres) <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /></label>
+        <label class="check"><input type="checkbox" name="privacy" required /><span>Li a <a href="/privacidade/">Política de Privacidade</a>.</span></label>
+        <button class="btn">Criar conta</button>
+      </form>
+    </div>
+    <details id="account-help" class="account-panel" hidden>
+      <summary>Esqueci a senha ou preciso de um novo link</summary>
+      <div class="account-grid">
+        <form class="stack" data-email-action="request-reset">
+          <h3>Recuperar senha</h3>
+          <label>E-mail <input name="email" type="email" autocomplete="email" required /></label>
+          <button class="btn outline">Enviar link de recuperação</button>
+        </form>
+        <form class="stack" data-email-action="resend-verification">
+          <h3>Reenviar confirmação</h3>
+          <label>E-mail <input name="email" type="email" autocomplete="email" required /></label>
+          <label>Senha do cadastro <input name="password" type="password" autocomplete="current-password" required /></label>
+          <button class="btn outline">Reenviar confirmação</button>
+        </form>
+      </div>
+    </details>
+    <form id="account-email-complete" class="stack account-panel" hidden>
+      <h2 id="account-email-title"></h2>
+      <label><span id="account-email-password-label"></span>
+        <input name="password" type="password" minlength="12" maxlength="128" required />
+      </label>
+      <button class="btn">Confirmar</button>
+    </form>
+    <section id="account-profile" class="stack account-panel" hidden>
+      <h2 id="account-name"></h2>
+      <p id="account-role"></p>
+      <div class="actions">
+        <a class="btn outline" href="/diagnostico/">Abrir Discovery</a>
+        <button class="btn outline" type="button" id="account-orders-load">Acompanhar meus pedidos</button>
+        <button class="btn outline" type="button" id="account-logout">Sair</button>
+      </div>
+    </section>
+    <div id="account-orders" class="table-scroll"></div>
+    <section id="account-admin" class="stack account-panel" hidden>
+      <h2>Monitoramento</h2>
+      <form id="account-metrics" class="actions">
+        <label>Período
+          <select name="days">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+          </select>
+        </label>
+        <button class="btn">Atualizar painel</button>
+      </form>
+      <div id="account-dashboard" class="stack"></div>
+      <h3>Resultados do Discovery</h3>
+      <div class="actions">
+        <button id="account-reports" class="btn outline" type="button">Consultar resultados</button>
+        <button id="account-previous" class="btn outline" type="button" hidden>Anterior</button>
+        <button id="account-next" class="btn outline" type="button" hidden>Próxima</button>
+      </div>
+      <div id="account-results" class="table-scroll"></div>
+    </section>
+  </main>
+</Layout>
+<script src="../accounts.ts"></script>
+<style>
+  .account { padding-block: clamp(2rem, 6vw, 5rem); min-height: 70vh; }
+  h1 { font-size: clamp(2.5rem, 7vw, 4rem); }
+  h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  .account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+  .account-panel { background: #fafaf7; border: 1px solid var(--line); border-radius: .8rem; padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; }
+  .table-scroll, #account-dashboard :global(.table-scroll) { overflow-x: auto; }
+  .account :global(table) { width: 100%; border-collapse: collapse; text-align: left; }
+  .account :global(td), .account :global(th) { padding: .6rem; border-bottom: 1px solid var(--line); }
+  .account :global(caption) { text-align: left; font-weight: 700; padding-block: .5rem; }
+  select { font: inherit; padding: .65rem; color: inherit; border: 1px solid #a0afa9; border-radius: .4rem; background: white; }
+</style>

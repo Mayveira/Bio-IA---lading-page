@@ -12,7 +12,7 @@ export async function shareProfile(profile: string, text: string) {
   });
   context.fillStyle = '#12343f';
   context.font = '700 43px Lato, sans-serif';
-  context.fillText('BIO-IA™ Discover', 76, 173);
+  context.fillText('BIO-IA™ Discovery', 76, 173);
   context.font = '400 38px Lato, sans-serif';
   context.fillText('Meu perfil de evolução', 76, 279);
   context.font = '700 104px Lato, sans-serif';
@@ -21,7 +21,7 @@ export async function shareProfile(profile: string, text: string) {
   context.fillText('Autoavaliação orientativa · Biologia da IA', 76, 535);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Imagem indisponível.');
-  const file = new File([blob], 'BIO-IA-Discover.png', { type: 'image/png' });
+  const file = new File([blob], 'BIO-IA-Discovery.png', { type: 'image/png' });
   if (navigator.share && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text });

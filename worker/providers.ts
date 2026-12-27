@@ -1,3 +1,4 @@
+import { isProduct, products } from '../src/commerce-catalog';
 import { HttpError } from './core';
 import type { Env, Order } from './core';
 
@@ -33,6 +34,8 @@ export async function asaas<T>(env: Env, path: string, data?: unknown): Promise<
 }
 
 export async function checkout(env: Env, order: Order) {
+  if (!isProduct(order.product)) throw new Error('Unknown checkout product');
+  const product = products[order.product];
   const max = Number(env.MAX_INSTALLMENTS ?? '1');
   const installments = Number.isInteger(max) && max > 1 && max <= 21;
   const callback = (result: string) => new URL('/pedido?retorno=' + result, env.SITE_ORIGIN).href;
@@ -46,7 +49,7 @@ export async function checkout(env: Env, order: Order) {
       cancelUrl: callback('cancelado'),
       expiredUrl: callback('expirado'),
     },
-    items: [{ name: 'Biologia da IA', description: 'Livro digital', quantity: 1, value: order.amount / 100 }],
+    items: [{ name: product.name, description: product.description, quantity: 1, value: order.amount / 100 }],
     externalReference: order.id,
   });
   if (!/^[\w-]{1,100}$/.test(result.id)) throw new HttpError(502, 'Checkout inválido.');

@@ -1,3 +1,5 @@
+import { isBeneficiary } from '../src/book-launch';
+import { isProduct } from '../src/commerce-catalog';
 import {
   body,
   epoch,
@@ -19,7 +21,9 @@ import type { Payment } from './providers';
 export async function createOrder(request: Request, env: Env) {
   const input = await body(request);
   const { id: submittedId, method, name, email } = input;
+  const product = input.product ?? PRODUCT;
   if (
+    !isProduct(product) ||
     typeof submittedId !== 'string' ||
     !uuid.test(submittedId) ||
     (method !== 'pix' && method !== 'card') ||
@@ -31,8 +35,29 @@ export async function createOrder(request: Request, env: Env) {
     input.terms !== true
   )
     throw new HttpError(400, 'Confira os dados e aceite as condições.');
+  const beneficiary = input.beneficiary ?? null;
+  if (beneficiary !== null && (product !== PRODUCT || !isBeneficiary(beneficiary))) {
+    throw new HttpError(400, 'Selecione uma instituição válida.');
+  }
+  let gift: { recipient: string; email: string; message: string } | null = null;
+  if (input.gift !== undefined) {
+    if (product !== PRODUCT || env.GIFT_SALES_ENABLED !== 'true') throw new HttpError(409, 'Presente indisponível para esta oferta.');
+    if (!input.gift || typeof input.gift !== 'object' || Array.isArray(input.gift)) {
+      throw new HttpError(400, 'Confira os dados de quem vai receber.');
+    }
+    const raw = input.gift as Record<string, unknown>;
+    const recipient = typeof raw.recipient === 'string' ? raw.recipient.trim() : '';
+    const giftEmail = typeof raw.email === 'string' ? raw.email.trim().toLowerCase() : '';
+    const message = typeof raw.message === 'string' ? raw.message.trim().replace(/\r\n?/g, '\n') : '';
+    if (!recipient || recipient.length > 100 || /[\u0000-\u001f\u007f]/.test(recipient) ||
+        !validEmail(giftEmail) || message.length > 600 || message.split('\n').length > 15 ||
+        /[\u0000-\u0009\u000b-\u001f\u007f]/.test(message)) {
+      throw new HttpError(400, 'Confira o nome, o e-mail e a dedicatória de quem vai receber.');
+    }
+    gift = { recipient, email: giftEmail, message };
+  }
   await rateLimit(request, env, 'order', 8);
-  const offer = await purchasableOffer(request, env);
+  const offer = await purchasableOffer(request, env, product);
   const id = submittedId.toLowerCase();
   if (!offer.amount || !offer[method])
     throw new HttpError(503, 'As vendas ainda não estão disponíveis nesta modalidade.');
@@ -45,25 +70,34 @@ export async function createOrder(request: Request, env: Env) {
   }
   const inserted = await env.DB.prepare(
     `INSERT OR IGNORE INTO orders
-    (id,name,email,product,amount,method,terms_version,privacy_version,created_at,source) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+    (id,name,email,product,amount,method,terms_version,privacy_version,created_at,source,gift_recipient,gift_email,gift_message,beneficiary) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
   )
     .bind(
       id,
       name.trim(),
       email.trim().toLowerCase(),
-      PRODUCT,
+      product,
       offer.amount,
       method,
       offer.termsVersion,
       offer.privacyVersion,
       epoch(),
       input.source === 'discover' ? 'discover' : null,
+      gift?.recipient ?? null,
+      gift?.email ?? null,
+      gift?.message ?? null,
+      beneficiary,
     )
     .run();
   const order = await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(id).first<Order>();
   if (
     !order ||
     order.method !== method ||
+    order.product !== product ||
+    order.beneficiary !== beneficiary ||
+    order.gift_recipient !== (gift?.recipient ?? null) ||
+    order.gift_email !== (gift?.email ?? null) ||
+    order.gift_message !== (gift?.message ?? null) ||
     order.amount !== offer.amount ||
     order.email !== email.trim().toLowerCase() ||
     order.name !== name.trim() ||

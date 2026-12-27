@@ -2,36 +2,40 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 ---
 
-<SiteLayout title="Mayla de Oliveira Lemos | BIO-IA™">
-  <section class="author" id="autora" aria-labelledby="author-title">
-    <div class="wrap author-grid">
-      <p class="eyebrow">A autora</p>
-      <div class="stack">
-        <h1 class="editorial-title" id="author-title">
-          Mayla de Oliveira Lemos
-        </h1>
-        <p>
-          Autora de <em>Biologia da IA</em> e do framework BIO-IA™.
-        </p>
-      </div>
+<SiteLayout title="Mayla de Oliveira Lemos | BIO-IA™" description="Conheça Mayla de Oliveira Lemos, autora de Biologia da IA e criadora do framework BIO-IA™.">
+  <section class="wrap author-profile" id="autora" aria-labelledby="author-title">
+    <div class="author-intro">
+      <p class="eyebrow">Sobre a autora</p>
+      <h1 class="editorial-title" id="author-title">Mayla de Oliveira Lemos</h1>
+      <p class="editorial-subtitle">Escritora, consultora e especialista em dados e inteligência artificial. Com mais de 20 anos de atuação em tecnologia, construiu uma carreira em governança e gestão de projetos, com experiência em empresas de tecnologia, multinacionais, startups, instituições financeiras, órgãos públicos e reguladores.</p>
     </div>
-  </section>
-  <section class="wrap editorial-body">
-    <div class="editorial-lede">
-      <h2>Sobre o trabalho</h2>
-      <p>
-        Em <em>Biologia da IA</em>, Mayla reúne estratégia, modelos e operação em três dimensões. O framework
-        ajuda a organizar conversas sobre o que sustenta um sistema de IA, como ele funciona e como colocá-lo
-        em prática.
-      </p>
+    <figure class="author-photo">
+      <img src="/oficial/mayla-de-oliveira-lemos.jpg" alt="Retrato de Mayla de Oliveira Lemos" width="749" height="1170" fetchpriority="high" />
+    </figure>
+    <div class="author-bio">
+      <p>Nos últimos anos, passou a aplicar essa experiência a projetos de dados e inteligência artificial. Como mentora e facilitadora, ajuda equipes a compreender essas tecnologias e a identificar como elas podem apoiar decisões e melhorar o trabalho.</p>
+      <p>Essa trajetória deu origem ao livro <em>Biologia da IA</em> e ao framework BIO-IA™, que conectam ciência, tecnologia e gestão para orientar a adoção da inteligência artificial nas organizações.</p>
       <div class="actions">
-        <a class="btn" href="/livro">
-          Conhecer o livro
-        </a>
-        <a class="btn outline" href="/#framework">
-          Explorar o framework
-        </a>
+        <a class="btn" href="/livro">Conhecer o livro</a>
+        <a class="btn outline" href="/#framework">Explorar o framework</a>
       </div>
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .author-profile { display: grid; align-items: start; gap: clamp(1.5rem, 5vw, 4rem); padding-block: clamp(2rem, 6vw, 5rem); color: #12343f; }
+  .author-intro, .author-bio, .author-photo { min-width: 0; }
+  .author-intro .editorial-title { margin-block: .55rem 1rem; }
+  .author-intro .editorial-subtitle { margin-bottom: 0; }
+  .author-photo { margin: 0; padding: clamp(.8rem, 3vw, 1.5rem); background: #153627; border-radius: 1.25rem; }
+  .author-photo img { display: block; width: min(100%, 24rem); height: auto; margin-inline: auto; border-radius: .65rem; }
+  .author-bio { max-width: 66ch; }
+  .author-bio > p:first-child { margin-top: 0; }
+  .author-closing { border-inline-start: 3px solid #9a742d; padding-inline-start: 1rem; font: italic 1.25rem/1.5 Georgia, serif; }
+  .actions { flex-wrap: wrap; }
+  @media (min-width: 48rem) {
+    .author-profile { grid-template-columns: minmax(0, 1.35fr) minmax(0, .75fr); row-gap: 1.4rem; }
+    .author-photo { grid-area: 1 / 2 / span 2; }
+  }
+</style>

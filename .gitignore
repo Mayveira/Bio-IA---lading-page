@@ -9,3 +9,4 @@ test-results/
 playwright-report/
 *.pdf
 !/public/oficial/capitulo-demonstrativo.pdf
+*.docx
