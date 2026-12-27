@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,10 +49,10 @@ globalThis.fetch=async (url,opts)=>{
   mail.push(JSON.parse(opts.body));
   return new Response(null,{status:201});
 };
-async function call(route, payload, cookie, suppliedOrigin=origin) {
+async function call(route, payload, cookie, suppliedOrigin=origin, extraHeaders={}) {
   const url=new URL('/api/account/'+route,origin);
   const request=new Request(url,{method:payload===undefined?'GET':'POST',
-    headers:{origin:suppliedOrigin,'content-type':'application/json',...(cookie?{cookie}:{})},
+    headers:{origin:suppliedOrigin,'content-type':'application/json',...(cookie?{cookie}:{}),...extraHeaders},
     body:payload===undefined?undefined:JSON.stringify(payload)});
   try { return await accountRoute(request,env,url); }
   catch(error) { if(!error.status) throw error; return new Response(null,{status:error.status}); }
@@ -119,15 +120,35 @@ const priorFetch=globalThis.fetch;
 globalThis.fetch=async(url,options)=>{
  assert.equal(new URL(url).hostname,'api.openai.com');
  assert.ok(!options.body.includes(email) && !options.body.includes(liveCookie));
- const messages=JSON.parse(options.body).messages;
- assert.match(messages[1].content,/32\/100/);
+ const payload=JSON.parse(options.body);
+ assert.equal(payload.store,false);
+ assert.equal(payload.max_completion_tokens,320);
+ assert.equal(options.redirect,'error');
+ const context=JSON.parse(payload.messages[1].content);
+ assert.deepEqual(Object.keys(context).sort(),['action','context','lens','perspective','risk']);
+ assert.match(context.context,/32\/100/);
  return Response.json({choices:[{message:{content:'{"explanation":"Explicação de teste","action":"Ação de teste","risk":"Risco de teste"}'}}],usage:{total_tokens:42}});
 };
-const draft=await (await call('intelligence/explain',inputs,liveCookie)).json();
+const draft=await (await call('intelligence/explain',{...inputs,privateNotes:'texto X',tool:'write'},liveCookie)).json();
 assert.equal(draft.mode,'ai'); assert.equal(draft.totalTokens,42);
 globalThis.fetch=async()=>new Response(null,{status:503});
 assert.equal((await (await call('intelligence/explain',inputs,liveCookie)).json()).mode,'unavailable');
+const resultResponse = draft => Response.json({choices:[{message:{content:JSON.stringify(draft)}}],usage:{total_tokens:-123}});
+const validDraft={explanation:'Explicação',action:'Ação',risk:'Risco'};
+for(const response of [
+ () => new Response('x'.repeat(17_000),{status:200}),
+ () => resultResponse({...validDraft, tool:'write'}),
+ () => resultResponse({...validDraft, risk:'x'.repeat(801)}),
+]){
+ globalThis.fetch=async()=>response();
+ assert.equal((await (await call('intelligence/explain',inputs,liveCookie)).json()).mode,'unavailable');
+}
+globalThis.fetch=async()=>resultResponse(validDraft);
+assert.equal((await (await call('intelligence/explain',inputs,liveCookie)).json()).totalTokens,null);
+globalThis.fetch=async()=>{throw new Error('quota should stop provider call')};
+assert.equal((await call('intelligence/explain',inputs,liveCookie,origin,{'CF-Connecting-IP':'192.0.2.20'})).status,429);
 globalThis.fetch=priorFetch;
+delete env.INTELLIGENCE_OPENAI_KEY;
 
 const gate = (headers={})=>onRequest({
  request:new Request(origin+'/conta/discovery-intelligence/',{headers}),
@@ -136,6 +157,15 @@ const gate = (headers={})=>onRequest({
 });
 assert.equal((await gate()).status,303);
 assert.equal((await gate({cookie:liveCookie})).headers.get('cache-control'),'private, no-store');
+const offlinePage=await onRequest({
+  request:new Request(origin+'/conta/discovery-intelligence/'),
+  env:{COMMERCE:{fetch:async()=>{throw new Error('binding offline')}}},
+  next:()=>{throw new Error('private content must not be served')},
+});
+assert.equal(offlinePage.status,503);
+assert.equal(offlinePage.headers.get('cache-control'),'private, no-store');
+assert.equal(offlinePage.headers.get('referrer-policy'),'no-referrer');
+assert.equal(offlinePage.headers.get('x-robots-tag'),'noindex, nofollow');
 const progressRoute='intelligence/progress';
 const activity={ phaseId:'inventariar', status:'active', evidence:'Inventário fictício iniciado.', revision:0 };
 assert.equal((await call(progressRoute)).status,401);
@@ -354,6 +384,15 @@ assert.equal(exportPart1.records.cycles.length,200);
 assert.equal(exportPart2.hasMore,false);
 assert.equal(exportPart2.records.cycles.length,1);
 assert.ok(!exportPart1.records.cycles.some(item=>item.cycle_id===exportPart2.records.cycles[0].cycle_id));
+const budgetWindow=Math.floor(Date.now()/600_000);
+const budgetKey=createHmac('sha256',env.RATE_SECRET).update('intelligence-preview:global:'+budgetWindow).digest('hex');
+sqlite.prepare('INSERT INTO rate_limits VALUES (?,60,?) ON CONFLICT(key) DO UPDATE SET hits=60')
+ .run(budgetKey,(budgetWindow+1)*600);
+env.INTELLIGENCE_OPENAI_KEY='fixture-not-a-real-key';
+globalThis.fetch=async()=>{throw new Error('global quota should stop provider call')};
+assert.equal((await call('intelligence/explain',inputs,secondCookie)).status,429);
+globalThis.fetch=priorFetch;
+delete env.INTELLIGENCE_OPENAI_KEY;
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);

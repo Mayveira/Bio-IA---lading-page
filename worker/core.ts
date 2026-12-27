@@ -110,7 +110,7 @@ export async function body(request: Request) {
   }
 }
 
-export async function readBody(request: Request, limit: number) {
+export async function readBody(request: Pick<Request, 'body'>, limit: number) {
   const reader = request.body?.getReader();
   if (!reader) throw new HttpError(400, 'Dados inválidos.');
   const chunks: Uint8Array[] = [];
@@ -168,11 +168,12 @@ export function sameOrigin(request: Request, env: Env) {
   }
 }
 
-export async function rateLimit(request: Request, env: Env, scope: string, limit: number) {
+export async function rateLimit(request: Request, env: Env, scope: string, limit: number, partition: 'network' | 'scope' = 'network') {
   if (!env.RATE_SECRET || env.RATE_SECRET.length < 32) throw new HttpError(503, 'Serviço indisponível.');
   const window = Math.floor(epoch() / 600);
   const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
-  const key = await sign(env.RATE_SECRET, `${scope}:${window}:${ip}`);
+  const bucket = partition === 'network' ? `${scope}:${window}:${ip}` : `${scope}:${window}`;
+  const key = await sign(env.RATE_SECRET, bucket);
   const row = await env.DB.prepare(
     `INSERT INTO rate_limits VALUES (?,1,?)
     ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits`,

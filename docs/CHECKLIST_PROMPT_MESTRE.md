@@ -22,8 +22,8 @@
 | 9 · Meu BIO-IA | Parcial | Painel privado reúne último ciclo, andamento do roadmap, Academy, Consulting e objetivo do Mentoring, com próximo passo justificado. Pedidos permanecem no código de referência. A conta pode consultar e exportar os próprios dados simulados. Histórico real, exclusão autogerida e histórico de IA pendentes. |
 | 10 · Multiempresa | Pendente | Há segregação por conta nas tabelas da demo. Não há cadastro de organizações, funções corporativas ou segregação multiempresa implementada. |
 | 11 · RAG | Pendente | Fontes estáticas e rastreáveis da simulação. Faltam ingestão aprovada, ACL documental, pesquisa híbrida, citações recuperadas e testes de recuperação. |
-| 12 · Arquitetura | Parcial | Astro, Pages, Worker e D1 reutilizados. Modelo opcional com timeout e limites, e fluxo determinístico para notas e permissões. Gateway multiprovedor, observabilidade consolidada e arquitetura corporativa pendentes. |
-| 13 · Segurança e privacidade | Parcial | Sessão, autorização, controle de origem, segregação por conta, validação, limites e bloqueio de produção testados. Exportação autenticada de resultado e registros da própria simulação. Retenção formal, exclusão, auditoria completa, incidentes e avaliação LGPD pendentes. |
+| 12 · Arquitetura | Parcial | Astro, Pages, Worker e D1 reutilizados. Gateway tipado com um adaptador, timeout e cotas por conta e ambiente. Notas e permissões ficam em fluxos determinísticos. Segundo provedor, observabilidade e arquitetura corporativa pendentes. |
+| 13 · Segurança e privacidade | Parcial | Sessão, autorização, controle de origem, segregação por conta, saída do modelo validada, limites e bloqueio de produção testados. O middleware bloqueia a página quando o serviço de autorização falha. Exportação autenticada de resultado e registros da própria simulação. Retenção formal, exclusão, auditoria completa, incidentes e avaliação LGPD pendentes. |
 | 14 · UX/UI | Parcial | Interface responsiva implementada em CSS, estados de feedback e controles semânticos. Validação visual em navegador, tablet e auditoria de acessibilidade ainda pendentes. |
 | 15 · Administração editorial | Pendente | Administração preexistente não cobre o fluxo editorial, aprovação, conteúdos por perspectiva ou versionamento de publicação. |
 | 16 · Comercial | Parcial | Há fluxos de comércio no repositório de referência. Planos, cupons, assinatura, licenciamento e limites por plano não foram integrados à evolução da plataforma. |
@@ -66,3 +66,5 @@
 1. Revisar visualmente o fluxo e validar uma instância privada com login e dados fictícios. Validar separadamente um provedor real, se autorizado.
 2. Validar vínculo de titularidade e versões antes de conectar o histórico real ao Meu BIO-IA.
 3. Evoluir o catálogo Knowledge com fontes aprovadas e permissões por documento, antes de integrar a Academy. Consulting, Mentoring, Lab e multiempresa seguem as dependências do plano.
+
+Checklist detalhado das seções 12 e 13 em [Arquitetura, segurança e privacidade](ARQUITETURA_SEGURANCA_PRIVACIDADE.md).

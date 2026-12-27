@@ -65,7 +65,7 @@ Skills previstas e fronteiras. **Explicar indicador** lê contexto autorizado. *
 
 Autenticação e autorização no servidor, proteção de origem em POST, cache privado e ausência de indexação. O cliente envia apenas identificador e perspectiva. O contexto do modelo contém somente premissas fictícias previamente selecionadas pelo Worker. A resposta é tratada como texto e validada por formato e tamanho. A referência é anexada pelo servidor e identifica o contexto da demo. A fonte não comprova por si só a qualidade de uma resposta gerada. O modelo não faz cálculos nem escreve na base.
 
-Orçamento inicial. Modelo fixo, até 320 tokens de saída, prazo de 8 segundos, limite de 6 pedidos por janela de 10 minutos por combinação de conta e origem de rede, reutilizando o limitador do Worker. A resposta expõe tokens e latência quando disponíveis. Limite financeiro por organização e consolidação de custos ainda não existem.
+Orçamento inicial. Modelo fixo, até 320 tokens de saída, prazo de 8 segundos, limite de 6 chamadas por conta e 60 no ambiente, em janela de 10 minutos, reutilizando o limitador do Worker. A resposta expõe tokens e latência quando disponíveis. Limite financeiro por organização e consolidação de custos ainda não existem.
 
 | Risco | Controle atual | Pendente |
 | --- | --- | --- |
@@ -173,3 +173,7 @@ O painel lê as tabelas de simulação e acompanha a versão vigente de cada mó
 No Meu BIO-IA, a área Privacidade da simulação contabiliza os registros associados à conta e oferece exportação em JSON. O arquivo inclui ciclos e respostas simulados, andamento e evidências, aulas concluídas e rascunhos do Consulting e Mentoring. Exportação somente da própria conta, com sessão, controle de ambiente e resposta privada sem cache. Nenhum dado de credencial, pedido ou diagnóstico real é consultado. Partes acima de 200 registros por categoria são baixadas separadamente. Evite alterar os dados entre downloads caso queira manter as partes consistentes.
 
 Nenhuma migração nova e nenhum provedor externo envolvido. Os testes usam duas contas, valores fictícios e um conjunto com mais de 200 registros para verificar paginação, autorização e ausência de dados cruzados. Esta funcionalidade é limitada à homologação. Exclusão e retenção formal ainda precisam de implementação e validação.
+
+## Incremento · arquitetura e controles do gateway
+
+O contrato do gateway foi separado do orquestrador. O adaptador mantém o contexto fictício em uma lista fixa de campos e valida a resposta bruta e estruturada antes de devolvê-la. A página usa cabeçalhos privados mesmo quando o serviço de autorização falha. Veja o [checklist de arquitetura, segurança e privacidade](ARQUITETURA_SEGURANCA_PRIVACIDADE.md) para os testes, limites e pendências.
