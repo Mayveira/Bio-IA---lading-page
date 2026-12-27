@@ -8,6 +8,8 @@ type Draft = { phaseId: string; objective: string; revision: number };
 type Initiative = {
   id: string; phaseId: string; title: string; owner: string; priority: 'high' | 'medium' | 'low';
   dueDate: string; risk: string; deliverable: string; acceptance: string; evidence: string;
+  approver: string; consulted: string; informed: string; metric: string;
+  target: number | null; measured: number | null; measuredOn: string;
   status: 'planned' | 'active' | 'complete' | 'archived'; revision: number;
 };
 type Plan = { initiatives: Initiative[]; version: string; proposals: Proposal[]; draft: Draft | null; source: string };
@@ -60,6 +62,8 @@ function setupInitiatives(plan: Plan) {
   const phaseName = (id: string) => plan.proposals.find(proposal => proposal.id === id)?.title ?? id;
   const statuses = { planned: 'Planejada', active: 'Em andamento', complete: 'Concluída', archived: 'Arquivada' };
   const priorities = { high: 'Alta', medium: 'Média', low: 'Baixa' };
+  const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 10 });
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' });
   let selected: Initiative | undefined;
   let pendingId: string = crypto.randomUUID();
   let busy = false;
@@ -71,8 +75,8 @@ function setupInitiatives(plan: Plan) {
     pendingId = item?.id ?? crypto.randomUUID();
     fields('phaseId').value = item?.phaseId ?? phase.value;
     if (item) {
-      for (const name of ['title','owner','priority','dueDate','risk','deliverable','acceptance','evidence','status'] as const)
-        fields(name).value = item[name];
+      for (const name of ['title','owner','priority','dueDate','risk','deliverable','acceptance','evidence','status','approver','consulted','informed','metric','target','measured','measuredOn'] as const)
+        fields(name).value = String(item[name] ?? '');
     }
     get('initiative-heading').textContent = item ? 'Editar iniciativa' : 'Nova iniciativa';
     cancel.hidden = !item;
@@ -89,7 +93,7 @@ function setupInitiatives(plan: Plan) {
       const title = document.createElement('strong');
       title.textContent = item.title;
       const detail = document.createElement('p');
-      const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.dueDate + 'T00:00:00Z'));
+      const date = dateFormat.format(new Date(item.dueDate + 'T00:00:00Z'));
       detail.textContent = `${phaseName(item.phaseId)} · ${statuses[item.status]} · Prioridade ${priorities[item.priority].toLowerCase()} · ${item.owner} · ${date}`;
       const button = document.createElement('button');
       button.type = 'button';
@@ -102,7 +106,23 @@ function setupInitiatives(plan: Plan) {
         feedback.textContent = '';
         fields('title').focus();
       });
-      card.append(title, detail, button);
+      card.append(title, detail);
+      const roles = [
+        ['Aprova', item.approver], ['Consulta', item.consulted], ['Informação', item.informed],
+      ].filter(([, name]) => name);
+      if (roles.length) {
+        const responsibility = document.createElement('p');
+        responsibility.textContent = roles.map(([role, name]) => `${role} — ${name}`).join(' · ');
+        card.append(responsibility);
+      }
+      if (item.metric && item.target !== null) {
+        const measurement = document.createElement('p');
+        const result = item.measured === null ? 'Aguardando medição'
+          : `Resultado medido ${number.format(item.measured)} em ${dateFormat.format(new Date(item.measuredOn + 'T00:00:00Z'))}`;
+        measurement.textContent = `${item.metric} · Meta proposta ${number.format(item.target)} · ${result}`;
+        card.append(measurement);
+      }
+      card.append(button);
       return card;
     }));
   };
@@ -130,12 +150,14 @@ function setupInitiatives(plan: Plan) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || save.disabled) return;
-    const data = Object.fromEntries(new FormData(form));
+    const fields = new FormData(form);
+    const data = Object.fromEntries(fields);
+    const readNumber = (name: string) => fields.get(name) === '' ? null : Number(fields.get(name));
     setBusy(true);
     feedback.textContent = 'Salvando iniciativa…';
     try {
       const { initiative } = await request<{ initiative: Initiative }>({
-        ...data, action: 'initiative', id: pendingId, revision: selected?.revision ?? 0, planVersion: plan.version,
+        ...data, target: readNumber('target'), measured: readNumber('measured'), action: 'initiative', id: pendingId, revision: selected?.revision ?? 0, planVersion: plan.version,
       });
       plan.initiatives = [...plan.initiatives.filter(item => item.id !== initiative.id), initiative]
         .sort((a,b) => a.dueDate.localeCompare(b.dueDate));

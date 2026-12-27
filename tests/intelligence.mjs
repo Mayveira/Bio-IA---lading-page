@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -494,7 +494,11 @@ assert.equal((await (await call(consulting,initiative,liveCookie)).json()).initi
 const secondInitiative = {...initiative,id:crypto.randomUUID(),title:'Validar escalonamento'};
 assert.equal((await call(consulting,secondInitiative,liveCookie)).status,200);
 assert.equal((await call(consulting,initiative,liveCookie)).status,409);
-const closeInitiative = {...initiative,revision:1,status:'complete',evidence:'Revisão registrada no caso fictício.'};
+const measured = { metric:'Chamados revisados (%)', target:80, measured:0, measuredOn:'2027-03-01' };
+assert.equal((await call(consulting,{...initiative,...measured,revision:1},liveCookie)).status,400);
+assert.equal((await call(consulting,{...initiative,revision:1,target:80},liveCookie)).status,400);
+const closeInitiative = {...initiative,...measured,revision:1,status:'complete',evidence:'Revisão registrada no caso fictício.',
+  approver:'Comitê Aurora',consulted:'Equipe de dados',informed:'Liderança Aurora'};
 assert.equal((await call(consulting,closeInitiative,secondCookie)).status,409);
 assert.equal((await (await call(consulting,closeInitiative,liveCookie)).json()).initiative.revision,2);
 assert.equal((await call(consulting,closeInitiative,liveCookie)).status,409);
@@ -502,6 +506,10 @@ assert.equal((await (await call(consulting,undefined,liveCookie)).json()).initia
 assert.deepEqual((await (await call(consulting,undefined,secondCookie)).json()).initiatives,[]);
 const initiativesExport = await (await call(privacy+'/export',undefined,liveCookie)).json();
 assert.equal(initiativesExport.records.consultingInitiatives.length,2);
+const exportedMeasurement = initiativesExport.records.consultingInitiatives.find(item=>item.id===initiative.id);
+assert.equal(exportedMeasurement.measured,0);
+assert.equal(exportedMeasurement.target,80);
+assert.equal(exportedMeasurement.approver,'Comitê Aurora');
 env.MODE='producao';
 assert.equal((await call(consulting,initiative,liveCookie)).status,404);
 assert.equal((await call(video,undefined,liveCookie)).status,404);

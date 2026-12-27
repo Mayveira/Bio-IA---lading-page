@@ -39,16 +39,29 @@ import Layout from '../../../layouts/Layout.astro';
           <label>Iniciativa <input name="title" maxlength="120" required /></label>
           <div class="initiative-grid">
             <label>Fase <select name="phaseId" required></select></label>
-            <label>Responsável fictício <input name="owner" maxlength="100" required /></label>
+            <label>Quem executa <input name="owner" maxlength="100" required /></label>
             <label>Prioridade <select name="priority"><option value="high">Alta</option><option value="medium" selected>Média</option><option value="low">Baixa</option></select></label>
             <label>Prazo <input name="dueDate" type="date" required /></label>
             <label>Situação <select name="status"><option value="planned">Planejada</option><option value="active">Em andamento</option><option value="complete">Concluída</option><option value="archived">Arquivada</option></select></label>
           </div>
+          <fieldset class="initiative-grid">
+            <legend>Responsabilidades</legend>
+            <label>Quem aprova <input name="approver" maxlength="100" /></label>
+            <label>Quem deve ser consultado <input name="consulted" maxlength="200" /></label>
+            <label>Quem deve ser informado <input name="informed" maxlength="200" /></label>
+          </fieldset>
+          <fieldset class="initiative-grid">
+            <legend>Meta e resultado</legend>
+            <label>Indicador e unidade <input name="metric" maxlength="120" placeholder="Chamados revisados (%)" /></label>
+            <label>Meta proposta <input name="target" type="number" step="any" /></label>
+            <label>Resultado medido <input name="measured" type="number" step="any" /></label>
+            <label>Data da medição <input name="measuredOn" type="date" /></label>
+          </fieldset>
           <label>Risco e resposta prevista <textarea name="risk" rows="2" maxlength="300" required></textarea></label>
           <label>Entregável <textarea name="deliverable" rows="2" maxlength="300" required></textarea></label>
           <label>Critério de aceite <textarea name="acceptance" rows="2" maxlength="300" required></textarea></label>
           <label>Evidência fictícia <textarea name="evidence" rows="2" maxlength="500" aria-describedby="consulting-evidence-hint"></textarea></label>
-          <p id="consulting-evidence-hint">Registre uma evidência para concluir a iniciativa. A conclusão acompanha a execução do plano.</p>
+          <p id="consulting-evidence-hint">Registre uma evidência para concluir a iniciativa. Inclua a fonte da medição ao registrar um resultado.</p>
           <div class="actions">
             <button class="btn" type="submit">Salvar iniciativa</button>
             <button id="consulting-initiative-reset" class="btn outline" type="button" hidden>Cancelar edição</button>
@@ -70,6 +83,8 @@ import Layout from '../../../layouts/Layout.astro';
   select, textarea, input { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
   textarea { resize: vertical; }
   .initiative-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  fieldset { min-inline-size: 0; border: 1px solid #d8d4c9; border-radius: .4rem; padding: .75rem; }
+  legend { font-weight: 700; padding-inline: .25rem; }
   #consulting-initiatives { padding: 0; display: grid; gap: .7rem; list-style: none; }
   #consulting-initiatives :global(li) { border: 1px solid #d8d4c9; border-radius: .5rem; padding: .85rem; }
   #consulting-initiatives :global(p) { margin-block: .5rem; }
