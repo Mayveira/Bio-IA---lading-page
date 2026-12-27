@@ -1,0 +1,29 @@
+:root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; color: #102a43; background: #f5f2ea; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.layout { min-height: 100svh; display: grid; grid-template-columns: 1.08fr 1fr; }
+.intro, .access { padding: clamp(1.5rem, 7vw, 7rem); }
+.intro { color: #f5f2ea; background: radial-gradient(ellipse at 90% 4%, #285f59, transparent 65%), #102a43; display: flex; flex-flow: column; justify-content: center; }
+.brand { font-weight: 800; font-size: 1.6rem; letter-spacing: -.07em; margin: 0 0 clamp(1.5rem, 7vw, 5.5rem); }
+.environment { color: #e3d2a6; margin: 0 0 .7rem; }
+h1, h2 { font-family: Georgia, serif; letter-spacing: -.045em; font-weight: 500; margin: 0; }
+h1 { font-size: clamp(2.8rem, 7vw, 6.5rem); line-height: .97; max-width: 10ch; }
+h2 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.03; }
+.description { max-width: 36ch; color: #dee9e5; margin-block: 1.25rem; }
+.modules { list-style: none; display: flex; flex-wrap: wrap; gap: .55rem 1rem; padding: .8rem 0 0; border-top: 1px solid #b49a60; max-width: 34rem; margin: .6rem 0 0; }
+.modules li { font-size: .9rem; }
+.access { align-content: center; background: #faf8f2; }
+.intro-note, #status { color: #334155; }
+form, .links { display: grid; gap: .65rem; max-width: 28rem; }
+label { font-weight: 650; }
+input, button, a { font: inherit; min-height: 44px; }
+input { width: 100%; border: 1px solid #83948c; border-radius: .5rem; padding: .7rem; background: #fff; }
+button, .primary { padding: .7rem 1.1rem; border: 1px solid #153b39; border-radius: .5rem; background: #153b39; color: white; text-decoration: none; cursor: pointer; }
+form button { margin-top: .65rem; }
+button:disabled { opacity: .7; cursor: wait; }
+.links a { display: flex; align-items: center; }
+.links a:not(.primary) { color: #102a43; }
+.logout { background: transparent; color: #102a43; justify-self: start; }
+:focus-visible { outline: 3px solid #397cb1; outline-offset: 4px; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
