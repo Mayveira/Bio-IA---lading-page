@@ -13,6 +13,16 @@ import Layout from '../../../layouts/Layout.astro';
       <p>Monte um plano de desenvolvimento individual usando situações fictícias do Grupo Aurora.</p>
     </header>
     <p id="mentoring-status" role="status">Carregando plano…</p>
+    <section id="mentoring-assessment" class="panel stack" aria-labelledby="mentoring-assessment-heading" hidden>
+      <h2 id="mentoring-assessment-heading">Evolução por competência</h2>
+      <p>Responda a seis situações fictícias do Grupo Aurora. Use os resultados para escolher o que praticar no PDI.</p>
+      <div id="mentoring-results" class="stack"></div>
+      <details id="mentoring-questions">
+        <summary>Responder à avaliação</summary>
+        <form id="mentoring-assessment-form" class="stack"></form>
+      </details>
+      <p id="mentoring-assessment-status" role="status"></p>
+    </section>
     <form id="mentoring-form" class="stack panel" hidden>
       <h2>Seu objetivo de desenvolvimento</h2>
       <label>Competência <select name="competencyId" required></select></label>
@@ -43,5 +53,10 @@ import Layout from '../../../layouts/Layout.astro';
   .panel, .practice { padding: 1rem; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
   .panel { background: #fffdf8; }
   .practice { background: #f5f2ea; display: grid; gap: .55rem; }
+  summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+  #mentoring-assessment-form :global(fieldset) { min-width: 0; border: 1px solid #d8d4c9; border-radius: .5rem; padding: .75rem; }
+  #mentoring-assessment-form :global(label) { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
+  #mentoring-results :global(.skills-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; padding: 0; list-style: none; }
+  #mentoring-results :global(.skills-grid li) { background: #edf3ef; padding: .75rem; border-radius: .5rem; }
   select, textarea { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
 </style>
