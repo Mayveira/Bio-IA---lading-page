@@ -1,7 +1,16 @@
 export {};
 
 type SavedPlan = { competencyId: string; confidence: string; goal: string; stage: string; reflection: string; revision: number };
+type Assessment = {
+  scores: { competency: string; correct: number; total: number }[];
+  recommended: string[];
+  feedback: { competency: string; correct: boolean; explanation: string }[];
+  completedAt: number;
+};
 type Catalog = {
+  assessmentVersion: string;
+  assessmentQuestions: { competency: string; prompt: string; options: string[] }[];
+  assessments: Assessment[];
   version: string; confidenceLevels: Record<string, string>; stages: Record<string, string>;
   competencies: { id: string; title: string; dimension: string; practice: Record<string, string>; checkpoint: string }[];
   plan: SavedPlan | null;
@@ -26,6 +35,98 @@ async function request<T>(data?: object): Promise<T> {
   if (!response.ok || !value)
     throw Object.assign(new Error(value?.error ?? 'Mentoring indisponível.'), { status: response.status });
   return value;
+}
+
+function setupAssessment(catalog: Catalog, apply: (id: string) => void) {
+  const assessmentForm = get('assessment-form') as HTMLFormElement;
+  const details = get('questions') as HTMLDetailsElement;
+  const feedback = get('assessment-status');
+  const results = get('results');
+  const titleFor = (id: string) => catalog.competencies.find(item => item.id === id)?.title ?? id;
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.className = 'btn';
+  submit.textContent = 'Ver resultados';
+  let attemptId = crypto.randomUUID();
+
+  const render = ([current, previous]: Assessment[]) => {
+    if (!current) return;
+    const list = document.createElement('ul');
+    list.className = 'skills-grid';
+    for (const score of current.scores) {
+      const card = document.createElement('li');
+      const label = document.createElement('strong');
+      label.textContent = titleFor(score.competency);
+      const values = document.createElement('p');
+      const prior = previous?.scores.find(item => item.competency === score.competency);
+      values.textContent = `${score.correct} de ${score.total} acertos` + (prior
+        ? ` · Anterior: ${prior.correct} de ${prior.total}` : '');
+      card.append(label, values);
+      if (current.recommended.includes(score.competency)) {
+        const use = document.createElement('button');
+        use.type = 'button';
+        use.className = 'btn outline';
+        use.textContent = 'Praticar no PDI';
+        use.setAttribute('aria-label', 'Praticar no PDI: ' + label.textContent);
+        use.addEventListener('click', () => apply(score.competency));
+        card.append(use);
+      }
+      list.append(card);
+    }
+    const notes = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Feedback da avaliação atual';
+    const answers = document.createElement('ol');
+    for (const item of current.feedback) {
+      const row = document.createElement('li');
+      row.textContent = `${titleFor(item.competency)} · ${item.correct ? 'Correta.' : 'Ponto para praticar.'} ${item.explanation}`;
+      answers.append(row);
+    }
+    notes.append(summary, answers);
+    results.replaceChildren(list, notes);
+  };
+
+  for (const [index, question] of catalog.assessmentQuestions.entries()) {
+    const group = document.createElement('fieldset');
+    const prompt = document.createElement('legend');
+    prompt.textContent = question.prompt;
+    group.append(prompt);
+    question.options.forEach((option, position) => {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.required = true;
+      radio.name = String(index);
+      radio.value = String(position);
+      label.append(radio, document.createTextNode(option));
+      group.append(label);
+    });
+    assessmentForm.append(group);
+  }
+  assessmentForm.append(submit);
+  assessmentForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const data = new FormData(assessmentForm);
+    submit.disabled = true;
+    feedback.textContent = 'Corrigindo avaliação…';
+    try {
+      const { assessments } = await request<{ assessments: Assessment[] }>({
+        action: 'assess', attemptId, assessmentVersion: catalog.assessmentVersion,
+        answers: catalog.assessmentQuestions.map((_, index) => Number(data.get(String(index)))),
+      });
+      render(assessments);
+      assessmentForm.reset();
+      attemptId = crypto.randomUUID();
+      details.open = false;
+      feedback.textContent = 'Avaliação salva. Consulte seus resultados acima.';
+    } catch (error) {
+      feedback.textContent = error instanceof Error ? error.message : 'Não foi possível salvar a avaliação.';
+    } finally { submit.disabled = false; }
+  });
+
+  render(catalog.assessments);
+  get('assessment').hidden = false;
 }
 
 async function load() {
@@ -53,6 +154,16 @@ async function load() {
   const busy = (value: boolean) => { for (const field of [competency, confidence, stage, goal, reflection, save, reload]) field.disabled = value; };
   renderForm();
   form.hidden = false;
+  setupAssessment(catalog, id => {
+    if (competency.value !== id) {
+      competency.value = id;
+      confidence.value = 'learning';
+      stage.value = 'planned';
+      status.textContent = 'Competência selecionada. Revise seu objetivo e sua reflexão antes de salvar.';
+    }
+    renderPractice();
+    competency.focus();
+  });
   status.textContent = catalog.plan ? 'Plano salvo carregado.' : '';
   competency.addEventListener('change', renderPractice);
   confidence.addEventListener('change', renderPractice);
