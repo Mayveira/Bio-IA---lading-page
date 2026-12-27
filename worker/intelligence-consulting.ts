@@ -1,4 +1,4 @@
-import { body, epoch, HttpError, json, sameOrigin } from './core';
+import { body, epoch, HttpError, json, sameOrigin, uuid } from './core';
 import type { Env } from './core';
 import { consultingInitiatives, saveConsultingInitiative } from './intelligence-consulting-initiatives';
 import { phases, sources } from './intelligence-scenario';
@@ -13,6 +13,17 @@ type Draft = { phaseId: string; objective: string; revision: number; updatedAt: 
 
 export async function intelligenceConsulting(request: Request, env: Env, accountId: string) {
   if (request.method === 'GET') {
+    const params = new URL(request.url).searchParams;
+    const initiative = params.get('initiative');
+    if (initiative !== null) {
+      const before = Number(params.get('before') ?? Number.MAX_SAFE_INTEGER);
+      if (!uuid.test(initiative) || !Number.isSafeInteger(before) || before < 1)
+        throw new HttpError(400, 'Histórico inválido.');
+      const { results } = await env.DB.prepare(`SELECT revision,metric,target,measured,measured_on AS measuredOn,evidence
+        FROM intelligence_consulting_measurement WHERE account_id=? AND initiative_id=? AND revision<?
+        ORDER BY revision DESC LIMIT 21`).bind(accountId, initiative, before).all<{revision: number}>();
+      return json({ measurements: results.slice(0, 20), next: results.length > 20 ? results[19].revision : null });
+    }
     const draft = await env.DB.prepare(`SELECT phase_id AS phaseId,objective,revision,updated_at AS updatedAt
       FROM intelligence_consulting_draft WHERE account_id=? AND scenario_version=?`)
       .bind(accountId, version).first<Draft>();

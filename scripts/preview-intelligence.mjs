@@ -22,7 +22,24 @@ const now = Math.floor(Date.now() / 1000);
 sqlite.prepare(`INSERT INTO member_accounts(id,name,email,salt,password_hash,created_at,verified_at)
   VALUES ('preview-aurora','Grupo Aurora',?,?,?,?,?)`).run(email, salt, hash, now, now);
 const port = Number(process.env.BIO_PREVIEW_PORT || 3088);
-const origin = 'http://localhost:' + port;
+const origin = process.env.BIO_PREVIEW_ORIGIN || 'http://localhost:' + port;
+const host = process.env.BIO_PREVIEW_HOST || '127.0.0.1';
+if (new URL(origin).origin !== origin || (host !== '127.0.0.1' && !origin.startsWith('https://')))
+  throw new Error('Configure uma origem HTTPS exata para a prévia hospedada.');
+if (process.env.BIO_PREVIEW_SAMPLE === 'consulting') {
+  const insert = sqlite.prepare(`INSERT INTO intelligence_consulting_initiative
+    (account_id,id,phase_id,title,owner,priority,due_date,risk,deliverable,acceptance,evidence,status,
+      approver,consulted,informed,metric,target,measured,measured_on,revision)
+    VALUES ('preview-aurora',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)`);
+  insert.run('ebebfd80-e732-4c6e-98e7-2977cf74a201','inventariar','Mapear iniciativas de IA','Equipe de governança','high','2027-03-15',
+    'Iniciativas críticas fora do inventário.','Inventário com responsáveis e finalidade.','Revisar e identificar o responsável de cada registro.',
+    'Amostra fictícia de 10 iniciativas, com 8 cadastradas.','complete','Comitê Aurora','Equipe de dados','Diretoria de operações',
+    'Iniciativas registradas (%)',80,80,'2027-03-15');
+  insert.run('ebebfd80-e732-4c6e-98e7-2977cf74a202','controlar','Validar a revisão de casos críticos','Equipe de operações','high','2027-04-15',
+    'Prazo omitido no resumo de um chamado.','Registro de revisão de casos críticos.','Documentar critérios de pausa e encaminhamento.',
+    'Amostra fictícia revisada pelo time de operações.','active','Comitê Aurora','Liderança de riscos','Equipe de atendimento',
+    'Casos revisados (%)',90,60,'2027-03-31');
+}
 const root = resolve('dist');
 function prepare(sql, args = []) {
   const statement = () => sqlite.prepare(sql);
@@ -104,6 +121,6 @@ createServer(async (incoming, outgoing) => {
     outgoing.writeHead(response.status, Object.fromEntries(response.headers));
     outgoing.end(Buffer.from(await response.arrayBuffer()));
   } catch { outgoing.writeHead(500).end('Prévia local indisponível.'); }
-}).listen(port, '127.0.0.1', () => {
+}).listen(port, host, () => {
   console.log(`Prévia local: ${origin}/conta/ · conta fictícia ${email}`);
 });

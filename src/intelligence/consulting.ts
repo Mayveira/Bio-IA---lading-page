@@ -21,8 +21,8 @@ const reload = get('reload') as HTMLButtonElement;
 const save = form.querySelector<HTMLButtonElement>('button[type=submit], button:not([type])')!;
 const status = get('status');
 
-async function request<T>(data?: object): Promise<T> {
-  const response = await fetch('/api/account/intelligence/consulting', data ? {
+async function request<T>(data?: object, query = ''): Promise<T> {
+  const response = await fetch('/api/account/intelligence/consulting' + query, data ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
   } : {});
   if (response.status === 401) location.assign('/conta/');
@@ -122,7 +122,55 @@ function setupInitiatives(plan: Plan) {
         measurement.textContent = `${item.metric} · Meta proposta ${number.format(item.target)} · ${result}`;
         card.append(measurement);
       }
-      card.append(button);
+      const history = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Histórico de medições';
+      const entries = document.createElement('ol');
+      const result = document.createElement('p');
+      result.setAttribute('role', 'status');
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'btn outline';
+      more.textContent = 'Carregar mais';
+      more.hidden = true;
+      let next: number | null = null;
+      let loaded = false;
+      const loadHistory = async () => {
+        if (more.disabled) return;
+        more.disabled = true;
+        result.textContent = 'Carregando medições…';
+        try {
+          const query = new URLSearchParams({ initiative: item.id });
+          if (next !== null) query.set('before', String(next));
+          const page = await request<{ measurements: {
+            metric: string; target: number; measured: number; measuredOn: string; evidence: string;
+          }[]; next: number | null }>(undefined, '?' + query);
+          for (const row of page.measurements) {
+            const entry = document.createElement('li');
+            const label = document.createElement('strong');
+            label.textContent = row.metric + ' · ' + dateFormat.format(new Date(row.measuredOn + 'T00:00:00Z'));
+            const figures = document.createElement('p');
+            figures.textContent = `Resultado ${number.format(row.measured)} · Meta na medição ${number.format(row.target)}`;
+            const evidence = document.createElement('p');
+            evidence.textContent = row.evidence;
+            entry.append(label, figures, evidence);
+            entries.append(entry);
+          }
+          next = page.next;
+          loaded = true;
+          more.hidden = next === null;
+          more.textContent = 'Carregar mais';
+          result.textContent = entries.childElementCount ? '' : 'Ainda não há medições registradas.';
+        } catch {
+          more.textContent = 'Tentar novamente';
+          more.hidden = false;
+          result.textContent = 'Não foi possível carregar as medições.';
+        } finally { more.disabled = false; }
+      };
+      history.addEventListener('toggle', () => { if (history.open && !loaded) void loadHistory(); });
+      more.addEventListener('click', loadHistory);
+      history.append(summary, entries, result, more);
+      card.append(history, button);
       return card;
     }));
   };

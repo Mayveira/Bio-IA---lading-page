@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -360,7 +360,7 @@ const privacy='intelligence/privacy';
 assert.equal((await call(privacy)).status,401);
 assert.equal((await call(privacy+'/export')).status,401);
 const ownPrivacy=await (await call(privacy,undefined,liveCookie)).json();
-assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,mentoring:1});
+assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,mentoring:1});
 const privacyExport=await call(privacy+'/export',undefined,liveCookie);
 assert.match(privacyExport.headers.get('content-disposition'),/attachment/);
 assert.equal(privacyExport.headers.get('cache-control'),'private, no-store');
@@ -510,7 +510,19 @@ const exportedMeasurement = initiativesExport.records.consultingInitiatives.find
 assert.equal(exportedMeasurement.measured,0);
 assert.equal(exportedMeasurement.target,80);
 assert.equal(exportedMeasurement.approver,'Comitê Aurora');
+const historyRoute=consulting+'?initiative='+initiative.id;
+const revisedTarget={...closeInitiative,revision:2,target:90};
+assert.equal((await call(consulting,revisedTarget,liveCookie)).status,200);
+const subsequent={...revisedTarget,revision:3,measured:75,measuredOn:'2027-04-01',evidence:'Amostra revisada em abril.'};
+assert.equal((await call(consulting,subsequent,liveCookie)).status,200);
+const history=(await (await call(historyRoute,undefined,liveCookie)).json()).measurements;
+assert.deepEqual(history.map(({measured,target})=>[measured,target]),[[75,90],[0,80]]);
+assert.deepEqual((await (await call(historyRoute+'&before=4',undefined,liveCookie)).json()).measurements,history.slice(1));
+assert.deepEqual((await (await call(historyRoute,undefined,secondCookie)).json()).measurements,[]);
+assert.equal((await call(historyRoute)).status,401);
+assert.equal((await (await call(privacy+'/export',undefined,liveCookie)).json()).records.consultingMeasurements.length,2);
 env.MODE='producao';
+assert.equal((await call(historyRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(consulting,initiative,liveCookie)).status,404);
 assert.equal((await call(video,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);

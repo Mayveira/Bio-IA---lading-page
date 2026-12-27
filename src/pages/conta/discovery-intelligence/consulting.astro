@@ -7,12 +7,15 @@ import Layout from '../../../layouts/Layout.astro';
       <a href="/conta/discovery-intelligence/">Discovery Intelligence</a>
       <a href="/conta/discovery-intelligence/lab/">Lab</a>
     </nav>
-    <header>
+    <header class="consulting-hero">
       <h1>BIO-IA™ Consulting</h1>
-      <p>Monte um plano de ação para o Grupo Aurora com objetivos e evidências fictícios.</p>
+      <p>Acompanhe as iniciativas de transformação, das primeiras decisões aos resultados medidos.</p>
+      <a class="hero-link" href="#consulting-initiatives-title">Ver iniciativas <span aria-hidden="true">↓</span></a>
+      <p class="scenario">Grupo Aurora · Simulação de homologação</p>
     </header>
     <p id="consulting-status" role="status">Carregando plano…</p>
     <section id="consulting-workspace" class="stack" hidden>
+      <div class="planning-grid">
       <form id="consulting-form" class="stack panel">
         <h2>Seu plano simulado</h2>
         <label>Atividade do roadmap <select name="phase" required></select></label>
@@ -30,7 +33,8 @@ import Layout from '../../../layouts/Layout.astro';
         <p>Sugestão da simulação. Um parecer de consultoria exige avaliação profissional.</p>
         <div id="consulting-proposal"></div>
       </section>
-      <section class="panel stack" aria-labelledby="consulting-initiatives-title">
+      </div>
+      <section class="panel stack initiative-panel" aria-labelledby="consulting-initiatives-title">
         <h2 id="consulting-initiatives-title">Iniciativas do plano de transformação</h2>
         <p id="consulting-totals" role="status"></p>
         <ul id="consulting-initiatives"></ul>
@@ -76,7 +80,19 @@ import Layout from '../../../layouts/Layout.astro';
 <script src="../../../intelligence/consulting.ts"></script>
 <style>
   .consulting { max-width: 980px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
-  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  .consulting-hero { position: relative; overflow: hidden; background: radial-gradient(ellipse at 100% 0, #285658, transparent 65%), #102a43; color: #f5f2ea; border-radius: 1.25rem; padding: clamp(1.5rem, 5vw, 3.4rem); }
+  .consulting-hero h1, .consulting-hero p { position: relative; max-width: 36rem; }
+  .consulting-hero p { color: #e0e9e8; }
+  .hero-link { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; margin-block: 1.25rem .5rem; padding-inline: 1rem; border: 1px solid #dbc998; border-radius: 999px; color: #fff7df; text-decoration: none; }
+  .scenario { margin-top: .75rem; font-size: .9rem; }
+  .planning-grid { display: grid; gap: 1rem; align-items: start; }
+  @media (min-width: 800px) { .planning-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
+  .initiative-panel { border-top: .3rem solid #477d77 !important; }
+  #consulting-initiatives-title { scroll-margin-top: 7rem; }
+  #consulting-totals { padding: .65rem .95rem; border-radius: .55rem; background: #edf3ef; color: #224c41; }
+  #consulting-initiatives :global(details) { margin-block: .75rem; }
+  #consulting-initiatives :global(summary) { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+  #consulting-initiatives :global(details ol) { padding-inline-start: 1.4rem; }
   h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
   h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
   .panel { padding: 1rem; background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
