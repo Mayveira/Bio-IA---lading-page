@@ -44,7 +44,7 @@ OpenAI foi o único adaptador implementado. Deve ser avaliado em homologação p
 | Indicador | ID, unidade, valor inicial simulado, meta proposta, contexto, risco e ação editorial. |
 | Fase | ID, janela de dias, responsável sugerido, dependência, atividade, entrega, evidência, aceite, risco e treinamento sugerido. |
 | Explicação | Item, perspectiva validada, versão de cenário e instruções, modo, fonte, texto da explicação, ação e risco. Modelo, tokens e latência somente quando retornados pela integração. |
-| Identidade | Contas e sessões existentes. Nenhuma migração nova. Não há armazenamento de prompts ou de saídas da demo. |
+| Identidade | Contas e sessões existentes. A migração `0014_intelligence_progress.sql` adiciona o andamento da demonstração, isolado por conta, versão de cenário e fase. Não há armazenamento de prompts ou de saídas da demo. |
 
 Para avaliações reais, versionar diagnóstico, rubrica, respostas e evidências com vínculo de titularidade. Dados institucionais futuros precisam de `organization_id` nas entidades e nas consultas antes de receber dados de mais de uma organização. Metas e resultados medidos terão campos distintos.
 
@@ -86,10 +86,16 @@ Avaliar explicações por perspectiva quanto à fidelidade a números, distinç�
 ## Backlog e roadmap
 
 1. Homologar navegação, login real, isolamento e configurações de prévia. Coletar comentários com o cenário fictício.
-2. Conectar histórico real após verificar titularidade, esquema e critérios de acesso. Persistir atividades e evidências, preservando o vínculo com a versão do diagnóstico.
+2. Conectar histórico real após verificar titularidade, esquema e critérios de acesso. A demo já registra andamento e evidências fictícias, por conta e versão de cenário.
 3. Estender Knowledge e Academy com conteúdo aprovado, fluxo editorial, ACL por documento, recuperação avaliada e trilhas.
 4. Integrar Consulting, Mentoring e Lab com acompanhamento, agenda e instrumentos autorizados.
 5. Evoluir organizações, perfis corporativos, produtos, entitlements, assinaturas e cobrança apenas após aprovação.
+
+## Incremento · andamento do roadmap
+
+O usuário pode marcar uma fase como a fazer, em andamento ou concluída. Concluir exige uma evidência fictícia de até 600 caracteres. O contador indica as fases concluídas. Registrar uma atividade não altera a nota de maturidade. A API obtém a conta da sessão e grava somente nessa conta e versão de cenário. O texto não é enviado ao modelo. Conflitos entre abas são rejeitados com HTTP 409, com opção de carregar a versão salva. Para homologar fora da prévia local, aplicar a migração 0014 exclusivamente no D1 isolado.
+
+Verificações deste incremento. Teste isolado de duas contas, validação da evidência, tentativa de forjar a conta, concorrência, controles de origem, nota invariável e bloqueio de produção. Prévia local via HTTP validada após login, incluindo persistência por releitura e rejeição de uma revisão obsoleta. A tentativa de Chromium iniciou o navegador, mas a navegação local abortou ou expirou, portanto a revisão visual permanece pendente.
 
 **Changelog.** Baseline separada. Primeira jornada privada com mapa de maturidade, nove perspectivas, roadmap de 180 dias, fontes fictícias rastreáveis, integração opcional, e testes de isolamento. Foram adicionados arquivos em `worker`, `functions/conta`, `src/pages/conta`, `src/intelligence`, `scripts` e `tests`. O Discovery público, rubrica, vendas e dados reais ficaram fora das mudanças da fase.
 

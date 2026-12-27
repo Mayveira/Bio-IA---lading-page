@@ -1,3 +1,4 @@
+import { intelligenceProgress } from './intelligence-progress';
 import { body, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
 import { angles, indicators, phases, scenario, sources } from './intelligence-scenario';
@@ -11,6 +12,7 @@ export function intelligenceEnabled(env: Env) {
 }
 
 export async function intelligenceRoute(request: Request, env: Env, route: string, accountId: string) {
+  if (route === 'intelligence/progress') return intelligenceProgress(request, env, accountId);
   if (route === 'intelligence/gate' && request.method === 'GET') return new Response(null, { status: 204 });
   if (route === 'intelligence/scenario' && request.method === 'GET')
     return json({ ...scenario, aiAvailable: Boolean(env.INTELLIGENCE_OPENAI_KEY) });

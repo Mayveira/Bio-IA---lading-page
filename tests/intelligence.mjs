@@ -9,7 +9,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -136,7 +136,37 @@ const gate = (headers={})=>onRequest({
 });
 assert.equal((await gate()).status,303);
 assert.equal((await gate({cookie:liveCookie})).headers.get('cache-control'),'private, no-store');
+const progressRoute='intelligence/progress';
+const activity={ phaseId:'inventariar', status:'active', evidence:'Inventário fictício iniciado.', revision:0 };
+assert.equal((await call(progressRoute)).status,401);
+assert.equal((await call(progressRoute,activity,liveCookie,'https://other.example.test')).status,403);
+assert.equal((await call(progressRoute,{...activity,phaseId:'outro-cenario'},liveCookie)).status,400);
+assert.equal((await call(progressRoute,{...activity,status:'inventado'},liveCookie)).status,400);
+assert.equal((await call(progressRoute,{...activity,evidence:'x'.repeat(601)},liveCookie)).status,400);
+assert.equal((await call(progressRoute,{...activity,status:'complete',evidence:'   '},liveCookie)).status,400);
+const initial=await (await call(progressRoute,activity,liveCookie)).json();
+assert.equal(initial.progress.revision,1);
+assert.equal((await call(progressRoute,activity,liveCookie)).status,409);
+const finish={...activity,status:'complete',revision:1,evidence:'Inventário fictício revisado.'};
+const finished=await (await call(progressRoute,finish,liveCookie)).json();
+assert.equal(finished.progress.revision,2);
+assert.equal((await call(progressRoute,{...finish,evidence:'Versão obsoleta'},liveCookie)).status,409);
+assert.deepEqual((await (await call(progressRoute,undefined,liveCookie)).json()).progress,[finished.progress]);
+assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
+
+const second='second@example.test';
+assert.equal((await call('register',{name:'Segunda Conta',email:second,password,privacy:true})).status,201);
+assert.equal((await call('verify-email',{token:token(),password})).status,200);
+const secondCookie=cookie(await call('login',{email:second,password}));
+assert.deepEqual((await (await call(progressRoute,undefined,secondCookie)).json()).progress,[]);
+const separate=await (await call(progressRoute,{...activity,evidence:'Anotação de outra conta.',accountId:'ignored'},secondCookie)).json();
+assert.equal(separate.progress.revision,1);
+assert.deepEqual((await (await call(progressRoute,undefined,liveCookie)).json()).progress,[finished.progress]);
 env.MODE='producao';
+assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
+assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
+console.log('Andamento, validação, conflitos, isolamento e pontuação preservada passaram.');
+
 assert.equal((await gate({cookie:liveCookie})).status,404);
 assert.equal((await call('intelligence/scenario',undefined,liveCookie)).status,404);
 console.log('Homologação, autenticação, nove perspectivas, fonte, provedor simulado, fallback, minimização e bloqueio de produção passaram.');

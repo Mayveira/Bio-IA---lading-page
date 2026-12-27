@@ -33,6 +33,7 @@ import Layout from '../../layouts/Layout.astro';
       <section class="panel" aria-labelledby="roadmap-title">
         <h2 id="roadmap-title">Roadmap de 180 dias</h2>
         <p>Metas propostas. As atividades não alteram a nota da avaliação.</p>
+        <p id="intelligence-progress-summary" role="status"></p>
         <label class="view">Visualização
           <select id="intelligence-view"><option value="timeline">Linha do tempo</option><option value="phases">Fases</option><option value="list">Lista</option><option value="board">Quadro</option></select>
         </label>
@@ -60,6 +61,9 @@ import Layout from '../../layouts/Layout.astro';
   .intelligence :global(.roadmap) { display: grid; gap: .65rem; }
   .intelligence :global(.roadmap.timeline) { border-inline-start: 3px solid var(--gold); padding-inline-start: .85rem; }
   .intelligence :global(.roadmap:is(.board, .phases)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .intelligence :global(.activity-editor) { display: grid; gap: .6rem; margin-top: .75rem; }
+  .intelligence :global(.activity-editor textarea) { width: 100%; min-height: 5rem; font: inherit; padding: .5rem; border: 1px solid #a0afa9; border-radius: .4rem; resize: vertical; }
+  .intelligence :global(.activity-status) { color: var(--deep); font-weight: 700; }
   .intelligence :global(dt) { font-weight: 700; }
   .intelligence :global(dd) { margin: 0 0 .35rem; }
   .intelligence :global(.explanation) { margin-top: .9rem; padding: 1rem; border-inline-start: 3px solid var(--green); background: var(--ivory); overflow-wrap: anywhere; }

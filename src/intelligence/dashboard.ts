@@ -1,3 +1,5 @@
+import { evidenceLimit, statuses } from './progress';
+import type { ActivityProgress } from './progress';
 import type { scenario, sources } from '../../worker/intelligence-scenario';
 type Scenario = typeof scenario & { aiAvailable: boolean };
 type Explanation = {
@@ -26,7 +28,9 @@ async function api<T>(route: string, data?: object): Promise<T> {
     throw new Error('Entre na sua conta.');
   }
   const json = await response.json().catch(() => null);
-  if (!response.ok || !json) throw new Error(json?.error ?? 'Recurso indisponível.');
+  if (!response.ok || !json) {
+    throw Object.assign(new Error(json?.error ?? 'Recurso indisponível.'), { status: response.status });
+  }
   return json;
 }
 function explainButton(id: string, label: string) {
@@ -35,6 +39,7 @@ function explainButton(id: string, label: string) {
   button.className = 'btn outline';
   button.setAttribute('aria-label', 'Explorar ' + label);
   button.addEventListener('click', () => {
+    if (itemSelect.disabled) return;
     itemSelect.value = id;
     result.replaceChildren();
     status.textContent = '';
@@ -47,7 +52,89 @@ function details(entries: [string, string][]) {
   for (const [key, value] of entries) dl.append(el('dt', key), el('dd', value));
   return dl;
 }
-function renderRoadmap(scenario: Scenario) {
+const activityProgress = new Map<string, ActivityProgress>();
+
+function updateSummary(total: number) {
+  const finished = Array.from(activityProgress.values()).filter(item => item.status === 'complete').length;
+  get('progress-summary').textContent = `${finished} de ${total} atividades concluídas na simulação`;
+}
+
+function activityEditor(phaseId: string, label: string, badge: HTMLElement, onSave: () => void) {
+  const editor = el('form');
+  editor.className = 'activity-editor';
+  editor.setAttribute('aria-label', 'Andamento de ' + label);
+  const select = el('select');
+  for (const [value, text] of Object.entries(statuses)) select.add(new Option(text, value));
+  const selectLabel = el('label', 'Andamento');
+  selectLabel.append(select);
+  const note = el('textarea');
+  note.maxLength = evidenceLimit;
+  note.rows = 3;
+  note.setAttribute('aria-describedby', 'activity-hint-' + phaseId);
+  const noteLabel = el('label', 'Evidência fictícia');
+  noteLabel.append(note);
+  const hint = el('small', 'Use apenas informações simuladas. O registro é obrigatório para concluir.');
+  hint.id = 'activity-hint-' + phaseId;
+  const save = el('button', 'Salvar andamento');
+  save.className = 'btn outline';
+  const reload = el('button', 'Carregar versão salva');
+  reload.className = 'btn outline';
+  reload.type = 'button';
+  reload.hidden = true;
+  const feedback = el('p');
+  feedback.setAttribute('role', 'status');
+  let revision = 0;
+
+  const show = (progress?: ActivityProgress) => {
+    select.value = progress?.status ?? 'pending';
+    note.value = progress?.evidence ?? '';
+    revision = progress?.revision ?? 0;
+    badge.textContent = statuses[progress?.status ?? 'pending'];
+  };
+  show(activityProgress.get(phaseId));
+  const busy = (value: boolean) => { select.disabled = note.disabled = save.disabled = reload.disabled = value; };
+  editor.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (save.disabled) return;
+    const payload = { phaseId, status: select.value, evidence: note.value, revision };
+    busy(true);
+    feedback.textContent = 'Salvando andamento…';
+    try {
+      const { progress } = await api<{ progress: ActivityProgress }>('progress', payload);
+      activityProgress.set(phaseId, progress);
+      show(progress);
+      reload.hidden = true;
+      feedback.textContent = 'Andamento salvo. A nota da avaliação permanece igual.';
+      onSave();
+    } catch (error) {
+      reload.hidden = !(error instanceof Error && 'status' in error && error.status === 409);
+      feedback.textContent = error instanceof Error ? error.message : 'Não foi possível salvar.';
+    } finally {
+      busy(false);
+    }
+  });
+  reload.addEventListener('click', async () => {
+    busy(true);
+    try {
+      const { progress } = await api<{ progress: ActivityProgress[] }>('progress');
+      const latest = progress.find(item => item.phaseId === phaseId);
+      if (latest) activityProgress.set(phaseId, latest);
+      else activityProgress.delete(phaseId);
+      show(latest);
+      reload.hidden = true;
+      feedback.textContent = 'Versão salva carregada.';
+      onSave();
+    } catch {
+      feedback.textContent = 'Não foi possível carregar a versão salva.';
+    } finally {
+      busy(false);
+    }
+  });
+  editor.append(selectLabel, noteLabel, hint, save, reload, feedback);
+  return editor;
+}
+
+function renderRoadmap(scenario: Scenario, canEdit: boolean) {
   const container = el('div');
   container.className = 'roadmap ' + view.value;
   for (const phase of scenario.phases) {
@@ -59,12 +146,18 @@ function renderRoadmap(scenario: Scenario) {
       ['Atividade', phase.action], ['Entregável', phase.deliverable], ['Critério de aceite', phase.accept],
       ['Evidência necessária', phase.evidence], ['Risco simulado', phase.risk], ['Treinamento sugerido', phase.training],
     ];
-    if (view.value === 'list' || view.value === 'board') {
-      const more = el('details');
-      more.append(el('summary', 'Ver detalhes'), details(data));
-      card.append(more);
-    } else card.append(details(data));
-    card.append(explainButton(phase.id, phase.label));
+    const more = el('details');
+    more.open = view.value !== 'list' && view.value !== 'board';
+    more.append(el('summary', 'Ver detalhes'), details(data));
+    const badge = el('p', statuses[activityProgress.get(phase.id)?.status ?? 'pending']);
+    badge.className = 'activity-status';
+    if (canEdit) {
+      const edit = el('details');
+      edit.append(el('summary', 'Registrar andamento'), activityEditor(phase.id, phase.label, badge, () => updateSummary(scenario.phases.length)));
+      card.append(badge, more, explainButton(phase.id, phase.label), edit);
+    } else {
+      card.append(more, explainButton(phase.id, phase.label));
+    }
     container.append(card);
   }
   get('roadmap').replaceChildren(container);
@@ -85,8 +178,20 @@ async function load() {
       el('p', 'Meta proposta: ' + item.target + item.unit), el('p', item.risk), explainButton(item.id, item.label));
     get('indicators').append(article);
   }
-  renderRoadmap(data);
-  view.addEventListener('change', () => renderRoadmap(data));
+  let canEdit = false;
+  try {
+    const { progress } = await api<{ progress: ActivityProgress[] }>('progress');
+    for (const item of progress) activityProgress.set(item.phaseId, item);
+    updateSummary(data.phases.length);
+    canEdit = true;
+  } catch {
+    get('progress-summary').textContent = 'Andamento indisponível. Você ainda pode explorar as atividades.';
+  }
+  renderRoadmap(data, canEdit);
+  view.addEventListener('change', () => {
+    const roadmap = get('roadmap').firstElementChild!;
+    roadmap.className = 'roadmap ' + view.value;
+  });
   get('workspace').hidden = false;
   get('status').textContent = data.aiAvailable ? '' : 'Explicações editoriais disponíveis. Provedor de IA ainda não configurado.';
 }
