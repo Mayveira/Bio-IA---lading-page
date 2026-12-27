@@ -20,6 +20,8 @@ const collections = [
     columns: 'initiative_id,revision,requested_at,decision,comment,reviewed_at' },
   { key: 'mentoring', table: 'intelligence_mentoring_plan', order: 'updated_at,plan_version',
     columns: 'plan_version,competency_id,confidence,goal,stage,reflection,revision,updated_at' },
+  { key: 'mentoringAssessments', table: 'intelligence_mentoring_assessment', order: 'sequence',
+    columns: 'attempt_id,version,result,completed_at' },
 ] as const;
 const pageSize = 200;
 
