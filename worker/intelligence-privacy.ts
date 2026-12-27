@@ -8,6 +8,8 @@ const collections = [
     columns: 'scenario_version,phase_id,status,evidence,revision,updated_at' },
   { key: 'academy', table: 'intelligence_academy_completion', order: 'completed_at,trail_version,lesson_id',
     columns: 'trail_version,lesson_id,completed_at' },
+  { key: 'academyCertificates', table: 'intelligence_academy_certificate', order: 'issued_at,trail_version',
+    columns: 'trail_version,certificate_id,score,issued_at' },
   { key: 'consulting', table: 'intelligence_consulting_draft', order: 'updated_at,scenario_version',
     columns: 'scenario_version,phase_id,objective,revision,updated_at' },
   { key: 'mentoring', table: 'intelligence_mentoring_plan', order: 'updated_at,plan_version',

@@ -4,7 +4,7 @@ import { intelligenceHub } from './intelligence-hub';
 import { intelligenceMentoring } from './intelligence-mentoring';
 import { intelligenceConsulting } from './intelligence-consulting';
 import { intelligenceLab } from './intelligence-lab';
-import { intelligenceAcademy } from './intelligence-academy';
+import { academyVideo, intelligenceAcademy } from './intelligence-academy';
 import { intelligenceKnowledge } from './intelligence-knowledge';
 import { exportIntelligenceCycle, intelligenceCycles } from './intelligence-cycles';
 import { intelligenceProgress } from './intelligence-progress';
@@ -26,6 +26,7 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
   if (route === 'intelligence/mentoring') return intelligenceMentoring(request, env, accountId);
   if (route === 'intelligence/consulting') return intelligenceConsulting(request, env, accountId);
   if (route === 'intelligence/lab') return intelligenceLab(request, env);
+  if (route === 'intelligence/academy/video') return academyVideo(request, env);
   if (route === 'intelligence/academy') return intelligenceAcademy(request, env, accountId);
   if (route === 'intelligence/knowledge') return intelligenceKnowledge(request);
   if (route === 'intelligence/cycles/export') return exportIntelligenceCycle(request, env, accountId);

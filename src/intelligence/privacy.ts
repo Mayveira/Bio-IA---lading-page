@@ -6,6 +6,7 @@ const categories = {
   cycles: 'Ciclos de diagnóstico simulados',
   roadmap: 'Registros de andamento do roadmap',
   academy: 'Aulas concluídas',
+  academyCertificates: 'Certificados de homologação',
   consulting: 'Planos simulados de consultoria',
   mentoring: 'Planos simulados de desenvolvimento',
 } as const;

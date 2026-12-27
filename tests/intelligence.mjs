@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -360,7 +360,7 @@ const privacy='intelligence/privacy';
 assert.equal((await call(privacy)).status,401);
 assert.equal((await call(privacy+'/export')).status,401);
 const ownPrivacy=await (await call(privacy,undefined,liveCookie)).json();
-assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,consulting:1,mentoring:1});
+assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,mentoring:1});
 const privacyExport=await call(privacy+'/export',undefined,liveCookie);
 assert.match(privacyExport.headers.get('content-disposition'),/attachment/);
 assert.equal(privacyExport.headers.get('cache-control'),'private, no-store');
@@ -429,7 +429,60 @@ assert.equal((await call(individualExport,undefined,secondCookie)).status,404);
 const individualCsv=await (await call(individualExport,undefined,liveCookie)).text();
 assert.match(individualCsv,/"Modalidade";"Individual"/);
 assert.doesNotMatch(individualCsv,/Próxima atividade sugerida/);
+const exam = { action:'assessment', trailVersion:trail.version, answers:[0,1,2,0,1] };
+assert.equal((await call(academy,exam,liveCookie)).status,409);
+assert.equal((await call(academy,{...exam,answers:[0]},liveCookie)).status,400);
+assert.equal((await call(academy,exam,liveCookie,'https://elsewhere.example.test')).status,403);
+for (const [lessonId,optionId] of [['revisao','escalonar'],['reavaliacao','comparavel']])
+  assert.equal((await (await call(academy,{lessonId,optionId,trailVersion:trail.version},liveCookie)).json()).correct,true);
+const fail = await (await call(academy,{...exam,answers:[0,0,0,0,1]},liveCookie)).json();
+assert.equal(fail.score,60);
+assert.equal(fail.certificate,null);
+assert.equal(fail.feedback.filter(item=>!item.correct).length,2);
+const pass = await (await call(academy,{...exam,answers:[0,1,2,0,0]},liveCookie)).json();
+assert.equal(pass.score,80);
+assert.equal(pass.certificate.name,'Admin Teste');
+assert.deepEqual((await (await call(academy,exam,liveCookie)).json()).certificate,pass.certificate);
+const persisted = await (await call(academy,undefined,liveCookie)).json();
+assert.deepEqual(persisted.certificate,pass.certificate);
+assert.equal(persisted.recommendation.track,'individual');
+assert.ok(persisted.assessment.every(item=>!('answer' in item)));
+assert.equal((await (await call(academy,undefined,secondCookie)).json()).certificate,null);
+const archive = await (await call(privacy+'/export',undefined,liveCookie)).json();
+assert.equal(archive.records.academyCertificates[0].certificate_id,pass.certificate.id);
+const tutor = {action:'tutor',lessonId:'inventario',trailVersion:trail.version,level:'aprofundado'};
+assert.equal((await (await call(academy,tutor,secondCookie)).json()).mode,'editorial');
+assert.equal((await call(academy,{...tutor,level:'invalid'},secondCookie)).status,400);
+env.INTELLIGENCE_OPENAI_KEY='fixture-not-a-real-key';
+assert.equal((await call(academy,tutor,secondCookie)).status,429);
+sqlite.prepare('DELETE FROM rate_limits WHERE key=?').run(budgetKey);
+globalThis.fetch=async (_url,options)=>{
+  assert.ok(!options.body.includes('PRIVATE') && !options.body.includes(secondCookie));
+  assert.match(options.body,/finalidade/);
+  return resultResponse(validDraft);
+};
+assert.equal((await (await call(academy,{...tutor,notes:'PRIVATE'},secondCookie)).json()).mode,'ai');
+globalThis.fetch=async()=>new Response(null,{status:503});
+assert.equal((await (await call(academy,tutor,secondCookie)).json()).mode,'unavailable');
+globalThis.fetch=priorFetch;
+delete env.INTELLIGENCE_OPENAI_KEY;
+const video = academy+'/video';
+assert.equal((await call(video,undefined,liveCookie)).status,404);
+env.ACADEMY_VIDEO_KEY='fixture/approved.mp4';
+env.BOOKS={
+  head:async key=>key===env.ACADEMY_VIDEO_KEY ? {size:16,etag:'test',httpMetadata:{contentType:'video/mp4'}} : null,
+  get:async (_key,opts)=>({body:new Uint8Array(opts.range?.length ?? 16)}),
+};
+assert.equal((await call(video)).status,401);
+const clip = await call(video,undefined,liveCookie,origin,{Range:'bytes=0-7'});
+assert.equal(clip.status,206);
+assert.equal(clip.headers.get('Content-Range'),'bytes 0-7/16');
+assert.equal(clip.headers.get('Cache-Control'),'private, no-store');
+assert.equal((await clip.arrayBuffer()).byteLength,8);
+assert.equal((await call(video,undefined,liveCookie,origin,{Range:'bytes=50-55'})).status,416);
+assert.equal((await call(video,undefined,liveCookie)).status,200);
 env.MODE='producao';
+assert.equal((await call(video,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,undefined,liveCookie)).status,404);

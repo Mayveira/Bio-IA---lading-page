@@ -8,6 +8,7 @@ export interface Env {
   MODE?: string;
   INTELLIGENCE_PREVIEW?: string;
   INTELLIGENCE_OPENAI_KEY?: string;
+  ACADEMY_VIDEO_KEY?: string;
   SALES_ENABLED?: string;
   TOOLKIT_SALES_ENABLED?: string;
   GIFT_SALES_ENABLED?: string;
