@@ -16,6 +16,8 @@ const collections = [
     columns: 'id,phase_id,title,owner,priority,due_date,risk,deliverable,acceptance,evidence,status,approver,consulted,informed,metric,target,measured,measured_on,revision' },
   { key: 'consultingMeasurements', table: 'intelligence_consulting_measurement', order: 'initiative_id,revision',
     columns: 'initiative_id,revision,metric,target,measured,measured_on,evidence' },
+  { key: 'consultingReviews', table: 'intelligence_consulting_review', order: 'initiative_id,revision',
+    columns: 'initiative_id,revision,requested_at,decision,comment,reviewed_at' },
   { key: 'mentoring', table: 'intelligence_mentoring_plan', order: 'updated_at,plan_version',
     columns: 'plan_version,competency_id,confidence,goal,stage,reflection,revision,updated_at' },
 ] as const;

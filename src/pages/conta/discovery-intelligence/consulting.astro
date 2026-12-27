@@ -34,6 +34,11 @@ import Layout from '../../../layouts/Layout.astro';
         <div id="consulting-proposal"></div>
       </section>
       </div>
+      <section id="consulting-review-panel" class="panel stack" aria-labelledby="consulting-review-heading" hidden>
+        <h2 id="consulting-review-heading">Revisão administrativa de evidências</h2>
+        <p id="consulting-review-status" role="status"></p>
+        <div id="consulting-review-list" class="stack"></div>
+      </section>
       <section class="panel stack initiative-panel" aria-labelledby="consulting-initiatives-title">
         <h2 id="consulting-initiatives-title">Iniciativas do plano de transformação</h2>
         <p id="consulting-totals" role="status"></p>
@@ -96,7 +101,7 @@ import Layout from '../../../layouts/Layout.astro';
   h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
   h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
   .panel { padding: 1rem; background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
-  select, textarea, input { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
+  select, textarea, input, #consulting-review-list :global(select), #consulting-review-list :global(textarea) { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
   textarea { resize: vertical; }
   .initiative-grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   fieldset { min-inline-size: 0; border: 1px solid #d8d4c9; border-radius: .4rem; padding: .75rem; }

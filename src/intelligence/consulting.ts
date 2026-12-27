@@ -12,7 +12,7 @@ type Initiative = {
   target: number | null; measured: number | null; measuredOn: string;
   status: 'planned' | 'active' | 'complete' | 'archived'; revision: number;
 };
-type Plan = { initiatives: Initiative[]; version: string; proposals: Proposal[]; draft: Draft | null; source: string };
+type Plan = { canReview: boolean; initiatives: Initiative[]; version: string; proposals: Proposal[]; draft: Draft | null; source: string };
 const get = (id: string) => document.getElementById('consulting-' + id)!;
 const form = get('form') as HTMLFormElement;
 const phase = form.elements.namedItem('phase') as HTMLSelectElement;
@@ -144,6 +144,7 @@ function setupInitiatives(plan: Plan) {
           if (next !== null) query.set('before', String(next));
           const page = await request<{ measurements: {
             metric: string; target: number; measured: number; measuredOn: string; evidence: string;
+            revision: number; reviewRequestedAt: number | null; decision: 'approved' | 'changes' | null; comment: string | null;
           }[]; next: number | null }>(undefined, '?' + query);
           for (const row of page.measurements) {
             const entry = document.createElement('li');
@@ -153,7 +154,36 @@ function setupInitiatives(plan: Plan) {
             figures.textContent = `Resultado ${number.format(row.measured)} · Meta na medição ${number.format(row.target)}`;
             const evidence = document.createElement('p');
             evidence.textContent = row.evidence;
-            entry.append(label, figures, evidence);
+            const review = document.createElement('p');
+            review.setAttribute('role', 'status');
+            entry.append(label, figures, evidence, review);
+            if (row.reviewRequestedAt !== null) {
+              review.textContent = row.decision === 'approved' ? 'Evidência aprovada.'
+                : row.decision === 'changes' ? 'Ajustes solicitados. Envie uma nova revisão da medição.' : 'Aguardando revisão administrativa.';
+              if (row.comment) {
+                const comment = document.createElement('p');
+                comment.textContent = row.comment;
+                entry.append(comment);
+              }
+            } else {
+              const submit = document.createElement('button');
+              submit.type = 'button';
+              submit.className = 'btn outline';
+              submit.textContent = 'Enviar evidência para revisão';
+              review.textContent = 'O envio compartilha esta medição e sua evidência com a administração.';
+              submit.addEventListener('click', async () => {
+                submit.disabled = true;
+                try {
+                  await request({ action: 'submitReview', planVersion: plan.version, initiativeId: item.id, revision: row.revision });
+                  review.textContent = 'Evidência enviada. Aguardando revisão administrativa.';
+                  submit.remove();
+                } catch (error) {
+                  review.textContent = error instanceof Error ? error.message : 'Não foi possível enviar a evidência.';
+                  submit.disabled = false;
+                }
+              });
+              entry.append(submit);
+            }
             entries.append(entry);
           }
           next = page.next;
@@ -222,6 +252,67 @@ function setupInitiatives(plan: Plan) {
   render();
 }
 
+async function showReviewQueue(plan: Plan, notice = '') {
+  const status = get('review-status');
+  const list = get('review-list');
+  get('review-panel').hidden = false;
+  status.textContent = 'Carregando evidências…';
+  try {
+    const { reviews } = await request<{ reviews: {
+      id: string; title: string; metric: string; target: number; measured: number; measuredOn: string; evidence: string;
+    }[] }>(undefined, '?reviewQueue=1');
+    list.replaceChildren(...reviews.map(item => {
+      const form = document.createElement('form');
+      form.className = 'panel stack';
+      const title = document.createElement('h3');
+      title.textContent = item.title;
+      const result = document.createElement('p');
+      const format = new Intl.NumberFormat('pt-BR');
+      const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.measuredOn + 'T00:00:00Z'));
+      result.textContent = `${item.metric} · Resultado ${format.format(item.measured)} · Meta ${format.format(item.target)} · ${date}`;
+      const evidence = document.createElement('p');
+      evidence.textContent = item.evidence;
+      const decision = document.createElement('select');
+      decision.append(new Option('Aprovar evidência', 'approved'), new Option('Solicitar ajustes', 'changes'));
+      const decisionLabel = document.createElement('label');
+      decisionLabel.append('Decisão', decision);
+      const comment = document.createElement('textarea');
+      comment.required = true;
+      comment.minLength = 5;
+      comment.maxLength = 500;
+      const commentLabel = document.createElement('label');
+      commentLabel.append('Comentário da revisão', comment);
+      const save = document.createElement('button');
+      save.className = 'btn';
+      save.textContent = 'Registrar decisão';
+      const feedback = document.createElement('p');
+      feedback.setAttribute('role', 'status');
+      form.append(title, result, evidence, decisionLabel, commentLabel, save, feedback);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (save.disabled) return;
+        save.disabled = true;
+        try {
+          await request({
+            action: 'decideReview', planVersion: plan.version,
+            reviewId: item.id, decision: decision.value, comment: comment.value,
+          });
+          form.remove();
+          status.textContent = 'Decisão registrada.';
+          await showReviewQueue(plan, 'Decisão registrada. ');
+        } catch (error) {
+          feedback.textContent = error instanceof Error ? error.message : 'Não foi possível registrar a decisão.';
+          save.disabled = false;
+        }
+      });
+      return form;
+    }));
+    status.textContent = notice + (reviews.length ? 'Evidências enviadas para revisão.' : 'Nenhuma evidência pendente.');
+  } catch {
+    status.textContent = notice + 'Não foi possível carregar a fila de revisão.';
+  }
+}
+
 async function load() {
   let plan = await request<Plan>();
   const suggested = new URLSearchParams(location.search).get('phase');
@@ -235,6 +326,7 @@ async function load() {
   show();
   setupInitiatives(plan);
   get('workspace').hidden = false;
+  if (plan.canReview) void showReviewQueue(plan);
   status.textContent = plan.draft ? 'Plano salvo carregado.' : '';
   phase.addEventListener('change', () => renderProposal(plan));
   form.addEventListener('submit', async event => {

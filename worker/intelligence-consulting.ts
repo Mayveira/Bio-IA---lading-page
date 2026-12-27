@@ -1,6 +1,7 @@
 import { body, epoch, HttpError, json, sameOrigin, uuid } from './core';
 import type { Env } from './core';
 import { consultingInitiatives, saveConsultingInitiative } from './intelligence-consulting-initiatives';
+import { consultingReviewQueue, decideConsultingReview, submitConsultingReview } from './intelligence-consulting-reviews';
 import { phases, sources } from './intelligence-scenario';
 
 export const version = 'aurora-consulting-1';
@@ -11,29 +12,41 @@ const proposals = phases.map(phase => ({
 }));
 type Draft = { phaseId: string; objective: string; revision: number; updatedAt: number };
 
-export async function intelligenceConsulting(request: Request, env: Env, accountId: string) {
+export async function intelligenceConsulting(request: Request, env: Env, accountId: string, isAdmin: boolean) {
   if (request.method === 'GET') {
     const params = new URL(request.url).searchParams;
+    if (params.has('reviewQueue')) {
+      if (!isAdmin) throw new HttpError(403, 'Acesso administrativo restrito.');
+      return consultingReviewQueue(env, accountId);
+    }
     const initiative = params.get('initiative');
     if (initiative !== null) {
       const before = Number(params.get('before') ?? Number.MAX_SAFE_INTEGER);
       if (!uuid.test(initiative) || !Number.isSafeInteger(before) || before < 1)
         throw new HttpError(400, 'Histórico inválido.');
-      const { results } = await env.DB.prepare(`SELECT revision,metric,target,measured,measured_on AS measuredOn,evidence
-        FROM intelligence_consulting_measurement WHERE account_id=? AND initiative_id=? AND revision<?
-        ORDER BY revision DESC LIMIT 21`).bind(accountId, initiative, before).all<{revision: number}>();
+      const { results } = await env.DB.prepare(`SELECT m.revision,m.metric,m.target,m.measured,m.measured_on AS measuredOn,m.evidence,
+        r.requested_at AS reviewRequestedAt,r.decision,r.comment,r.reviewed_at AS reviewedAt
+        FROM intelligence_consulting_measurement m
+        LEFT JOIN intelligence_consulting_review r USING (account_id,initiative_id,revision)
+        WHERE m.account_id=? AND m.initiative_id=? AND m.revision<?
+        ORDER BY m.revision DESC LIMIT 21`).bind(accountId, initiative, before).all<{revision: number}>();
       return json({ measurements: results.slice(0, 20), next: results.length > 20 ? results[19].revision : null });
     }
     const draft = await env.DB.prepare(`SELECT phase_id AS phaseId,objective,revision,updated_at AS updatedAt
       FROM intelligence_consulting_draft WHERE account_id=? AND scenario_version=?`)
       .bind(accountId, version).first<Draft>();
-    return json({ version, demo: true, proposals, draft, initiatives: await consultingInitiatives(env, accountId), source: sources['aurora-roadmap-v1'].title });
+    return json({ version, demo: true, canReview: isAdmin, proposals, draft, initiatives: await consultingInitiatives(env, accountId), source: sources['aurora-roadmap-v1'].title });
   }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
   const data = await body(request);
   const { action, planVersion, phaseId, objective, revision } = data;
   if (planVersion !== version) throw new HttpError(409, 'O plano mudou. Recarregue a página.');
+  if (action === 'submitReview') return submitConsultingReview(request, env, accountId, data);
+  if (action === 'decideReview') {
+    if (!isAdmin) throw new HttpError(403, 'Acesso administrativo restrito.');
+    return decideConsultingReview(request, env, accountId, data);
+  }
   if (action === 'initiative') return saveConsultingInitiative(request, env, accountId, data);
   if (action !== undefined) throw new HttpError(400, 'Operação inválida.');
   const text = typeof objective === 'string' ? objective.trim() : '';

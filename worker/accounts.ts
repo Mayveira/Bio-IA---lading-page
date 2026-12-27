@@ -134,7 +134,7 @@ export async function accountRoute(request: Request, env: Env, url: URL) {
     if (!intelligenceEnabled(env)) throw new HttpError(404, 'Operação não encontrada.');
     const account = await currentAccount(request, env);
     if (!account) throw new HttpError(401, 'Entre na sua conta.');
-    return intelligenceRoute(request, env, route, account.id);
+    return intelligenceRoute(request, env, route, account.id, account.role === 'admin');
   }
   if (request.method === 'GET' && route === 'session') {
     return json({ account: await currentAccount(request, env), intelligencePreview: intelligenceEnabled(env) });

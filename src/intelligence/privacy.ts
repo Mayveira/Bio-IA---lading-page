@@ -10,6 +10,7 @@ const categories = {
   consulting: 'Planos simulados de consultoria',
   consultingInitiatives: 'Iniciativas simuladas de consultoria',
   consultingMeasurements: 'Histórico de medições do Consulting',
+  consultingReviews: 'Revisões de evidências do Consulting',
   mentoring: 'Planos simulados de desenvolvimento',
 } as const;
 

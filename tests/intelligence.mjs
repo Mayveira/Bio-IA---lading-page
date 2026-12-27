@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -360,7 +360,7 @@ const privacy='intelligence/privacy';
 assert.equal((await call(privacy)).status,401);
 assert.equal((await call(privacy+'/export')).status,401);
 const ownPrivacy=await (await call(privacy,undefined,liveCookie)).json();
-assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,mentoring:1});
+assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,consultingReviews:0,mentoring:1});
 const privacyExport=await call(privacy+'/export',undefined,liveCookie);
 assert.match(privacyExport.headers.get('content-disposition'),/attachment/);
 assert.equal(privacyExport.headers.get('cache-control'),'private, no-store');
@@ -521,7 +521,43 @@ assert.deepEqual((await (await call(historyRoute+'&before=4',undefined,liveCooki
 assert.deepEqual((await (await call(historyRoute,undefined,secondCookie)).json()).measurements,[]);
 assert.equal((await call(historyRoute)).status,401);
 assert.equal((await (await call(privacy+'/export',undefined,liveCookie)).json()).records.consultingMeasurements.length,2);
+const reviewQueue=consulting+'?reviewQueue=1';
+const memberInitiative={...subsequent,id:crypto.randomUUID(),revision:0};
+assert.equal((await call(consulting,memberInitiative,secondCookie)).status,200);
+const submitReview={action:'submitReview',initiativeId:memberInitiative.id,revision:1,planVersion:mockPlan.version};
+assert.equal((await call(consulting,submitReview,liveCookie)).status,404);
+assert.equal((await call(consulting,submitReview,secondCookie)).status,200);
+assert.equal((await call(consulting,submitReview,secondCookie)).status,200);
+assert.equal((await call(consulting,{...submitReview,initiativeId:initiative.id,revision:4},liveCookie)).status,200);
+assert.equal((await call(reviewQueue,undefined,secondCookie)).status,403);
+const queue=(await (await call(reviewQueue,undefined,liveCookie)).json()).reviews;
+assert.equal(queue.length,1);
+const ownReview=sqlite.prepare('SELECT id FROM intelligence_consulting_review WHERE initiative_id=?').get(initiative.id);
+assert.equal((await call(consulting,{action:'decideReview',reviewId:ownReview.id,decision:'approved',
+  comment:'Revisão do próprio registro.',planVersion:mockPlan.version},liveCookie)).status,409);
+assert.equal(queue[0].measured,75);
+const decision={action:'decideReview',reviewId:queue[0].id,decision:'changes',
+  comment:'Anexe o critério de amostragem ao registro.',planVersion:mockPlan.version};
+assert.equal((await call(consulting,decision,secondCookie)).status,403);
+assert.equal((await call(consulting,decision,liveCookie,'https://elsewhere.example.test')).status,403);
+assert.equal((await call(consulting,decision,liveCookie)).status,200);
+assert.equal((await call(consulting,{...decision,decision:'approved'},liveCookie)).status,409);
+const memberHistory=(await (await call(consulting+'?initiative='+memberInitiative.id,undefined,secondCookie)).json()).measurements;
+assert.equal(memberHistory[0].decision,'changes');
+assert.equal(memberHistory[0].comment,decision.comment);
+assert.equal((await (await call(privacy+'/export',undefined,secondCookie)).json()).records.consultingReviews.length,1);
+const resubmitted={...memberInitiative,revision:1,evidence:'Critério de amostragem e casos conferidos.'};
+assert.equal((await call(consulting,resubmitted,secondCookie)).status,200);
+assert.equal((await call(consulting,{...submitReview,revision:2},secondCookie)).status,200);
+const secondQueue=(await (await call(reviewQueue,undefined,liveCookie)).json()).reviews;
+assert.equal(secondQueue.length,1);
+assert.equal((await call(consulting,{...decision,reviewId:secondQueue[0].id,decision:'approved',
+  comment:'Amostragem conferida e documentada.'},liveCookie)).status,200);
+const reviewedHistory=(await (await call(consulting+'?initiative='+memberInitiative.id,undefined,secondCookie)).json()).measurements;
+assert.deepEqual(reviewedHistory.map(({decision})=>decision),['approved','changes']);
+assert.deepEqual((await (await call(reviewQueue,undefined,liveCookie)).json()).reviews,[]);
 env.MODE='producao';
+assert.equal((await call(reviewQueue,undefined,liveCookie)).status,404);
 assert.equal((await call(historyRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(consulting,initiative,liveCookie)).status,404);
 assert.equal((await call(video,undefined,liveCookie)).status,404);
