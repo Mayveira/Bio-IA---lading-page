@@ -1,5 +1,6 @@
 import { body, epoch, HttpError, json, sameOrigin } from './core';
 import type { Env } from './core';
+import { assessmentQuestions, assessmentVersion, assessMentoring, mentoringAssessments } from './intelligence-mentoring-assessment';
 
 export const version = 'aurora-mentoring-1';
 const confidenceLevels = {
@@ -49,12 +50,16 @@ export async function intelligenceMentoring(request: Request, env: Env, accountI
     const plan = await env.DB.prepare(`SELECT competency_id AS competencyId,confidence,goal,stage,reflection,revision,updated_at AS updatedAt
       FROM intelligence_mentoring_plan WHERE account_id=? AND plan_version=?`)
       .bind(accountId, version).first<SavedPlan>();
-    return json({ version, demo: true, competencies, confidenceLevels, stages, plan });
+    return json({ version, demo: true, competencies, confidenceLevels, stages, plan,
+      assessmentQuestions, assessmentVersion, assessments: await mentoringAssessments(env, accountId) });
   }
 
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
-  const { planVersion, competencyId, confidence, goal, stage, reflection, revision } = await body(request);
+  const data = await body(request);
+  if (data.action === 'assess') return assessMentoring(request, env, accountId, data);
+  if (data.action !== undefined) throw new HttpError(400, 'Operação inválida.');
+  const { planVersion, competencyId, confidence, goal, stage, reflection, revision } = data;
   if (planVersion !== version) throw new HttpError(409, 'A versão do plano mudou. Recarregue a página.');
   const cleanGoal = typeof goal === 'string' ? goal.trim() : '';
   const note = typeof reflection === 'string' ? reflection.trim() : '';
