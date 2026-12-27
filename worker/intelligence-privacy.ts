@@ -3,7 +3,7 @@ import type { Env } from './core';
 
 const collections = [
   { key: 'cycles', table: 'intelligence_demo_cycles', order: 'sequence',
-    columns: 'cycle_id,scenario_version,questionnaire_version,scoring_version,answers,result,created_at' },
+    columns: 'cycle_id,scenario_version,track,questionnaire_version,scoring_version,answers,result,created_at' },
   { key: 'roadmap', table: 'intelligence_demo_progress', order: 'updated_at,scenario_version,phase_id',
     columns: 'scenario_version,phase_id,status,evidence,revision,updated_at' },
   { key: 'academy', table: 'intelligence_academy_completion', order: 'completed_at,trail_version,lesson_id',

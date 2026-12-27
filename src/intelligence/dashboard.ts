@@ -1,3 +1,4 @@
+import type { Track } from '../discover/content';
 import type { CycleResult, recommendNextStep } from '../../worker/intelligence-recommendation';
 import { evidenceLimit, statuses } from './progress';
 import type { ActivityProgress } from './progress';
@@ -165,10 +166,11 @@ function renderRoadmap(scenario: Scenario, canEdit: boolean) {
   get('roadmap').replaceChildren(container);
 }
 type Cycle = {
-  id: string; questionnaireVersion: string; scoringVersion: string; createdAt: number;
+  id: string; track: Track; questionnaireVersion: string; scoringVersion: string; createdAt: number;
   result: CycleResult;
 };
 type CycleHistory = {
+  track: Track;
   questionnaireVersion: string; scoringVersion: string;
   questions: { title: string; items: { id: string; label: string }[] }[];
   scale: { value: string; label: string }[];
@@ -181,6 +183,7 @@ function renderRecommendation(data: CycleHistory) {
   const recommendation = data.recommendation;
   container.replaceChildren();
   if (!recommendation) {
+    if (data.track === 'individual') return;
     if (data.cycles.length) {
       const hasScores = data.cycles[0].result.dimensions.some(item => item.score !== null);
       container.append(el('p', hasScores
@@ -256,12 +259,14 @@ function renderReport(cycle: Cycle, previous?: Cycle) {
   header.className = 'report-score';
   header.append(
     el('h3', 'Relatório do último ciclo'),
-    el('p', 'Grupo Aurora · demonstração fictícia'),
+    el('p', cycle.track === 'individual' ? 'Perfil individual · demonstração fictícia' : 'Grupo Aurora · demonstração fictícia'),
     el('strong', scoreLabel(total)),
   );
   const explanation = total === null
     ? 'A nota geral exige pelo menos três respostas aplicáveis em cada dimensão.'
-    : 'A nota geral sintetiza as três dimensões do questionário organizacional.';
+    : cycle.track === 'individual'
+      ? 'A nota geral sintetiza as práticas individuais nas três dimensões do questionário.'
+      : 'A nota geral sintetiza as três dimensões do questionário organizacional.';
   header.append(el('p', explanation));
   if (change) header.append(el('p', change + ' em relação ao ciclo comparável anterior.'));
   else header.append(el('p', 'Comparação geral indisponível para este ciclo.'));
@@ -300,12 +305,25 @@ function renderReport(cycle: Cycle, previous?: Cycle) {
     el('summary', 'Como interpretar a pontuação'),
     el('p', 'As respostas aplicáveis de cada dimensão recebem valores de 0 a 4. A média é convertida para a escala de 0 a 100. A nota geral é a média das três notas por dimensão, com os arredondamentos da versão indicada.'),
     el('p', 'Respostas marcadas como “Não sei avaliar / não se aplica” não entram no cálculo. A quantidade de respostas aplicáveis indica a cobertura da nota, não uma validação externa.'),
-    el('p', 'Os 32/100 iniciais e a meta de 65/100 são premissas de governança do cenário. A comparação de ciclos usa o questionário organizacional e exige as mesmas versões do instrumento e do cálculo.'),
+    el('p', cycle.track === 'individual'
+      ? 'O diagnóstico individual é uma autoavaliação de práticas. A comparação exige ciclos individuais com as mesmas versões do instrumento e do cálculo.'
+      : 'Os 32/100 iniciais e a meta de 65/100 são premissas de governança do cenário. Compare somente ciclos organizacionais com as mesmas versões do instrumento e do cálculo.'),
     el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion),
   );
   if (cycle.result.dimensions.every(item => item.valid === undefined))
     methodology.append(el('p', 'Este ciclo foi salvo antes da inclusão da cobertura e das orientações por dimensão.'));
-  report.replaceChildren(header, grid, methodology, downloadCycle(cycle.id));
+  const actions = el('div');
+  actions.className = 'actions report-actions';
+  const print = el('button', 'Imprimir ou salvar como PDF');
+  print.type = 'button';
+  print.className = 'btn outline';
+  print.addEventListener('click', () => {
+    const wasOpen = methodology.open;
+    methodology.open = true;
+    try { window.print(); } finally { methodology.open = wasOpen; }
+  });
+  actions.append(print, downloadCycle(cycle.id));
+  report.replaceChildren(header, grid, methodology, actions);
   report.hidden = false;
 }
 
@@ -317,7 +335,7 @@ function renderCycles(cycles: Cycle[]) {
     return;
   }
   const earlierComparable = (cycle: Cycle, index: number) => cycles.slice(index + 1).find(item =>
-    item.questionnaireVersion === cycle.questionnaireVersion && item.scoringVersion === cycle.scoringVersion);
+    item.track === cycle.track && item.questionnaireVersion === cycle.questionnaireVersion && item.scoringVersion === cycle.scoringVersion);
   renderReport(cycles[0], earlierComparable(cycles[0], 0));
   if (cycles.length === 1) {
     history.replaceChildren();
@@ -344,9 +362,15 @@ async function loadCycles() {
   const feedback = get('cycle-status');
   const editor = get('cycle-editor') as HTMLDetailsElement;
   const cycleForm = get('cycle-form') as HTMLFormElement;
+  const track: Track = new URLSearchParams(location.search).get('track') === 'individual' ? 'individual' : 'organization';
+  const route = 'cycles?' + new URLSearchParams({ track });
+  get('cycle-track-' + track).setAttribute('aria-current', 'page');
+  get('cycle-intro').textContent = track === 'individual'
+    ? 'Use uma situação fictícia para avaliar sua forma de aprender, aplicar e revisar IA. O histórico individual é separado do organizacional.'
+    : 'Responda com base no cenário fictício do Grupo Aurora. Os 32/100 iniciais e a meta de 65/100 são premissas da demonstração de governança.';
   feedback.textContent = 'Carregando ciclos…';
   try {
-    const data = await api<CycleHistory>('cycles');
+    const data = await api<CycleHistory>(route);
     const fieldsets = data.questions.map(group => {
       const fieldset = el('fieldset');
       fieldset.append(el('legend', group.title));
@@ -378,8 +402,8 @@ async function loadCycles() {
       for (const fieldset of fieldsets) fieldset.disabled = true;
       feedback.textContent = 'Calculando e salvando o ciclo…';
       try {
-        await api('cycles', request);
-        const updated = await api<CycleHistory>('cycles');
+        await api(route, request);
+        const updated = await api<CycleHistory>(route);
         renderCycles(updated.cycles);
         renderRecommendation(updated);
         cycleForm.reset();

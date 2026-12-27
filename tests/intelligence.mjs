@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -402,6 +402,33 @@ sqlite.prepare(`INSERT INTO intelligence_demo_cycles(account_id,scenario_version
   VALUES (?,?,?,?,?,?,?,?)`).run(secondAccountId,'aurora-1',legacyId,'legacy-fixture','legacy-fixture','{}',JSON.stringify(legacyResult),1);
 const legacyArchive=await (await call(cyclesRoute,undefined,secondCookie)).json();
 assert.deepEqual(legacyArchive.cycles[0].result,legacyResult);
+const individualHistory=cyclesRoute+'?track=individual';
+assert.equal((await call(individualHistory)).status,401);
+assert.equal((await call(cyclesRoute+'?track=invalid',undefined,liveCookie)).status,400);
+const individualBank=await (await call(individualHistory,undefined,liveCookie)).json();
+assert.equal(individualBank.track,'individual');
+assert.equal(individualBank.cycles.length,0);
+assert.equal(individualBank.questions.flatMap(group=>group.items).length,15);
+assert.notEqual(individualBank.questions[0].items[0].label,bank.questions[0].items[0].label);
+const individualInput={...cycle,id:crypto.randomUUID(),answers:Object.fromEntries(individualBank.questions.flatMap(group=>group.items.map(({id})=>[id,'3'])))};
+const ownIndividual=(await (await call(individualHistory,individualInput,liveCookie)).json()).cycle;
+assert.equal(ownIndividual.track,'individual');
+assert.equal(ownIndividual.result.total,75);
+assert.ok(ownIndividual.result.dimensions.every(item=>item.valid===5 && item.score===75));
+assert.equal((await call(cyclesRoute,individualInput,liveCookie)).status,409);
+const onlyIndividual=await (await call(individualHistory,undefined,liveCookie)).json();
+assert.deepEqual(onlyIndividual.cycles.map(item=>item.id),[ownIndividual.id]);
+assert.equal(onlyIndividual.recommendation,null);
+const onlyOrganization=await (await call(cyclesRoute,undefined,liveCookie)).json();
+assert.ok(onlyOrganization.cycles.every(item=>item.track==='organization'));
+assert.equal(onlyOrganization.cycles.length,4);
+assert.equal((await (await call(hub,undefined,liveCookie)).json()).discovery.total,null);
+assert.deepEqual((await (await call(individualHistory,undefined,secondCookie)).json()).cycles,[]);
+const individualExport=cyclesRoute+'/export?id='+ownIndividual.id;
+assert.equal((await call(individualExport,undefined,secondCookie)).status,404);
+const individualCsv=await (await call(individualExport,undefined,liveCookie)).text();
+assert.match(individualCsv,/"Modalidade";"Individual"/);
+assert.doesNotMatch(individualCsv,/Próxima atividade sugerida/);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
@@ -417,6 +444,7 @@ assert.equal((await call(mentoring,undefined,liveCookie)).status,404);
 assert.equal((await call(mentoring,pdi,liveCookie)).status,404);
 assert.equal((await call(hub,undefined,liveCookie)).status,404);
 assert.equal((await call(privacy+'/export',undefined,liveCookie)).status,404);
+assert.equal((await call(individualHistory,undefined,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,cycle,liveCookie)).status,404);
 assert.equal((await call(exportRoute,undefined,liveCookie)).status,404);
 console.log('Ciclos versionados, cálculo, repetição, evidência insuficiente e isolamento passaram.');

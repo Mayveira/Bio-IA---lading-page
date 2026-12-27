@@ -16,7 +16,7 @@ export async function intelligenceHub(request: Request, env: Env, accountId: str
   if (request.method !== 'GET') throw new HttpError(404, 'Operação não encontrada.');
   const [cycles, roadmap, academy, consulting, mentoring] = await Promise.all([
     env.DB.prepare(`SELECT result,created_at AS createdAt FROM intelligence_demo_cycles
-      WHERE account_id=? AND scenario_version=? ORDER BY sequence DESC LIMIT 1`)
+      WHERE account_id=? AND scenario_version=? AND track='organization' ORDER BY sequence DESC LIMIT 1`)
       .bind(accountId, scenario.version).first<LatestCycle>(),
     env.DB.prepare(`SELECT phase_id AS phaseId FROM intelligence_demo_progress
       WHERE account_id=? AND scenario_version=? AND status='complete'`)
