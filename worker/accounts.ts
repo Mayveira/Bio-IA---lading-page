@@ -1,6 +1,7 @@
 import { adminIdentity, body, epoch, HttpError, json, rateLimit, sameOrigin, validEmail } from './core';
 import type { Env } from './core';
 import { adminDiscoveryReports } from './discover';
+import { intelligenceEnabled, intelligenceRoute } from './intelligence';
 import { brevo } from './providers';
 import { canAdministerDiscovery } from './discovery-access';
 
@@ -129,8 +130,14 @@ async function requestEmailAction(request: Request, env: Env, route: string) {
 
 export async function accountRoute(request: Request, env: Env, url: URL) {
   const route = url.pathname.slice('/api/account/'.length);
+  if (route.startsWith('intelligence/')) {
+    if (!intelligenceEnabled(env)) throw new HttpError(404, 'Operação não encontrada.');
+    const account = await currentAccount(request, env);
+    if (!account) throw new HttpError(401, 'Entre na sua conta.');
+    return intelligenceRoute(request, env, route, account.id);
+  }
   if (request.method === 'GET' && route === 'session') {
-    return json({ account: await currentAccount(request, env) });
+    return json({ account: await currentAccount(request, env), intelligencePreview: intelligenceEnabled(env) });
   }
   if (request.method === 'GET' && route === 'orders') {
     const account = await currentAccount(request, env);

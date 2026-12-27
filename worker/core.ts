@@ -6,6 +6,8 @@ export interface Env {
   DB: D1Database;
   BOOKS: R2Bucket;
   MODE?: string;
+  INTELLIGENCE_PREVIEW?: string;
+  INTELLIGENCE_OPENAI_KEY?: string;
   SALES_ENABLED?: string;
   TOOLKIT_SALES_ENABLED?: string;
   GIFT_SALES_ENABLED?: string;

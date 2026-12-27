@@ -1,0 +1,66 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Discovery Intelligence | BIO-IA™">
+  <main id="conteudo" class="wrap intelligence">
+    <a href="/conta/">Voltar à minha conta</a>
+    <header class="hero">
+      <p class="eyebrow">Discovery Intelligence</p>
+      <h1>Grupo Aurora</h1>
+      <p>Demonstração fictícia · Governança de IA</p>
+    </header>
+    <p id="intelligence-status" role="status">Carregando diagnóstico…</p>
+    <div id="intelligence-workspace" hidden>
+      <section class="panel" aria-labelledby="summary-title">
+        <h2 id="summary-title">Diagnóstico executivo</h2>
+        <p>A prioridade do Grupo Aurora é dar visibilidade às iniciativas e documentar a revisão humana dos casos críticos. A avaliação simulada começa em <strong>32/100</strong>.</p>
+        <p>Os números iniciais são premissas da demonstração. As metas indicam o que será avaliado ao fim do plano.</p>
+      </section>
+      <section class="panel" aria-labelledby="maturity-title">
+        <h2 id="maturity-title">Mapa de maturidade</h2>
+        <div id="intelligence-indicators" class="metrics"></div>
+      </section>
+      <section class="panel" aria-labelledby="explain-title" id="intelligence-explain">
+        <h2 id="explain-title">Explorar uma informação</h2>
+        <form id="intelligence-form">
+          <label>Indicador ou atividade <select id="intelligence-item" required></select></label>
+          <label>Perspectiva <select id="intelligence-perspective" required></select></label>
+          <button class="btn">Explicar</button>
+        </form>
+        <p id="intelligence-explain-status" role="status"></p>
+        <div id="intelligence-response" tabindex="-1"></div>
+      </section>
+      <section class="panel" aria-labelledby="roadmap-title">
+        <h2 id="roadmap-title">Roadmap de 180 dias</h2>
+        <p>Metas propostas. As atividades não alteram a nota da avaliação.</p>
+        <label class="view">Visualização
+          <select id="intelligence-view"><option value="timeline">Linha do tempo</option><option value="phases">Fases</option><option value="list">Lista</option><option value="board">Quadro</option></select>
+        </label>
+        <div id="intelligence-roadmap"></div>
+      </section>
+    </div>
+  </main>
+</Layout>
+<script src="../../intelligence/dashboard.ts"></script>
+<style>
+  .intelligence { --deep: #102a43; --ivory: #f5f2ea; --gold: #b49a60; --green: #477d77; color: var(--deep); max-width: 1120px; padding-block: 2rem 4rem; }
+  .hero { margin-block: 1rem; padding: clamp(1.2rem, 4vw, 2.8rem); border-radius: 1rem; background: var(--deep); color: var(--ivory); }
+  .hero h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); margin-block: .4rem .7rem; }
+  .panel { background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .85rem; padding: clamp(1rem, 3vw, 1.8rem); margin-top: 1rem; }
+  .panel h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin-bottom: .65rem; }
+  .panel p + p { margin-top: .6rem; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+  #intelligence-form { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
+  #intelligence-form label { flex: 1 1 12rem; min-width: 0; }
+  select { width: 100%; min-height: 46px; color: inherit; font: inherit; border: 1px solid #a0afa9; border-radius: .4rem; background: white; padding: .5rem; }
+  .view { max-width: 18rem; margin-block: .75rem; }
+  .intelligence :global(.item) { border: 1px solid #d8d4c9; border-radius: .65rem; padding: .85rem; background: var(--ivory); display: grid; gap: .6rem; overflow-wrap: anywhere; }
+  .intelligence :global(.item button) { justify-self: start; }
+  .intelligence :global(progress) { width: 100%; accent-color: var(--green); }
+  .intelligence :global(.roadmap) { display: grid; gap: .65rem; }
+  .intelligence :global(.roadmap.timeline) { border-inline-start: 3px solid var(--gold); padding-inline-start: .85rem; }
+  .intelligence :global(.roadmap:is(.board, .phases)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .intelligence :global(dt) { font-weight: 700; }
+  .intelligence :global(dd) { margin: 0 0 .35rem; }
+  .intelligence :global(.explanation) { margin-top: .9rem; padding: 1rem; border-inline-start: 3px solid var(--green); background: var(--ivory); overflow-wrap: anywhere; }
+</style>

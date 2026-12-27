@@ -61,7 +61,8 @@ function score(value: string) {
 }
 
 async function refresh() {
-  const { account } = await request<{ account: Account | null }>('session');
+  const { account, intelligencePreview } = await request<{ account: Account | null; intelligencePreview: boolean }>('session');
+  get('account-intelligence').hidden = !account || !intelligencePreview;
   get('account-forms').hidden = Boolean(account);
   get('account-help').hidden = Boolean(account);
   get('account-profile').hidden = !account;

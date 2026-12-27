@@ -1,0 +1,111 @@
+# Discovery Intelligence · homologação
+
+## Product Blueprint e fluxo
+
+**Conhecer → Diagnosticar → Transformar → Evoluir.** O Discovery entrega a avaliação. A primeira jornada autenticada apresenta a situação, explica indicadores por perspectiva e oferece um plano com critérios de aceite. O Grupo Aurora é fictício. A nota inicial de governança de 32/100 e as metas são premissas editoriais da demo. A pontuação do Discovery existente continua a ser calculada pelo instrumento atual.
+
+**Fluxo de experiência.** Entrar em Minha conta → Explorar Discovery Intelligence → Ler o diagnóstico executivo → Selecionar um indicador ou atividade → Selecionar uma perspectiva → Consultar explicação, ação, risco e referência → Explorar o roadmap em linha do tempo, fases, lista ou quadro. Academy, Knowledge, Consulting, Mentoring e Lab permanecem no backlog. Os exercícios citados no roadmap são propostas, sem cursos publicados.
+
+**Design System.** Astro e Lato existentes. Azul profundo `#102A43`, dourado `#B49A60`, marfim `#F5F2EA` e verde `#477D77`. Indicadores com texto e barra sem dependência de cor, controles nativos de seleção, botões rotulados, foco explícito e mensagens anunciadas. Grade fluida e ordem de leitura linear.
+
+## Arquitetura de referência e mapa de integrações
+
+```mermaid
+flowchart LR
+  UI["Minha conta · Astro"] --> P["Pages · middleware autenticado"]
+  UI --> A["API da conta · Worker"]
+  P --> A
+  A --> D["D1 · conta e sessão"]
+  A --> G["Contexto permitido · Grupo Aurora"]
+  G --> E["Explicação editorial"]
+  G --> M["Gateway opcional · OpenAI"]
+  M --> V["Validação de resposta"]
+  V --> UI
+  E --> UI
+```
+
+| Componente | Integração e limite |
+| --- | --- |
+| Sessão | D1 e cookie existente. A página consulta a API por service binding. A API verifica a sessão antes de devolver qualquer cenário. |
+| Disponibilidade | Flag no Worker desligada por padrão. Operação permitida apenas com `MODE=local` ou `MODE=homologacao`, mesmo se alguém ligar a flag em produção. |
+| Gateway | Um adaptador OpenAI fixo e opcional. Sem chave, usa texto editorial identificado. Falha ou resposta inválida tem estado identificado, sem repetir a chamada. Nenhuma chave foi configurada ou serviço pago contratado. |
+| Brevo e Access | Usam a arquitetura já existente para confirmação e administração. Nenhuma entrega real foi disparada. |
+| RAG | Fora da fase. Fontes da demonstração são registradas no Worker, sem indexar livro, PDF ou documentos de clientes. |
+
+### Alternativas para o gateway
+
+OpenAI foi o único adaptador implementado. Deve ser avaliado em homologação por aderência ao português, validação de formato, custo e privacidade. Workers AI pode reduzir a complexidade de integração na Cloudflare, mas requer comparar qualidade, disponibilidade e termos de tratamento. Modelos locais reduzem a dependência de um serviço remoto, com maior exigência de capacidade no dispositivo ou servidor. Nenhuma comparação real de custo ou latência entre provedores foi executada.
+
+## Modelo de dados
+
+| Entidade | Dados da fase |
+| --- | --- |
+| Cenário | ID lógico, versão, organização fictícia, indicadores, perspectivas e catálogo de fontes. |
+| Indicador | ID, unidade, valor inicial simulado, meta proposta, contexto, risco e ação editorial. |
+| Fase | ID, janela de dias, responsável sugerido, dependência, atividade, entrega, evidência, aceite, risco e treinamento sugerido. |
+| Explicação | Item, perspectiva validada, versão de cenário e instruções, modo, fonte, texto da explicação, ação e risco. Modelo, tokens e latência somente quando retornados pela integração. |
+| Identidade | Contas e sessões existentes. Nenhuma migração nova. Não há armazenamento de prompts ou de saídas da demo. |
+
+Para avaliações reais, versionar diagnóstico, rubrica, respostas e evidências com vínculo de titularidade. Dados institucionais futuros precisam de `organization_id` nas entidades e nas consultas antes de receber dados de mais de uma organização. Metas e resultados medidos terão campos distintos.
+
+## Especialistas e Agent Skills
+
+O MVP usa roteamento por perspectivas, com um gateway e sem agentes autônomos. Catálogo inicial de desenho para evolução:
+
+| Especialista | Escopo | Encaminhamento humano |
+| --- | --- | --- |
+| Estratégia e negócios | Priorizar ações e explicitar dependências | Investimentos e compromissos formais |
+| Arquitetura e dados | Definir evidências verificáveis e dependências | Aprovação de arquitetura |
+| Governança e riscos | Explicar controles, responsáveis e revisão | Aceite de risco |
+| Educação e aprendizagem | Desenvolver exemplos e exercícios | Validação e certificação |
+
+Skills previstas e fronteiras. **Explicar indicador** lê contexto autorizado. **Propor ação** sugere uma atividade sem gravá-la. **Apresentar fonte** devolve IDs resolvidos no servidor. **Comparar avaliações** precisa de vínculo de titularidade e rubrica comparável, e permanece pendente. **Registrar evidência** fica para uma fase posterior, com autorização e auditoria. O modelo atual não tem ferramentas de escrita.
+
+## Segurança, privacidade e custos
+
+Autenticação e autorização no servidor, proteção de origem em POST, cache privado e ausência de indexação. O cliente envia apenas identificador e perspectiva. O contexto do modelo contém somente premissas fictícias previamente selecionadas pelo Worker. A resposta é tratada como texto e validada por formato e tamanho. A referência é anexada pelo servidor e identifica o contexto da demo. A fonte não comprova por si só a qualidade de uma resposta gerada. O modelo não faz cálculos nem escreve na base.
+
+Orçamento inicial. Modelo fixo, até 320 tokens de saída, prazo de 8 segundos, limite de 6 pedidos por janela de 10 minutos por combinação de conta e origem de rede, reutilizando o limitador do Worker. A resposta expõe tokens e latência quando disponíveis. Limite financeiro por organização e consolidação de custos ainda não existem.
+
+| Risco | Controle atual | Pendente |
+| --- | --- | --- |
+| Exposição em produção | Flag mais modo permitido e verificação em página/API | Validar binding e configuração do ambiente privado remoto |
+| Mistura de dados reais e simulação | Fixture exclusiva e rótulos de simulação | Política de titularidade e isolamento corporativo |
+| Resposta incorreta ou fonte insuficiente | Contexto limitado, referência explícita e fallback | Avaliação humana do conteúdo gerado e validação semântica |
+| Crescimento de custo | Limites por chamada e de frequência | Tetos financeiros globais, relatórios de uso |
+| Vazamento em RAG | Sem ingestão de material autoral nesta fase | ACL por fonte, retenção, avaliação de recuperação e proteção contra injeção |
+
+## Avaliação, testes e decisões
+
+Avaliar explicações por perspectiva quanto à fidelidade a números, distinção de meta, referência, ação executável, clareza e risco. Um conjunto inicial deve cobrir as nove perspectivas, valores zero, metas não atingidas, referências ausentes e recusa de acesso. Qualidade de modelo real, latência e custos de produção dependem de homologação. Nenhum resultado simulado representa eficácia da metodologia.
+
+**ADRs.** 01 · Reutilizar Astro, Worker e D1 para reduzir migração. 02 · Conteúdo da demo exclusivamente no servidor e dois controles de acesso. 03 · Orquestração determinística e adaptador de modelo opcional. 04 · Avaliação oficial independente do LLM. 05 · Adiar ingestão autoral, publicação e qualquer integração cobrável.
+
+**Regressões.** Typecheck e build passaram antes da alteração. Os quatro testes do artefato público passaram na baseline. O teste isolado `sh tests/intelligence.sh` usa SQLite em memória, e-mail simulado e modelo simulado. Verifica login, acesso por sessão, bloqueio de produção, nove perspectivas, rejeição de IDs inválidos, minimização do payload e tratamento de erro do fornecedor. A suíte geral de integração falhou na baseline. A tentativa do Playwright para Discovery não iniciou o servidor de testes. A prévia local respondeu ponta a ponta via HTTP usando a sessão da conta fictícia, retornou 401 antes do login para a API, entregou a página privada após login e apresentou cenário e explicação editorial. A revisão visual do navegador permanece pendente.
+
+## Backlog e roadmap
+
+1. Homologar navegação, login real, isolamento e configurações de prévia. Coletar comentários com o cenário fictício.
+2. Conectar histórico real após verificar titularidade, esquema e critérios de acesso. Persistir atividades e evidências, preservando o vínculo com a versão do diagnóstico.
+3. Estender Knowledge e Academy com conteúdo aprovado, fluxo editorial, ACL por documento, recuperação avaliada e trilhas.
+4. Integrar Consulting, Mentoring e Lab com acompanhamento, agenda e instrumentos autorizados.
+5. Evoluir organizações, perfis corporativos, produtos, entitlements, assinaturas e cobrança apenas após aprovação.
+
+**Changelog.** Baseline separada. Primeira jornada privada com mapa de maturidade, nove perspectivas, roadmap de 180 dias, fontes fictícias rastreáveis, integração opcional, e testes de isolamento. Foram adicionados arquivos em `worker`, `functions/conta`, `src/pages/conta`, `src/intelligence`, `scripts` e `tests`. O Discovery público, rubrica, vendas e dados reais ficaram fora das mudanças da fase.
+
+## Prévia funcional
+
+Execute localmente com Node 24. A conta fictícia é `aurora@example.test`. A senha é a escolhida em `BIO_PREVIEW_PASSWORD`. O banco existe somente em memória, o servidor escuta apenas no loopback e as integrações externas ficam desligadas.
+
+```sh
+BIO_PREVIEW_PASSWORD='escolha-uma-senha-local' sh scripts/preview-intelligence.sh
+```
+
+Acesse `http://localhost:3088/conta/`. Para homologação remota, configure uma instância privada e independente, proteja-a com Access e ligue a flag somente no Worker de homologação. As contas e materiais reais não devem ser copiados para essa instância.
+
+## Benchmarking de referência
+
+- [Coursera for Enterprise](https://www.coursera.org/enterprise) · Aprendizagem corporativa orientada a competências. Aplicação futura na Academy, com conteúdo e nível de profundidade definidos.
+- [BetterUp for Organizations](https://www.betterup.com/platform) · Jornada de desenvolvimento e acompanhamento. Aplicação na conexão entre diagnóstico, atividades e reavaliação.
+- [Microsoft Power BI · Row-level security](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security) · Limites no acesso aos dados analíticos. Aplicação no desenho de titularidade e segregação por organização no servidor.
+- [Microsoft Power BI · Drillthrough](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough) · Exploração orientada pelo indicador selecionado. Aplicação no botão contextual de cada resultado e atividade.

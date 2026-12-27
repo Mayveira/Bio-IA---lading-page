@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const bundleDir = process.env.BIO_INTELLIGENCE_TEST_BUNDLE;
+assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
+const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql'])
+  sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
+function statement(sql, values = []) {
+  return {
+    bind: (...values) => statement(sql, values),
+    first: async () => sqlite.prepare(sql).get(...values) ?? null,
+    run: async () => ({meta: sqlite.prepare(sql).run(...values)}),
+    all: async () => ({results: sqlite.prepare(sql).all(...values)}),
+  };
+}
+const DB = {
+  prepare(sql, values = []) {
+    return {
+      ...statement(sql, values),
+      bind: (...params) => DB.prepare(sql, params),
+      write: /^(UPDATE|DELETE|INSERT)\b/.test(sql),
+    };
+  },
+  async batch(statements) {
+    sqlite.exec('BEGIN');
+    try {
+      const results = [];
+      for (const item of statements) results.push(await (item.write ? item.run() : item.all()));
+      sqlite.exec('COMMIT');
+      return results;
+    } catch (error) {
+      sqlite.exec('ROLLBACK');
+      throw error;
+    }
+  },
+};
+const origin='https://bioia.example.test';
+const env={DB,SITE_ORIGIN:origin,RATE_SECRET:'isolated-seed-for-testing-only-123456789',BREVO_KEY:'mock',BREVO_SENDER:'contato@example.test',DISCOVER_OWNER_EMAIL:'biologiadaia@gmail.com'};
+const mail=[];
+globalThis.fetch=async (url,opts)=>{
+  assert.equal(new URL(url).hostname,'api.brevo.com');
+  mail.push(JSON.parse(opts.body));
+  return new Response(null,{status:201});
+};
+async function call(route, payload, cookie, suppliedOrigin=origin) {
+  const url=new URL('/api/account/'+route,origin);
+  const request=new Request(url,{method:payload===undefined?'GET':'POST',
+    headers:{origin:suppliedOrigin,'content-type':'application/json',...(cookie?{cookie}:{})},
+    body:payload===undefined?undefined:JSON.stringify(payload)});
+  try { return await accountRoute(request,env,url); }
+  catch(error) { if(!error.status) throw error; return new Response(null,{status:error.status}); }
+}
+const email='biologiadaia@gmail.com', password='senha de teste forte', next='outra senha de teste';
+const cookie = r => r.headers.get('Set-Cookie').split(';')[0];
+const token = () => new URLSearchParams(new URL(mail.at(-1).textContent.match(/https:\/\/[^\s]+/)[0]).hash.slice(1)).get('token');
+assert.equal((await call('overview')).status,401);
+assert.equal((await call('register',{name:'Admin Teste',email,password,privacy:true,role:'admin'})).status,201);
+assert.equal(sqlite.prepare('SELECT role FROM member_accounts').get().role,'member');
+assert.equal((await call('login',{email,password})).status,403);
+const verification=token();
+assert.equal((await call('verify-email',{token:verification,password:next})).status,400);
+assert.equal((await call('verify-email',{token:verification,password})).status,200);
+assert.equal((await call('verify-email',{token:verification,password})).status,400);
+const session=cookie(await call('login',{email,password}));
+assert.equal((await call('overview',undefined,session)).status,403);
+assert.equal((await call('reports',undefined,session)).status,403);
+assert.equal((await call('activate-admin',{},session)).status,401);
+assert.equal((await call('request-reset',{email})).status,200);
+const reset=token();
+assert.equal((await call('reset-password',{token:reset,password:next})).status,200);
+assert.equal((await call('reset-password',{token:reset,password})).status,400);
+assert.equal((await (await call('session',undefined,session)).json()).account,null);
+assert.equal((await call('login',{email,password})).status,401);
+const newSession=cookie(await call('login',{email,password:next}));
+sqlite.exec("UPDATE member_accounts SET role='admin'");
+for(const event of ['view','livro']){
+  const r=await recordSiteUsage(new Request(origin+'/api/site-usage',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({path:'/',event})}),env);
+  assert.equal(r.status,204);
+}
+sqlite.exec("CREATE TABLE orders (id TEXT,email TEXT,product TEXT,payment_status TEXT,delivery_status TEXT,created_at INTEGER); INSERT INTO orders VALUES('owned','biologiadaia@gmail.com','book','paid','sent',123),('other','other@example.test','book','paid','sent',124)");
+assert.equal((await call('orders')).status,401);
+const orders=await (await call('orders',undefined,newSession)).json();
+assert.deepEqual(orders.orders.map(order=>order.id),['owned']);
+const result=await (await call('overview',undefined,newSession)).json();
+assert.equal(result.usage.length,2);
+assert.equal((await call('reports',undefined,newSession)).status,200);
+assert.equal((await call('logout',{},newSession,'https://other.example.test')).status,403);
+assert.equal((await call('logout',{},newSession)).status,200);
+assert.equal((await call('overview',undefined,newSession)).status,401);
+console.log('Cadastro, verificação, replay, recuperação, RBAC, métricas, origem e logout passaram.');
+const {onRequest}=await import(pathToFileURL(join(bundleDir, 'middleware.mjs')).href);
+assert.equal((await call('intelligence/scenario')).status,404);
+env.MODE='local';
+env.INTELLIGENCE_PREVIEW='true';
+assert.equal((await call('intelligence/scenario')).status,401);
+const liveCookie=cookie(await call('login',{email,password:next}));
+const report=await (await call('intelligence/scenario',undefined,liveCookie)).json();
+assert.equal(report.name,'Grupo Aurora');
+assert.equal(report.indicators[0].current,32);
+assert.equal(report.demo,true);
+assert.equal(report.aiAvailable,false);
+const inputs={itemId:'governanca',perspective:'Executiva'};
+assert.equal((await call('intelligence/explain',inputs,liveCookie,'https://external.example.test')).status,403);
+assert.equal((await call('intelligence/explain',{...inputs,itemId:'relatorio-alheio'},liveCookie)).status,404);
+for(const perspective of report.perspectives){
+ const explanation=await (await call('intelligence/explain',{...inputs,perspective},liveCookie)).json();
+ assert.equal(explanation.mode,'editorial');
+ assert.equal(explanation.reference.id,'aurora-fixture-v1');
+ assert.equal(explanation.scenarioVersion,'aurora-1');
+}
+env.INTELLIGENCE_OPENAI_KEY='fixture-not-a-real-key';
+const priorFetch=globalThis.fetch;
+globalThis.fetch=async(url,options)=>{
+ assert.equal(new URL(url).hostname,'api.openai.com');
+ assert.ok(!options.body.includes(email) && !options.body.includes(liveCookie));
+ const messages=JSON.parse(options.body).messages;
+ assert.match(messages[1].content,/32\/100/);
+ return Response.json({choices:[{message:{content:'{"explanation":"Explicação de teste","action":"Ação de teste","risk":"Risco de teste"}'}}],usage:{total_tokens:42}});
+};
+const draft=await (await call('intelligence/explain',inputs,liveCookie)).json();
+assert.equal(draft.mode,'ai'); assert.equal(draft.totalTokens,42);
+globalThis.fetch=async()=>new Response(null,{status:503});
+assert.equal((await (await call('intelligence/explain',inputs,liveCookie)).json()).mode,'unavailable');
+globalThis.fetch=priorFetch;
+
+const gate = (headers={})=>onRequest({
+ request:new Request(origin+'/conta/discovery-intelligence/',{headers}),
+ env:{COMMERCE:{fetch:request=>accountRoute(request,env,new URL(request.url)).catch(error=>new Response(null,{status:error.status}))}},
+ next:()=>new Response('fixture de página autenticada'),
+});
+assert.equal((await gate()).status,303);
+assert.equal((await gate({cookie:liveCookie})).headers.get('cache-control'),'private, no-store');
+env.MODE='producao';
+assert.equal((await gate({cookie:liveCookie})).status,404);
+assert.equal((await call('intelligence/scenario',undefined,liveCookie)).status,404);
+console.log('Homologação, autenticação, nove perspectivas, fonte, provedor simulado, fallback, minimização e bloqueio de produção passaram.');
