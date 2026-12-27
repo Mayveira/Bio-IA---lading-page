@@ -1,3 +1,4 @@
+import { intelligenceAcademy } from './intelligence-academy';
 import { intelligenceKnowledge } from './intelligence-knowledge';
 import { exportIntelligenceCycle, intelligenceCycles } from './intelligence-cycles';
 import { intelligenceProgress } from './intelligence-progress';
@@ -14,6 +15,7 @@ export function intelligenceEnabled(env: Env) {
 }
 
 export async function intelligenceRoute(request: Request, env: Env, route: string, accountId: string) {
+  if (route === 'intelligence/academy') return intelligenceAcademy(request, env, accountId);
   if (route === 'intelligence/knowledge') return intelligenceKnowledge(request);
   if (route === 'intelligence/cycles/export') return exportIntelligenceCycle(request, env, accountId);
   if (route === 'intelligence/cycles') return intelligenceCycles(request, env, accountId);

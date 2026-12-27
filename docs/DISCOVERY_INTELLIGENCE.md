@@ -137,3 +137,9 @@ O [checklist do Prompt Mestre](CHECKLIST_PROMPT_MESTRE.md) reúne o estado da im
 A jornada privada liga a dimensão recomendada a um catálogo com seis referências. A API oferece busca por palavras sem distinção de maiúsculas e acentos, filtro por origem e dimensão. A página e a API reutilizam os controles de sessão e de ambiente. Cada registro indica título, editor, origem, temas e link. A versão inicial usa metadados estáticos e não requer migração.
 
 O catálogo distingue a apresentação pública do livro, referências externas do NIST e da OCDE e os dois materiais fictícios do Grupo Aurora. Os endereços públicos retornaram HTTP 200 durante a verificação. A fase entrega descoberta de fontes. Indexação de documentos, busca semântica, RAG e cursos continuam pendentes.
+
+## Incremento · Academy
+
+A trilha fictícia **Governança de IA na prática** cobre inventário e responsabilidades, revisão humana e reavaliação com evidências. O Discovery leva à aula da dimensão prioritária. Cada aula explicita a competência e liga ao catálogo Knowledge para aprofundamento.
+
+O Worker corrige os exercícios de forma determinística e o catálogo de aulas omite o gabarito. A migração 0016 grava somente conclusões por conta, versão da trilha e aula, sem armazenar respostas incorretas. Repetir uma resposta correta não duplica o progresso. A regra de conclusão da aula não afeta a nota do Discovery. Certificação, tutores, vídeos e curadoria editorial continuam pendentes. O serviço de prévia cria a tabela apenas em memória.

@@ -9,7 +9,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -219,11 +219,32 @@ const filtered=(await (await call(knowledge+'?q=principios&dimension=base&kind=e
 assert.deepEqual(filtered.map(item=>item.id),['oecd-principles']);
 const empty=(await (await call(knowledge+'?q=termo-inexistente',undefined,liveCookie)).json()).references;
 assert.deepEqual(empty,[]);
+const academy='intelligence/academy';
+assert.equal((await call(academy)).status,401);
+const trail=await (await call(academy,undefined,liveCookie)).json();
+assert.equal(trail.demo,true);
+assert.equal(trail.lessons.length,3);
+assert.ok(trail.lessons.every(lesson=>!lesson.complete && !('correct' in lesson) && !('feedback' in lesson)));
+const attempt={lessonId:'inventario',optionId:'ferramenta',trailVersion:trail.version};
+assert.equal((await call(academy,attempt,liveCookie,'https://evil.example.test')).status,403);
+assert.equal((await call(academy,{...attempt,optionId:'invalid'},liveCookie)).status,400);
+assert.equal((await call(academy,{...attempt,trailVersion:'old'},liveCookie)).status,409);
+assert.equal((await (await call(academy,attempt,liveCookie)).json()).correct,false);
+assert.equal((await (await call(academy,undefined,liveCookie)).json()).lessons[0].complete,false);
+const correct={...attempt,optionId:'finalidade'};
+assert.equal((await (await call(academy,correct,liveCookie)).json()).correct,true);
+assert.equal((await (await call(academy,correct,liveCookie)).json()).correct,true);
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM intelligence_academy_completion').get().n,1);
+assert.equal((await (await call(academy,undefined,liveCookie)).json()).lessons[0].complete,true);
+assert.ok((await (await call(academy,undefined,secondCookie)).json()).lessons.every(lesson=>!lesson.complete));
+assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(knowledge,undefined,liveCookie)).status,404);
+assert.equal((await call(academy,undefined,liveCookie)).status,404);
+assert.equal((await call(academy,correct,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,cycle,liveCookie)).status,404);
 assert.equal((await call(exportRoute,undefined,liveCookie)).status,404);
 console.log('Ciclos versionados, cálculo, repetição, evidência insuficiente e isolamento passaram.');

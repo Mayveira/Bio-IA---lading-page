@@ -10,7 +10,7 @@
 | 2 · Diretrizes | Parcial | Baseline `78d420c`, documentação de inspeção `813fffd`, branch isolada e commits incrementais. Inventário e configurações locais verificados. PRs e pipelines remotos não confirmados. |
 | 3 · Visão | Parcial | Perfil autenticado e nove perspectivas. Personalização por objetivo, experiência e segmento ainda não implementada. |
 | 4.1 · Discovery | Parcial | Diagnósticos públicos preservados. Na prévia: diagnóstico executivo, mapa, riscos e lacunas, 15 perguntas organizacionais com cálculo existente, histórico por conta, comparação versionada, CSV por ciclo e sugestão de próxima atividade. Faltam questionários adaptativos, histórico real, reavaliação individual na área privada e relatório técnico completo. |
-| 4.2 · Academy | Pendente | O roadmap indica treinamentos fictícios. Trilhas, cursos, tutores, avaliações e certificados ainda não existem nesta plataforma. |
+| 4.2 · Academy | Parcial | Trilha inicial de governança com três aulas, exercícios corrigidos no servidor, feedback, referências e progresso privado. O Discovery recomenda uma aula pela dimensão prioritária. Cursos completos, tutores e certificados pendentes. |
 | 4.3 · Consulting | Parcial | Demonstração de governança, responsáveis sugeridos, evidências, riscos, atividade e roadmap. Faltam fluxos de consultoria real, solicitação humana e gestão organizacional. |
 | 4.4 · Mentoring | Pendente | Objetivos profissionais, PDI, simulação de liderança e agendamento não implementados. |
 | 4.5 · Knowledge | Parcial | Biblioteca privada com catálogo inicial, busca textual e filtros por origem e dimensão. O livro aponta para sua apresentação oficial. Ingestão, acesso documental e pesquisa semântica pendentes. |
@@ -29,7 +29,7 @@
 | 16 · Comercial | Parcial | Há fluxos de comércio no repositório de referência. Planos, cupons, assinatura, licenciamento e limites por plano não foram integrados à evolução da plataforma. |
 | 17 · Custos e desempenho | Parcial | Limite de frequência, teto de tokens, timeout e modo editorial. Painel de custos, orçamento por organização, cache e processamento assíncrono pendentes. |
 | 18 · Qualidade de IA | Parcial | Testes distinguem explicação editorial, provedor simulado e indisponibilidade. Faltam avaliação estruturada da qualidade com provedor real e conjuntos para RAG, custo e latência. |
-| 19 · Priorização | Parcial | Fase 0 registrada; Fase 1 em homologação local; Fase 2 cobre conta e jornada simulada. Fase 3 iniciada pelo catálogo Knowledge. Academy e fases 4–5 seguem no backlog. |
+| 19 · Priorização | Parcial | Fase 0 registrada; Fase 1 em homologação local; Fase 2 cobre conta e jornada simulada. Fase 3 iniciada pelo catálogo Knowledge e pela trilha fictícia Academy. Fases 4–5 seguem no backlog. |
 | 20 · Grupo Aurora | Parcial | Cenário fictício, 32/100 inicial, mapa, nove perspectivas, riscos, metas, roadmap e recomendações. As orientações de IA real ainda não foram homologadas. |
 | 21 · Aceite | Parcial | Build, tipos, regressões disponíveis e fluxo HTTP autenticado verificados. Revisão visual, configuração remota privada e integrações reais ainda pendentes. |
 | 22 · Entregáveis | Parcial | O índice abaixo localiza as evidências e distingue documentação de funcionalidade validada. |

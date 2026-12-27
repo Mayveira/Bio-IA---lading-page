@@ -210,7 +210,9 @@ function renderRecommendation(data: CycleHistory) {
     ['Referência', recommendation.source],
   ]), link);
   const related = el('p');
-  related.append(reading);
+  const learning = el('a', 'Praticar na Academy');
+  learning.href = '/conta/discovery-intelligence/academy/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
+  related.append(reading, document.createTextNode(' · '), learning);
   panel.append(related);
   container.append(panel);
 }

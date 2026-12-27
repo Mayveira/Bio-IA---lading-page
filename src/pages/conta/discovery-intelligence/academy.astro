@@ -1,0 +1,36 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout title="Academy | BIO-IA™">
+  <main id="conteudo" class="wrap stack academy">
+    <nav class="actions" aria-label="Área logada">
+      <a href="/conta/">Minha conta</a>
+      <a href="/conta/discovery-intelligence/">Discovery Intelligence</a>
+      <a href="/conta/discovery-intelligence/knowledge/">Knowledge</a>
+    </nav>
+    <header>
+      <h1>BIO-IA™ Academy</h1>
+      <p>Pratique governança de IA com o cenário fictício do Grupo Aurora.</p>
+    </header>
+    <p id="academy-status" role="status">Carregando trilha…</p>
+    <section id="academy-trail" aria-labelledby="academy-title" hidden>
+      <h2 id="academy-title"></h2>
+      <p id="academy-progress" role="status"></p>
+      <div id="academy-lessons"></div>
+    </section>
+  </main>
+</Layout>
+<script src="../../../intelligence/academy.ts"></script>
+<style>
+  .academy { max-width: 970px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
+  h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  #academy-progress { margin-block: .6rem; }
+  #academy-lessons :global(details) { background: #fffdf8; border: 1px solid #d8d4c9; padding: 1rem; border-radius: .65rem; margin-bottom: .7rem; overflow-wrap: anywhere; }
+  #academy-lessons :global(summary) { cursor: pointer; font-weight: 700; min-height: 44px; align-content: center; }
+  #academy-lessons :global(form), #academy-lessons :global(fieldset) { display: grid; gap: .7rem; min-width: 0; }
+  #academy-lessons :global(fieldset) { border: 1px solid #d8d4c9; margin: .55rem 0 0; padding: .75rem; }
+  #academy-lessons :global(label) { display: flex; align-items: start; gap: .5rem; min-height: 44px; }
+  #academy-lessons :global(form button) { justify-self: start; }
+</style>
