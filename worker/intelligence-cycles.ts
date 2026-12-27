@@ -3,6 +3,8 @@ import { evaluate, itemKey, validateAnswers } from '../src/discover/scoring';
 import { body, epoch, HttpError, json, rateLimit, sameOrigin, uuid } from './core';
 import type { Env } from './core';
 import { scenario } from './intelligence-scenario';
+import { recommendNextStep } from './intelligence-recommendation';
+import type { CycleResult } from './intelligence-recommendation';
 
 const track = 'organization';
 const questions = dimensions.map(({ id, title }) => ({
@@ -18,7 +20,47 @@ type SavedCycle = {
 const columns = 'cycle_id AS id,questionnaire_version AS questionnaireVersion,scoring_version AS scoringVersion,result,created_at AS createdAt,answers';
 
 function present({ answers: _answers, result, ...cycle }: SavedCycle) {
-  return { ...cycle, result: JSON.parse(result) };
+  return { ...cycle, result: JSON.parse(result) as CycleResult };
+}
+
+export async function exportIntelligenceCycle(request: Request, env: Env, accountId: string) {
+  if (request.method !== 'GET') throw new HttpError(404, 'Operação não encontrada.');
+  const id = new URL(request.url).searchParams.get('id') ?? '';
+  if (!uuid.test(id)) throw new HttpError(400, 'Ciclo inválido.');
+  const saved = await env.DB.prepare(`SELECT ${columns} FROM intelligence_demo_cycles
+    WHERE account_id=? AND scenario_version=? AND cycle_id=?`)
+    .bind(accountId, scenario.version, id).first<SavedCycle>();
+  if (!saved) throw new HttpError(404, 'Ciclo não encontrado.');
+  const cycle = present(saved);
+  const recommendation = recommendNextStep(cycle.result);
+  const rows: (string | number)[][] = [
+    ['Campo', 'Valor'],
+    ['Cenário', 'Grupo Aurora · demonstração fictícia'],
+    ['Ciclo', cycle.id],
+    ['Data UTC', new Date(cycle.createdAt * 1000).toISOString()],
+    ['Instrumento', cycle.questionnaireVersion],
+    ['Versão do cálculo', cycle.scoringVersion],
+    ['Nota geral /100', cycle.result.total ?? 'Sem nota'],
+    ...cycle.result.dimensions.map(({ title, score }) => [title + ' /100', score ?? 'Sem nota']),
+  ];
+  if (recommendation) rows.push(
+    ['Próxima atividade sugerida', recommendation.title],
+    ['Ação sugerida', recommendation.action],
+    ['Evidência fictícia sugerida', recommendation.evidence],
+    ['Regra da recomendação', recommendation.version],
+  );
+  const cell = (value: string | number) => {
+    const text = String(value);
+    const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  };
+  const csv = '\uFEFF' + rows.map(row => row.map(cell).join(';')).join('\r\n') + '\r\n';
+  return new Response(csv, { headers: {
+    'Content-Type': 'text/csv; charset=utf-8',
+    'Content-Disposition': 'attachment; filename="bio-ia-aurora-ciclo.csv"',
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+  } });
 }
 
 export async function intelligenceCycles(request: Request, env: Env, accountId: string) {
@@ -26,7 +68,10 @@ export async function intelligenceCycles(request: Request, env: Env, accountId: 
     const { results } = await env.DB.prepare(`SELECT ${columns} FROM intelligence_demo_cycles
       WHERE account_id=? AND scenario_version=? ORDER BY sequence DESC LIMIT 20`)
       .bind(accountId, scenario.version).all<SavedCycle>();
-    return json({ questionnaireVersion: approvedQuestionnaire.version, scoringVersion, questions, scale, cycles: results.map(present) });
+    const cycles = results.map(present);
+    return json({ questionnaireVersion: approvedQuestionnaire.version, scoringVersion, questions, scale, cycles,
+      recommendation: cycles.length ? recommendNextStep(cycles[0].result) : null,
+    });
   }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);

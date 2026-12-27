@@ -43,6 +43,7 @@ import Layout from '../../layouts/Layout.astro';
         <h2 id="cycles-title">Reavaliação do Grupo Aurora</h2>
         <p>Responda com base em um cenário fictício. Os ciclos usam o questionário organizacional. Os 32/100 iniciais e a meta de 65/100 pertencem à simulação de governança. A comparação de evolução usa apenas ciclos da mesma versão do instrumento e do cálculo.</p>
         <p id="intelligence-cycle-status" role="status"></p>
+        <div id="intelligence-cycle-recommendation"></div>
         <div id="intelligence-cycle-history"></div>
         <details id="intelligence-cycle-editor" hidden>
           <summary>Registrar um ciclo simulado</summary>
@@ -71,6 +72,7 @@ import Layout from '../../layouts/Layout.astro';
   .cycle-form :global(fieldset) { min-width: 0; border: 1px solid #d8d4c9; border-radius: .6rem; margin: .6rem 0; padding: .75rem; }
   .cycle-form :global(label) { display: grid; gap: .3rem; margin-block: .55rem; }
   #intelligence-cycle-history :global(article) { border-block-end: 1px solid #d8d4c9; padding-block: .65rem; }
+  .intelligence :global(.cycle-download) { display: block; width: fit-content; margin-top: .35rem; }
   .view { max-width: 18rem; margin-block: .75rem; }
   .intelligence :global(.item) { border: 1px solid #d8d4c9; border-radius: .65rem; padding: .85rem; background: var(--ivory); display: grid; gap: .6rem; overflow-wrap: anywhere; }
   .intelligence :global(.item button) { justify-self: start; }

@@ -1,0 +1,68 @@
+# Checklist do Prompt Mestre · BIO-IA™
+
+**Ambiente:** branch `codex/discovery-intelligence-homologacao`. Evidências referentes à prévia local com dados fictícios. A produção permanece fora do escopo. O módulo exige sessão na página e na API e retorna 404 quando executado em modo de produção.
+
+**Como ler:** **Verificado** significa que há implementação e evidência no escopo descrito. **Parcial** indica entrega limitada, validação pendente ou desenho sem execução. **Pendente** indica ausência da funcionalidade solicitada.
+
+| Seção | Estado | Evidência e lacunas |
+|---|---|---|
+| 1 · Missão | Parcial | Jornada de diagnóstico, ação e reavaliação demonstrada com o Grupo Aurora. Uso do livro como base autorizada de conhecimento fica para Knowledge. |
+| 2 · Diretrizes | Parcial | Baseline `78d420c`, documentação de inspeção `813fffd`, branch isolada e commits incrementais. Inventário e configurações locais verificados. PRs e pipelines remotos não confirmados. |
+| 3 · Visão | Parcial | Perfil autenticado e nove perspectivas. Personalização por objetivo, experiência e segmento ainda não implementada. |
+| 4.1 · Discovery | Parcial | Diagnósticos públicos preservados. Na prévia: diagnóstico executivo, mapa, riscos e lacunas, 15 perguntas organizacionais com cálculo existente, histórico por conta, comparação versionada, CSV por ciclo e sugestão de próxima atividade. Faltam questionários adaptativos, histórico real, reavaliação individual na área privada e relatório técnico completo. |
+| 4.2 · Academy | Pendente | O roadmap indica treinamentos fictícios. Trilhas, cursos, tutores, avaliações e certificados ainda não existem nesta plataforma. |
+| 4.3 · Consulting | Parcial | Demonstração de governança, responsáveis sugeridos, evidências, riscos, atividade e roadmap. Faltam fluxos de consultoria real, solicitação humana e gestão organizacional. |
+| 4.4 · Mentoring | Pendente | Objetivos profissionais, PDI, simulação de liderança e agendamento não implementados. |
+| 4.5 · Knowledge | Pendente | Registro de fontes da demonstração. Biblioteca e recuperação de conteúdo autoral ainda não implementadas. |
+| 4.6 · Lab | Parcial | Grupo Aurora oferece cenário interativo fictício. O Toolkit preexistente traz instrumentos. Faltam simuladores dedicados a decisões e riscos na área logada. |
+| 5 · Camada Intelligence | Parcial | Gateway opcional e seleção determinística da perspectiva. Catálogo de especialistas desenhado. Roteamento por especialista, skills executáveis, avaliação e uso transversal pendentes. |
+| 6 · Explicação contextual | Parcial | Explicação sob demanda em indicadores e fases, com nove perspectivas e referência fixa. Teste com provedor simulado e fallback editorial. Sem provedor real, novas ações de IA ou explicações para todos os elementos. |
+| 7 · Adaptive Consulting | Parcial | Ciclo de diagnóstico, explicação, andamento, evidência, reavaliação e comparação. A última nota mais baixa sugere uma atividade pela regra versionada da demo. Falta adaptar planos com evidências aceitas por especialistas e integração com cursos reais. |
+| 8 · Roadmap | Parcial | 180 dias, quatro apresentações, atividades, dependências, responsáveis, evidências, critérios e andamento por conta. Reutilização em múltiplos cenários e edição do plano ainda pendentes. |
+| 9 · Meu BIO-IA | Parcial | Conta, acesso ao Discovery Intelligence, pedidos no código de referência, progresso, histórico e próximo passo da demo. Faltam objetivos, competências, privacidade autogerida, planos reais e histórico de IA. |
+| 10 · Multiempresa | Pendente | Há segregação por conta nas tabelas da demo. Não há cadastro de organizações, funções corporativas ou segregação multiempresa implementada. |
+| 11 · RAG | Pendente | Fontes estáticas e rastreáveis da simulação. Faltam ingestão aprovada, ACL documental, pesquisa híbrida, citações recuperadas e testes de recuperação. |
+| 12 · Arquitetura | Parcial | Astro, Pages, Worker e D1 reutilizados. Modelo opcional com timeout e limites, e fluxo determinístico para notas e permissões. Gateway multiprovedor, observabilidade consolidada e arquitetura corporativa pendentes. |
+| 13 · Segurança e privacidade | Parcial | Sessão, autorização, controle de origem, segregação por conta, validação, limites e bloqueio de produção testados. Exportação autenticada de resultado simulado. Retenção formal, exclusão, auditoria completa, incidentes e avaliação LGPD pendentes. |
+| 14 · UX/UI | Parcial | Interface responsiva implementada em CSS, estados de feedback e controles semânticos. Validação visual em navegador, tablet e auditoria de acessibilidade ainda pendentes. |
+| 15 · Administração editorial | Pendente | Administração preexistente não cobre o fluxo editorial, aprovação, conteúdos por perspectiva ou versionamento de publicação. |
+| 16 · Comercial | Parcial | Há fluxos de comércio no repositório de referência. Planos, cupons, assinatura, licenciamento e limites por plano não foram integrados à evolução da plataforma. |
+| 17 · Custos e desempenho | Parcial | Limite de frequência, teto de tokens, timeout e modo editorial. Painel de custos, orçamento por organização, cache e processamento assíncrono pendentes. |
+| 18 · Qualidade de IA | Parcial | Testes distinguem explicação editorial, provedor simulado e indisponibilidade. Faltam avaliação estruturada da qualidade com provedor real e conjuntos para RAG, custo e latência. |
+| 19 · Priorização | Parcial | Fase 0 registrada; Fase 1 em homologação local; Fase 2 cobre conta e jornada simulada. Fases 3–5 seguem no backlog. |
+| 20 · Grupo Aurora | Parcial | Cenário fictício, 32/100 inicial, mapa, nove perspectivas, riscos, metas, roadmap e recomendações. As orientações de IA real ainda não foram homologadas. |
+| 21 · Aceite | Parcial | Build, tipos, regressões disponíveis e fluxo HTTP autenticado verificados. Revisão visual, configuração remota privada e integrações reais ainda pendentes. |
+| 22 · Entregáveis | Parcial | O índice abaixo localiza as evidências e distingue documentação de funcionalidade validada. |
+| 23 · Execução | Parcial | Benchmarking documentado, alterações incrementais e testes locais. Sem publicação em produção ou contratação. Revisão em PR não confirmada pelo GitHub. |
+| 24 · Ordem de execução | Verificado | Inspeção, baseline, plano e implementação incremental em branch isolada. Este estado se refere à ordem de trabalho, não ao aceite integral da plataforma. |
+
+## Índice dos 20 entregáveis
+
+| # | Entregável | Onde está e estado |
+|---|---|---|
+| 1 | Diagnóstico técnico | [Baseline](INTELLIGENCE_BASELINE.md), inspeção local com lacunas remotas |
+| 2 | Product Blueprint | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), escopo inicial |
+| 3 | Arquitetura de referência | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), MVP |
+| 4 | Diagrama de componentes | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), Mermaid |
+| 5 | Modelo de dados | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md) e migrações 0014–0015 |
+| 6 | Mapa de integrações | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), distingue integração prevista e validada |
+| 7 | Catálogo de especialistas | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), desenho inicial |
+| 8 | Catálogo de Agent Skills | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), desenho inicial |
+| 9 | Fluxos de experiência | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), jornada da demo |
+| 10 | Design System | [Design System](DESIGN_SYSTEM.md) e seção de UI da prévia |
+| 11 | Backlog | Este checklist e [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md) |
+| 12 | Roadmap de implementação | [Baseline](INTELLIGENCE_BASELINE.md) e fases neste checklist |
+| 13 | Matriz de riscos | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), riscos do MVP |
+| 14 | Segurança e governança | [Security](SECURITY.md) e [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md) |
+| 15 | Avaliação de IA | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), estratégia inicial sem avaliação real do modelo |
+| 16 | Plano de testes | [Test Plan](TEST_PLAN.md) e suíte `tests/intelligence.sh` |
+| 17 | ADRs | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md), decisões da homologação |
+| 18 | Changelog | [Discovery Intelligence](DISCOVERY_INTELLIGENCE.md) e commits da branch |
+| 19 | Regressões | [Baseline](INTELLIGENCE_BASELINE.md) e resultados incrementais documentados |
+| 20 | Prévia funcional | `scripts/preview-intelligence.sh`, loopback autenticado; homologação remota pendente |
+
+## Próximas etapas em ordem de dependência
+
+1. Revisar visualmente o fluxo e validar uma instância privada com login e dados fictícios. Validar separadamente um provedor real, se autorizado.
+2. Validar vínculo de titularidade e versões antes de conectar o histórico real ao Meu BIO-IA.
+3. Iniciar Knowledge e Academy com fontes aprovadas e permissões por documento. Consulting, Mentoring, Lab e multiempresa seguem as dependências do plano.

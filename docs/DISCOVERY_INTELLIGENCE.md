@@ -123,3 +123,11 @@ Acesse `http://localhost:3088/conta/`. Para homologação remota, configure uma 
 - [BetterUp for Organizations](https://www.betterup.com/platform) · Jornada de desenvolvimento e acompanhamento. Aplicação na conexão entre diagnóstico, atividades e reavaliação.
 - [Microsoft Power BI · Row-level security](https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security) · Limites no acesso aos dados analíticos. Aplicação no desenho de titularidade e segregação por organização no servidor.
 - [Microsoft Power BI · Drillthrough](https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough) · Exploração orientada pelo indicador selecionado. Aplicação no botão contextual de cada resultado e atividade.
+
+## Incremento · recomendações e exportação da reavaliação
+
+O último ciclo salvo pode sugerir uma atividade do roadmap pela menor nota disponível. A regra `aurora-priority-1` liga Base ao inventário, Inteligência à revisão de casos críticos e Organização à reavaliação. Empates são explícitos e a ordem do instrumento determina a primeira sugestão. Um ciclo parcial traz aviso e um ciclo sem notas ou sem lacunas entre as dimensões disponíveis não gera sugestão. A regra é exclusiva da simulação e não grava novas atividades, não recalcula notas nem envia dados ao modelo.
+
+Cada ciclo pode ser baixado como CSV autenticado. O arquivo contém contexto fictício, data, versões, notas e sugestão quando disponível. Respostas brutas, evidências livres, e-mail e nome da conta ficam fora do arquivo. A consulta exige titularidade e retorna 404 para ciclo de outra conta. Nada foi migrado remotamente.
+
+O [checklist do Prompt Mestre](CHECKLIST_PROMPT_MESTRE.md) reúne o estado da implementação e o índice dos 20 entregáveis.

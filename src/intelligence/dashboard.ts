@@ -1,3 +1,4 @@
+import type { recommendNextStep } from '../../worker/intelligence-recommendation';
 import { evidenceLimit, statuses } from './progress';
 import type { ActivityProgress } from './progress';
 import type { scenario, sources } from '../../worker/intelligence-scenario';
@@ -140,6 +141,7 @@ function renderRoadmap(scenario: Scenario, canEdit: boolean) {
   for (const phase of scenario.phases) {
     const card = el('article');
     card.className = 'item';
+    card.id = 'intelligence-phase-' + phase.id;
     card.append(el('p', phase.days + ' · Proposta'), el('h3', phase.label), el('p', phase.context));
     const data: [string, string][] = [
       ['Prioridade', phase.priority], ['Responsável sugerido', phase.owner], ['Dependência', phase.depends],
@@ -171,7 +173,42 @@ type CycleHistory = {
   questions: { title: string; items: { id: string; label: string }[] }[];
   scale: { value: string; label: string }[];
   cycles: Cycle[];
+  recommendation: ReturnType<typeof recommendNextStep>;
 };
+
+function renderRecommendation(data: CycleHistory) {
+  const container = get('cycle-recommendation');
+  const recommendation = data.recommendation;
+  container.replaceChildren();
+  if (!recommendation) {
+    if (data.cycles.length) {
+      const hasScores = data.cycles[0].result.dimensions.some(item => item.score !== null);
+      container.append(el('p', hasScores
+        ? 'As dimensões com nota no último ciclo não indicam uma lacuna na escala aplicada.'
+        : 'O último ciclo não tem notas suficientes para sugerir uma atividade.'));
+    }
+    return;
+  }
+  const panel = el('article');
+  panel.className = 'explanation';
+  const link = el('a', 'Ver atividade no roadmap');
+  link.href = '#intelligence-phase-' + recommendation.phaseId;
+  panel.append(
+    el('h3', 'Próxima atividade sugerida'),
+    el('p', recommendation.title),
+    el('p', `${recommendation.dimension} registrou ${recommendation.score}/100, a menor nota disponível no último ciclo simulado.`),
+  );
+  if (recommendation.tiedDimensions.length)
+    panel.append(el('p', 'Também com a menor nota: ' + recommendation.tiedDimensions.join(', ') + '. A ordem do instrumento definiu a sugestão inicial.'));
+  if (recommendation.partial)
+    panel.append(el('p', 'O ciclo tem dimensões sem nota. Revise as respostas antes de usar esta prioridade.'));
+  panel.append(details([
+    ['Ação', recommendation.action],
+    ['Evidência fictícia', recommendation.evidence],
+    ['Referência', recommendation.source],
+  ]), link);
+  container.append(panel);
+}
 
 function renderCycles(cycles: Cycle[]) {
   const history = get('cycle-history');
@@ -192,7 +229,10 @@ function renderCycles(cycles: Cycle[]) {
       entries.push(['Variação desde o ciclo anterior comparável', (delta > 0 ? '+' : '') + delta + ' pontos']);
     }
     entries.push(...cycle.result.dimensions.map(item => [item.title, scoreLabel(item.score)] as [string, string]));
-    row.append(details(entries), el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion));
+    const download = el('a', 'Baixar resultado em CSV');
+    download.className = 'cycle-download';
+    download.href = '/api/account/intelligence/cycles/export?' + new URLSearchParams({ id: cycle.id });
+    row.append(details(entries), el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion), download);
     return row;
   }));
 }
@@ -221,6 +261,7 @@ async function loadCycles() {
     });
     get('cycle-questions').replaceChildren(...fieldsets);
     renderCycles(data.cycles);
+    renderRecommendation(data);
     feedback.textContent = '';
     editor.hidden = false;
     let cycleId = crypto.randomUUID();
@@ -234,9 +275,10 @@ async function loadCycles() {
       for (const fieldset of fieldsets) fieldset.disabled = true;
       feedback.textContent = 'Calculando e salvando o ciclo…';
       try {
-        const { cycle } = await api<{ cycle: Cycle }>('cycles', request);
-        data.cycles = [cycle, ...data.cycles.filter(item => item.id !== cycle.id)].slice(0, 20);
-        renderCycles(data.cycles);
+        await api('cycles', request);
+        const updated = await api<CycleHistory>('cycles');
+        renderCycles(updated.cycles);
+        renderRecommendation(updated);
         cycleForm.reset();
         cycleId = crypto.randomUUID();
         editor.open = false;
