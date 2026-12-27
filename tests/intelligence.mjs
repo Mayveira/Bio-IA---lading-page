@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -491,8 +491,12 @@ assert.equal((await call(consulting,{...initiative,dueDate:'2027-02-30'},liveCoo
 assert.equal((await call(consulting,{...initiative,status:'complete'},liveCookie)).status,400);
 assert.equal((await call(consulting,initiative,liveCookie,'https://external.example.test')).status,403);
 assert.equal((await (await call(consulting,initiative,liveCookie)).json()).initiative.revision,1);
-const secondInitiative = {...initiative,id:crypto.randomUUID(),title:'Validar escalonamento'};
-assert.equal((await call(consulting,secondInitiative,liveCookie)).status,200);
+assert.equal((await call(consulting,{...initiative,id:crypto.randomUUID(),discoveryCycleId:calculated.id},secondCookie)).status,404);
+assert.equal((await call(consulting,{...initiative,id:crypto.randomUUID(),discoveryCycleId:ownIndividual.id},liveCookie)).status,404);
+assert.ok((await (await call(consulting,undefined,liveCookie)).json()).discoveryCycles.some(row=>row.id===calculated.id && row.score===50));
+const secondInitiative = {...initiative,id:crypto.randomUUID(),title:'Validar escalonamento',discoveryCycleId:calculated.id};
+assert.equal((await (await call(consulting,secondInitiative,liveCookie)).json()).initiative.discoveryCycleId,calculated.id);
+assert.equal((await (await call(consulting,{...initiative,id:secondInitiative.id,revision:1},liveCookie)).json()).initiative.discoveryCycleId,calculated.id);
 assert.equal((await call(consulting,initiative,liveCookie)).status,409);
 const measured = { metric:'Chamados revisados (%)', target:80, measured:0, measuredOn:'2027-03-01' };
 assert.equal((await call(consulting,{...initiative,...measured,revision:1},liveCookie)).status,400);

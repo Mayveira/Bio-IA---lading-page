@@ -9,10 +9,12 @@ type Initiative = {
   id: string; phaseId: string; title: string; owner: string; priority: 'high' | 'medium' | 'low';
   dueDate: string; risk: string; deliverable: string; acceptance: string; evidence: string;
   approver: string; consulted: string; informed: string; metric: string;
+  discoveryCycleId: string | null;
   target: number | null; measured: number | null; measuredOn: string;
   status: 'planned' | 'active' | 'complete' | 'archived'; revision: number;
 };
-type Plan = { canReview: boolean; initiatives: Initiative[]; version: string; proposals: Proposal[]; draft: Draft | null; source: string };
+type DiscoveryCycle = { id: string; createdAt: number; score: number | null };
+type Plan = { canReview: boolean; discoveryCycles: DiscoveryCycle[]; initiatives: Initiative[]; version: string; proposals: Proposal[]; draft: Draft | null; source: string };
 const get = (id: string) => document.getElementById('consulting-' + id)!;
 const form = get('form') as HTMLFormElement;
 const phase = form.elements.namedItem('phase') as HTMLSelectElement;
@@ -69,11 +71,29 @@ function setupInitiatives(plan: Plan) {
   let busy = false;
   fields('phaseId').replaceChildren(...plan.proposals.map(item => new Option(item.title, item.id)));
 
+  const params = new URLSearchParams(location.search);
+  const suggestedCycle = params.get('cycle');
+  const suggestedPhase = params.get('phase');
+  const cycleLabel = (cycle: DiscoveryCycle) => {
+    const date = dateFormat.format(new Date(cycle.createdAt * 1000));
+    return `${date} · ${cycle.score === null ? 'Sem nota geral' : number.format(cycle.score) + '/100'} · ${cycle.id.slice(0, 8)}`;
+  };
+  const renderCycles = () => {
+    fields('discoveryCycleId').replaceChildren(new Option('Sem diagnóstico vinculado', ''),
+      ...plan.discoveryCycles.map(cycle => new Option(cycleLabel(cycle), cycle.id)));
+    get('discovery-hint').textContent = plan.discoveryCycles.length
+      ? 'Vincule o ciclo organizacional que motivou esta iniciativa.'
+      : 'Ao concluir um diagnóstico organizacional no Discovery, você poderá vinculá-lo aqui.';
+  };
+
   const edit = (item?: Initiative) => {
     form.reset();
     selected = item;
     pendingId = item?.id ?? crypto.randomUUID();
-    fields('phaseId').value = item?.phaseId ?? phase.value;
+    fields('phaseId').value = item?.phaseId ??
+      (plan.proposals.some(proposal => proposal.id === suggestedPhase) ? suggestedPhase! : phase.value);
+    fields('discoveryCycleId').value = item ? (item.discoveryCycleId ?? '')
+      : (plan.discoveryCycles.some(cycle => cycle.id === suggestedCycle) ? suggestedCycle! : '');
     if (item) {
       for (const name of ['title','owner','priority','dueDate','risk','deliverable','acceptance','evidence','status','approver','consulted','informed','metric','target','measured','measuredOn'] as const)
         fields(name).value = String(item[name] ?? '');
@@ -121,6 +141,15 @@ function setupInitiatives(plan: Plan) {
           : `Resultado medido ${number.format(item.measured)} em ${dateFormat.format(new Date(item.measuredOn + 'T00:00:00Z'))}`;
         measurement.textContent = `${item.metric} · Meta proposta ${number.format(item.target)} · ${result}`;
         card.append(measurement);
+      }
+      const linkedCycle = plan.discoveryCycles.find(cycle => cycle.id === item.discoveryCycleId);
+      if (linkedCycle) {
+        const source = document.createElement('p');
+        const link = document.createElement('a');
+        link.href = '/api/account/intelligence/cycles/export?' + new URLSearchParams({ id: linkedCycle.id });
+        link.textContent = 'Baixar diagnóstico vinculado';
+        source.append('Diagnóstico de origem · ' + cycleLabel(linkedCycle) + ' · ', link);
+        card.append(source);
       }
       const history = document.createElement('details');
       const summary = document.createElement('summary');
@@ -217,7 +246,10 @@ function setupInitiatives(plan: Plan) {
     if (busy) return;
     setBusy(true);
     try {
-      plan.initiatives = (await request<Plan>()).initiatives;
+      const latest = await request<Plan>();
+      plan.initiatives = latest.initiatives;
+      plan.discoveryCycles = latest.discoveryCycles;
+      renderCycles();
       render();
       edit();
       refresh.hidden = true;
@@ -248,6 +280,7 @@ function setupInitiatives(plan: Plan) {
       feedback.textContent = error instanceof Error ? error.message : 'Não foi possível salvar a iniciativa.';
     } finally { setBusy(false); }
   });
+  renderCycles();
   edit();
   render();
 }
@@ -327,6 +360,8 @@ async function load() {
   setupInitiatives(plan);
   get('workspace').hidden = false;
   if (plan.canReview) void showReviewQueue(plan);
+  if (location.hash === '#consulting-initiative-heading')
+    get('initiative-heading').scrollIntoView();
   status.textContent = plan.draft ? 'Plano salvo carregado.' : '';
   phase.addEventListener('change', () => renderProposal(plan));
   form.addEventListener('submit', async event => {

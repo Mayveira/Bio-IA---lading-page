@@ -1,12 +1,25 @@
 import { HttpError, json, rateLimit, uuid } from './core';
 import type { Env } from './core';
-import { phases } from './intelligence-scenario';
+import { phases, scenario } from './intelligence-scenario';
 
-const columns = 'id, phase_id AS phaseId, title, owner, priority, due_date AS dueDate, risk, deliverable, acceptance, evidence, status, approver, consulted, informed, metric, target, measured, measured_on AS measuredOn, revision';
+const columns = 'id, phase_id AS phaseId, title, owner, priority, due_date AS dueDate, risk, deliverable, acceptance, evidence, status, approver, consulted, informed, metric, target, measured, measured_on AS measuredOn, discovery_cycle_id AS discoveryCycleId, revision';
 
 export async function consultingInitiatives(env: Env, accountId: string) {
   const { results } = await env.DB.prepare(`SELECT ${columns} FROM intelligence_consulting_initiative
     WHERE account_id=? ORDER BY due_date, id`).bind(accountId).all();
+  return results;
+}
+
+export async function consultingDiscoveryCycles(env: Env, accountId: string) {
+  const { results } = await env.DB.prepare(`SELECT cycle_id AS id, created_at AS createdAt,
+    json_extract(result,'$.total') AS score
+    FROM intelligence_demo_cycles
+    WHERE account_id=? AND scenario_version=? AND track='organization'
+    AND (sequence IN (SELECT sequence FROM intelligence_demo_cycles
+      WHERE account_id=? AND scenario_version=? AND track='organization' ORDER BY sequence DESC LIMIT 20)
+      OR cycle_id IN (SELECT discovery_cycle_id FROM intelligence_consulting_initiative WHERE account_id=?))
+    ORDER BY sequence DESC`).bind(accountId, scenario.version, accountId, scenario.version, accountId)
+    .all<{id: string; createdAt: number; score: number | null}>();
   return results;
 }
 
@@ -55,22 +68,36 @@ export async function saveConsultingInitiative(request: Request, env: Env, accou
       (measured !== null && (!metric || !validDate(measuredOn) || !evidence)) ||
       (measured === null && measuredOn))
     throw new HttpError(400, 'Informe indicador e meta juntos. Para registrar um resultado, inclua a data e a evidência da medição.');
+  let discoveryCycleId: string | null = null;
+  if (data.discoveryCycleId === undefined && revision > 0) {
+    const prior = await env.DB.prepare(`SELECT discovery_cycle_id AS id FROM intelligence_consulting_initiative
+      WHERE account_id=? AND id=? AND revision=?`).bind(accountId,id,revision).first<{id: string | null}>();
+    discoveryCycleId = prior?.id ?? null;
+  } else if (data.discoveryCycleId !== undefined && data.discoveryCycleId !== null && data.discoveryCycleId !== '') {
+    if (typeof data.discoveryCycleId !== 'string' || !uuid.test(data.discoveryCycleId))
+      throw new HttpError(400, 'Selecione um diagnóstico organizacional válido.');
+    const cycle = await env.DB.prepare(`SELECT cycle_id AS id FROM intelligence_demo_cycles
+      WHERE account_id=? AND scenario_version=? AND track='organization' AND cycle_id=?`)
+      .bind(accountId,scenario.version,data.discoveryCycleId).first<{id: string}>();
+    if (!cycle) throw new HttpError(404, 'Diagnóstico organizacional não encontrado.');
+    discoveryCycleId = cycle.id;
+  }
   const values = [phaseId, title, owner, priority, dueDate, risk, deliverable, acceptance, evidence, status,
-    approver, consulted, informed, metric, target, measured, measuredOn];
+    approver, consulted, informed, metric, target, measured, measuredOn, discoveryCycleId];
   await rateLimit(request, env, 'consulting-initiatives:' + accountId, 60, 'scope');
 
   const statement = revision === 0
     ? env.DB.prepare(`INSERT INTO intelligence_consulting_initiative
-      (account_id,id,phase_id,title,owner,priority,due_date,risk,deliverable,acceptance,evidence,status,approver,consulted,informed,metric,target,measured,measured_on,revision)
-      SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1
+      (account_id,id,phase_id,title,owner,priority,due_date,risk,deliverable,acceptance,evidence,status,approver,consulted,informed,metric,target,measured,measured_on,discovery_cycle_id,revision)
+      SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1
       WHERE (SELECT COUNT(*) FROM intelligence_consulting_initiative WHERE account_id=?) < 100
       ON CONFLICT(account_id,id) DO NOTHING`).bind(accountId,id,...values,accountId)
     : env.DB.prepare(`UPDATE intelligence_consulting_initiative
       SET phase_id=?,title=?,owner=?,priority=?,due_date=?,risk=?,deliverable=?,acceptance=?,evidence=?,status=?,
-          approver=?,consulted=?,informed=?,metric=?,target=?,measured=?,measured_on=?,revision=revision+1
+          approver=?,consulted=?,informed=?,metric=?,target=?,measured=?,measured_on=?,discovery_cycle_id=?,revision=revision+1
       WHERE account_id=? AND id=? AND revision=?`).bind(...values,accountId,id,revision);
   const saved = await statement.run();
   if (saved.meta.changes !== 1)
     throw new HttpError(409, 'A iniciativa mudou, ou o limite de 100 registros foi atingido. Confira a versão salva.');
-  return json({ initiative: { id, phaseId, title, owner, priority, dueDate, risk, deliverable, acceptance, evidence, status, approver, consulted, informed, metric, target, measured, measuredOn, revision: revision + 1 } });
+  return json({ initiative: { id, phaseId, title, owner, priority, dueDate, risk, deliverable, acceptance, evidence, status, approver, consulted, informed, metric, target, measured, measuredOn, discoveryCycleId, revision: revision + 1 } });
 }

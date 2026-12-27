@@ -53,6 +53,10 @@ import Layout from '../../../layouts/Layout.astro';
             <label>Prazo <input name="dueDate" type="date" required /></label>
             <label>Situação <select name="status"><option value="planned">Planejada</option><option value="active">Em andamento</option><option value="complete">Concluída</option><option value="archived">Arquivada</option></select></label>
           </div>
+          <label>Diagnóstico organizacional de origem
+            <select name="discoveryCycleId" aria-describedby="consulting-discovery-hint"></select>
+          </label>
+          <p id="consulting-discovery-hint"></p>
           <fieldset class="initiative-grid">
             <legend>Responsabilidades</legend>
             <label>Quem aprova <input name="approver" maxlength="100" /></label>
@@ -93,7 +97,7 @@ import Layout from '../../../layouts/Layout.astro';
   .planning-grid { display: grid; gap: 1rem; align-items: start; }
   @media (min-width: 800px) { .planning-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
   .initiative-panel { border-top: .3rem solid #477d77 !important; }
-  #consulting-initiatives-title { scroll-margin-top: 7rem; }
+  #consulting-initiative-heading, #consulting-initiatives-title { scroll-margin-top: 7rem; }
   #consulting-totals { padding: .65rem .95rem; border-radius: .55rem; background: #edf3ef; color: #224c41; }
   #consulting-initiatives :global(details) { margin-block: .75rem; }
   #consulting-initiatives :global(summary) { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }

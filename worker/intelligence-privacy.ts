@@ -13,7 +13,7 @@ const collections = [
   { key: 'consulting', table: 'intelligence_consulting_draft', order: 'updated_at,scenario_version',
     columns: 'scenario_version,phase_id,objective,revision,updated_at' },
   { key: 'consultingInitiatives', table: 'intelligence_consulting_initiative', order: 'due_date,id',
-    columns: 'id,phase_id,title,owner,priority,due_date,risk,deliverable,acceptance,evidence,status,approver,consulted,informed,metric,target,measured,measured_on,revision' },
+    columns: 'id,phase_id,title,owner,priority,due_date,risk,deliverable,acceptance,evidence,status,approver,consulted,informed,metric,target,measured,measured_on,discovery_cycle_id,revision' },
   { key: 'consultingMeasurements', table: 'intelligence_consulting_measurement', order: 'initiative_id,revision',
     columns: 'initiative_id,revision,metric,target,measured,measured_on,evidence' },
   { key: 'consultingReviews', table: 'intelligence_consulting_review', order: 'initiative_id,revision',

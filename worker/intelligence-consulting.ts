@@ -1,6 +1,6 @@
 import { body, epoch, HttpError, json, sameOrigin, uuid } from './core';
 import type { Env } from './core';
-import { consultingInitiatives, saveConsultingInitiative } from './intelligence-consulting-initiatives';
+import { consultingDiscoveryCycles, consultingInitiatives, saveConsultingInitiative } from './intelligence-consulting-initiatives';
 import { consultingReviewQueue, decideConsultingReview, submitConsultingReview } from './intelligence-consulting-reviews';
 import { phases, sources } from './intelligence-scenario';
 
@@ -32,10 +32,10 @@ export async function intelligenceConsulting(request: Request, env: Env, account
         ORDER BY m.revision DESC LIMIT 21`).bind(accountId, initiative, before).all<{revision: number}>();
       return json({ measurements: results.slice(0, 20), next: results.length > 20 ? results[19].revision : null });
     }
-    const draft = await env.DB.prepare(`SELECT phase_id AS phaseId,objective,revision,updated_at AS updatedAt
+    const [draft, initiatives, discoveryCycles] = await Promise.all([env.DB.prepare(`SELECT phase_id AS phaseId,objective,revision,updated_at AS updatedAt
       FROM intelligence_consulting_draft WHERE account_id=? AND scenario_version=?`)
-      .bind(accountId, version).first<Draft>();
-    return json({ version, demo: true, canReview: isAdmin, proposals, draft, initiatives: await consultingInitiatives(env, accountId), source: sources['aurora-roadmap-v1'].title });
+      .bind(accountId, version).first<Draft>(), consultingInitiatives(env, accountId), consultingDiscoveryCycles(env, accountId)]);
+    return json({ version, demo: true, canReview: isAdmin, proposals, draft, initiatives, discoveryCycles, source: sources['aurora-roadmap-v1'].title });
   }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);

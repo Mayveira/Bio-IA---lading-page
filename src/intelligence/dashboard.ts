@@ -216,7 +216,7 @@ function renderRecommendation(data: CycleHistory) {
   const learning = el('a', 'Praticar na Academy');
   learning.href = '/conta/discovery-intelligence/academy/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
   const planning = el('a', 'Planejar no Consulting');
-  planning.href = '/conta/discovery-intelligence/consulting/?' + new URLSearchParams({ phase: recommendation.phaseId });
+  planning.href = '/conta/discovery-intelligence/consulting/?' + new URLSearchParams({ phase: recommendation.phaseId, cycle: data.cycles[0].id }) + '#consulting-initiative-heading';
   const mentoring = el('a', 'Desenvolver competência no Mentoring');
   mentoring.href = '/conta/discovery-intelligence/mentoring/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
   related.append(reading, document.createTextNode(' · '), learning, document.createTextNode(' · '), planning,
