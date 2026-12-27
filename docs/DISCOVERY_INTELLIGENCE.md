@@ -97,6 +97,14 @@ O usuário pode marcar uma fase como a fazer, em andamento ou concluída. Conclu
 
 Verificações deste incremento. Teste isolado de duas contas, validação da evidência, tentativa de forjar a conta, concorrência, controles de origem, nota invariável e bloqueio de produção. Prévia local via HTTP validada após login, incluindo persistência por releitura e rejeição de uma revisão obsoleta. A tentativa de Chromium iniciou o navegador, mas a navegação local abortou ou expirou, portanto a revisão visual permanece pendente.
 
+## Incremento · ciclos de reavaliação
+
+Na sessão autenticada, a reavaliação usa as 15 perguntas organizacionais e o cálculo determinístico do repositório de referência. O servidor calcula e salva um snapshot por conta e cenário. A migração 0015 cria histórico separado das avaliações reais. A API valida as versões do questionário e do cálculo e expõe os 20 ciclos mais recentes da conta. Repetir a mesma solicitação devolve o resultado salvo. Reutilizar o identificador com outras respostas retorna conflito.
+
+A comparação usa o ciclo anterior com as mesmas versões e duas notas gerais disponíveis. As premissas de 32/100 e 65/100 da demonstração de governança ficam fora do comparativo do questionário organizacional. Respostas insuficientes podem resultar em um ciclo salvo sem nota geral. Nenhuma ação do roadmap altera a nota. A prévia local aplica a migração em memória. Em homologação remota, aplicar a migração somente ao D1 isolado.
+
+Validação do incremento. O teste isolado cobre 50/100 e 75/100 na escala existente, diferença de 25 pontos, ausência de nota, solicitação repetida, conflito, versão obsoleta, autorização, isolamento e bloqueio em produção.
+
 **Changelog.** Baseline separada. Primeira jornada privada com mapa de maturidade, nove perspectivas, roadmap de 180 dias, fontes fictícias rastreáveis, integração opcional, e testes de isolamento. Foram adicionados arquivos em `worker`, `functions/conta`, `src/pages/conta`, `src/intelligence`, `scripts` e `tests`. O Discovery público, rubrica, vendas e dados reais ficaram fora das mudanças da fase.
 
 ## Prévia funcional

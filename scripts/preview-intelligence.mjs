@@ -75,7 +75,7 @@ async function asset(pathname) {
 const redirects = new Set(['/conta', '/conta/discovery-intelligence']);
 const routes = new Set([
   '/api/account/session', '/api/account/login', '/api/account/logout',
-  '/api/account/intelligence/scenario', '/api/account/intelligence/explain', '/api/account/intelligence/progress',
+  '/api/account/intelligence/scenario', '/api/account/intelligence/explain', '/api/account/intelligence/progress', '/api/account/intelligence/cycles',
 ]);
 createServer(async (incoming, outgoing) => {
   try {

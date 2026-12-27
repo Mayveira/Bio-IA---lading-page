@@ -162,6 +162,97 @@ function renderRoadmap(scenario: Scenario, canEdit: boolean) {
   }
   get('roadmap').replaceChildren(container);
 }
+type Cycle = {
+  id: string; questionnaireVersion: string; scoringVersion: string; createdAt: number;
+  result: { total: number | null; dimensions: { id: string; title: string; score: number | null }[] };
+};
+type CycleHistory = {
+  questionnaireVersion: string; scoringVersion: string;
+  questions: { title: string; items: { id: string; label: string }[] }[];
+  scale: { value: string; label: string }[];
+  cycles: Cycle[];
+};
+
+function renderCycles(cycles: Cycle[]) {
+  const history = get('cycle-history');
+  if (!cycles.length) {
+    history.replaceChildren(el('p', 'Nenhum ciclo simulado registrado.'));
+    return;
+  }
+  const when = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+  const scoreLabel = (score: number | null) => score === null ? 'Sem nota' : score + '/100';
+  history.replaceChildren(...cycles.map((cycle, index) => {
+    const row = el('article');
+    const previous = cycles.slice(index + 1).find(item =>
+      item.questionnaireVersion === cycle.questionnaireVersion && item.scoringVersion === cycle.scoringVersion);
+    row.append(el('h3', 'Ciclo simulado · ' + when.format(cycle.createdAt * 1000)));
+    const entries: [string, string][] = [['Nota geral', scoreLabel(cycle.result.total)]];
+    if (previous && cycle.result.total !== null && previous.result.total !== null) {
+      const delta = cycle.result.total - previous.result.total;
+      entries.push(['Variação desde o ciclo anterior comparável', (delta > 0 ? '+' : '') + delta + ' pontos']);
+    }
+    entries.push(...cycle.result.dimensions.map(item => [item.title, scoreLabel(item.score)] as [string, string]));
+    row.append(details(entries), el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion));
+    return row;
+  }));
+}
+
+async function loadCycles() {
+  const feedback = get('cycle-status');
+  const editor = get('cycle-editor') as HTMLDetailsElement;
+  const cycleForm = get('cycle-form') as HTMLFormElement;
+  feedback.textContent = 'Carregando ciclos…';
+  try {
+    const data = await api<CycleHistory>('cycles');
+    const fieldsets = data.questions.map(group => {
+      const fieldset = el('fieldset');
+      fieldset.append(el('legend', group.title));
+      for (const { id, label } of group.items) {
+        const wrapper = el('label', label);
+        const field = el('select');
+        field.name = id;
+        field.required = true;
+        field.add(new Option('Selecione', ''));
+        for (const option of data.scale) field.add(new Option(option.label, option.value));
+        wrapper.append(field);
+        fieldset.append(wrapper);
+      }
+      return fieldset;
+    });
+    get('cycle-questions').replaceChildren(...fieldsets);
+    renderCycles(data.cycles);
+    feedback.textContent = '';
+    editor.hidden = false;
+    let cycleId = crypto.randomUUID();
+    cycleForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = cycleForm.querySelector('button')!;
+      if (button.disabled) return;
+      const answers = Object.fromEntries(new FormData(cycleForm));
+      const request = { id: cycleId, answers, questionnaireVersion: data.questionnaireVersion, scoringVersion: data.scoringVersion };
+      button.disabled = true;
+      for (const fieldset of fieldsets) fieldset.disabled = true;
+      feedback.textContent = 'Calculando e salvando o ciclo…';
+      try {
+        const { cycle } = await api<{ cycle: Cycle }>('cycles', request);
+        data.cycles = [cycle, ...data.cycles.filter(item => item.id !== cycle.id)].slice(0, 20);
+        renderCycles(data.cycles);
+        cycleForm.reset();
+        cycleId = crypto.randomUUID();
+        editor.open = false;
+        feedback.textContent = 'Ciclo simulado salvo. O resultado está no histórico.';
+      } catch (error) {
+        feedback.textContent = error instanceof Error ? error.message : 'Não foi possível salvar o ciclo.';
+      } finally {
+        button.disabled = false;
+        for (const fieldset of fieldsets) fieldset.disabled = false;
+      }
+    });
+  } catch {
+    feedback.textContent = 'Histórico indisponível. Você ainda pode explorar o diagnóstico e o roadmap.';
+  }
+}
+
 async function load() {
   const data = await api<Scenario>('scenario');
   for (const { id, label } of [...data.indicators, ...data.phases]) itemSelect.add(new Option(label, id));
@@ -193,6 +284,7 @@ async function load() {
     roadmap.className = 'roadmap ' + view.value;
   });
   get('workspace').hidden = false;
+  void loadCycles();
   get('status').textContent = data.aiAvailable ? '' : 'Explicações editoriais disponíveis. Provedor de IA ainda não configurado.';
 }
 form.addEventListener('submit', async event => {

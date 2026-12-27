@@ -9,7 +9,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -162,9 +162,35 @@ assert.deepEqual((await (await call(progressRoute,undefined,secondCookie)).json(
 const separate=await (await call(progressRoute,{...activity,evidence:'Anotação de outra conta.',accountId:'ignored'},secondCookie)).json();
 assert.equal(separate.progress.revision,1);
 assert.deepEqual((await (await call(progressRoute,undefined,liveCookie)).json()).progress,[finished.progress]);
+const cyclesRoute='intelligence/cycles';
+assert.equal((await call(cyclesRoute)).status,401);
+const bank=await (await call(cyclesRoute,undefined,liveCookie)).json();
+assert.equal(bank.questions.flatMap(group=>group.items).length,15);
+const makeAnswers=value=>Object.fromEntries(bank.questions.flatMap(group=>group.items.map(({id})=>[id,value])));
+const cycle={id:crypto.randomUUID(),questionnaireVersion:bank.questionnaireVersion,scoringVersion:bank.scoringVersion,answers:makeAnswers('2')};
+assert.equal((await call(cyclesRoute,cycle,liveCookie,'https://other.example.test')).status,403);
+assert.equal((await call(cyclesRoute,{...cycle,answers:{}},liveCookie)).status,400);
+assert.equal((await call(cyclesRoute,{...cycle,scoringVersion:'old'},liveCookie)).status,409);
+const calculated=(await (await call(cyclesRoute,cycle,liveCookie)).json()).cycle;
+assert.equal(calculated.result.total,50);
+assert.ok(calculated.result.dimensions.every(item=>item.score===50));
+assert.deepEqual((await (await call(cyclesRoute,cycle,liveCookie)).json()).cycle,calculated);
+assert.equal((await call(cyclesRoute,{...cycle,answers:makeAnswers('1')},liveCookie)).status,409);
+const nextCycle={...cycle,id:crypto.randomUUID(),answers:makeAnswers('3')};
+const newer=(await (await call(cyclesRoute,nextCycle,liveCookie)).json()).cycle;
+assert.equal(newer.result.total,75);
+assert.equal(newer.result.total-calculated.result.total,25);
+const insufficient=(await (await call(cyclesRoute,{...cycle,id:crypto.randomUUID(),answers:makeAnswers('na')},liveCookie)).json()).cycle;
+assert.equal(insufficient.result.total,null);
+assert.deepEqual((await (await call(cyclesRoute,undefined,liveCookie)).json()).cycles.map(item=>item.id),[insufficient.id,newer.id,calculated.id]);
+assert.deepEqual((await (await call(cyclesRoute,undefined,secondCookie)).json()).cycles,[]);
+assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
+assert.equal((await call(cyclesRoute,undefined,liveCookie)).status,404);
+assert.equal((await call(cyclesRoute,cycle,liveCookie)).status,404);
+console.log('Ciclos versionados, cálculo, repetição, evidência insuficiente e isolamento passaram.');
 console.log('Andamento, validação, conflitos, isolamento e pontuação preservada passaram.');
 
 assert.equal((await gate({cookie:liveCookie})).status,404);

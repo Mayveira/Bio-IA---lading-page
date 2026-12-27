@@ -1,3 +1,4 @@
+import { intelligenceCycles } from './intelligence-cycles';
 import { intelligenceProgress } from './intelligence-progress';
 import { body, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
@@ -12,6 +13,7 @@ export function intelligenceEnabled(env: Env) {
 }
 
 export async function intelligenceRoute(request: Request, env: Env, route: string, accountId: string) {
+  if (route === 'intelligence/cycles') return intelligenceCycles(request, env, accountId);
   if (route === 'intelligence/progress') return intelligenceProgress(request, env, accountId);
   if (route === 'intelligence/gate' && request.method === 'GET') return new Response(null, { status: 204 });
   if (route === 'intelligence/scenario' && request.method === 'GET')
