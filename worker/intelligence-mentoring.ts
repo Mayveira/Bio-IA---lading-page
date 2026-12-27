@@ -1,7 +1,7 @@
 import { body, epoch, HttpError, json, sameOrigin } from './core';
 import type { Env } from './core';
 
-const version = 'aurora-mentoring-1';
+export const version = 'aurora-mentoring-1';
 const confidenceLevels = {
   learning: 'Estou começando',
   practicing: 'Já pratico com apoio',

@@ -338,6 +338,8 @@ async function load() {
     roadmap.className = 'roadmap ' + view.value;
   });
   get('workspace').hidden = false;
+  const target = document.getElementById(location.hash.slice(1));
+  target?.scrollIntoView();
   void loadCycles();
   get('status').textContent = data.aiAvailable ? '' : 'Explicações editoriais disponíveis. Provedor de IA ainda não configurado.';
 }

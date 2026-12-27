@@ -161,3 +161,9 @@ A migração 0017 guarda um rascunho por conta e versão do plano e aplica contr
 O PDI fictício do Grupo Aurora combina três competências, três níveis de autopercepção, objetivo, prática sugerida, critério de revisão e reflexão. Uma recomendação do Discovery pode sugerir a competência. A prática é selecionada de forma editorial pela combinação escolhida, e leva à aula relevante na Academy. A autopercepção não é uma avaliação formal nem altera a nota do Discovery. Atendimento e agenda humana ficam pendentes.
 
 A migração 0018 grava um plano por conta e versão, com controle de revisão. Marcar como revisado exige uma reflexão fictícia. Os textos não são enviados ao modelo. Os testes cobrem práticas distintas por nível, validação de revisão, isolamento de conta, conflito de edição e bloqueio em produção.
+
+## Incremento · Meu BIO-IA™
+
+O painel privado reúne, para a conta autenticada, o último ciclo do Discovery, as fases concluídas no roadmap, as aulas concluídas, a presença de um plano de Consulting e o objetivo salvo no Mentoring. O próximo passo vem de regras determinísticas com justificativa. A prioridade começa por um ciclo comparável, segue pela lacuna com atividade aberta ou pelo restante do roadmap, depois pela trilha, plano de ação e revisão do desenvolvimento.
+
+O painel lê as tabelas de simulação e acompanha a versão vigente de cada módulo. Não há migração nova, escrita a partir do painel ou envio de dados ao modelo. Os testes confirmam ausência de acesso anônimo, isolamento entre duas contas, sugestão coerente com a dimensão prioritária e bloqueio em produção. Histórico real e configuração de privacidade da conta permanecem pendentes.

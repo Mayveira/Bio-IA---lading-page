@@ -1,7 +1,7 @@
 import { body, epoch, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
 
-const version = 'aurora-academy-1';
+export const version = 'aurora-academy-1';
 const lessons = [
   {
     id: 'inventario', title: 'Inventário e responsabilidades', dimension: 'base',
@@ -43,6 +43,8 @@ const lessons = [
     feedback: 'Avaliações com a mesma régua e evidências tornam a comparação interpretável. O andamento do roadmap acompanha a execução.',
   },
 ];
+
+export const lessonCount = lessons.length;
 
 export async function intelligenceAcademy(request: Request, env: Env, accountId: string) {
   if (request.method === 'GET') {

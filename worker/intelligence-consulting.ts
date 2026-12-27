@@ -2,7 +2,7 @@ import { body, epoch, HttpError, json, sameOrigin } from './core';
 import type { Env } from './core';
 import { phases, scenario, sources } from './intelligence-scenario';
 
-const version = 'aurora-consulting-1';
+export const version = 'aurora-consulting-1';
 const proposals = phases.map(phase => ({
   id: phase.id, title: phase.label, window: phase.days, priority: phase.priority,
   owner: phase.owner, dependency: phase.depends, action: phase.action, deliverable: phase.deliverable,
