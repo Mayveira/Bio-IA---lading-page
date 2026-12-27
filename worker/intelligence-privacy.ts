@@ -1,0 +1,51 @@
+import { HttpError, json } from './core';
+import type { Env } from './core';
+
+const collections = [
+  { key: 'cycles', table: 'intelligence_demo_cycles', order: 'sequence',
+    columns: 'cycle_id,scenario_version,questionnaire_version,scoring_version,answers,result,created_at' },
+  { key: 'roadmap', table: 'intelligence_demo_progress', order: 'updated_at,scenario_version,phase_id',
+    columns: 'scenario_version,phase_id,status,evidence,revision,updated_at' },
+  { key: 'academy', table: 'intelligence_academy_completion', order: 'completed_at,trail_version,lesson_id',
+    columns: 'trail_version,lesson_id,completed_at' },
+  { key: 'consulting', table: 'intelligence_consulting_draft', order: 'updated_at,scenario_version',
+    columns: 'scenario_version,phase_id,objective,revision,updated_at' },
+  { key: 'mentoring', table: 'intelligence_mentoring_plan', order: 'updated_at,plan_version',
+    columns: 'plan_version,competency_id,confidence,goal,stage,reflection,revision,updated_at' },
+] as const;
+const pageSize = 200;
+
+export async function intelligencePrivacy(request: Request, env: Env, accountId: string, exportData: boolean) {
+  if (request.method !== 'GET') throw new HttpError(404, 'Operação não encontrada.');
+  if (!exportData) {
+    const counts = await Promise.all(collections.map(({ table }) => env.DB.prepare(
+      `SELECT COUNT(*) AS total FROM ${table} WHERE account_id=?`,
+    ).bind(accountId).first<{ total: number }>()));
+    return json({
+      demo: true, pageSize,
+      counts: Object.fromEntries(collections.map(({ key }, index) => [key, counts[index]?.total ?? 0])),
+    });
+  }
+
+  const rawPage = new URL(request.url).searchParams.get('page') ?? '1';
+  const page = Number(rawPage);
+  if (!/^\d+$/.test(rawPage) || !Number.isSafeInteger(page) || page < 1 || page > 10_000)
+    throw new HttpError(400, 'Página de exportação inválida.');
+  const results = await Promise.all(collections.map(({ table, columns, order }) => env.DB.prepare(
+    `SELECT ${columns} FROM ${table} WHERE account_id=? ORDER BY ${order} LIMIT ? OFFSET ?`,
+  ).bind(accountId, pageSize + 1, (page - 1) * pageSize).all<Record<string, unknown>>()));
+  const hasMore = results.some(({ results }) => results.length > pageSize);
+  const records = Object.fromEntries(collections.map(({ key }, index) => [
+    key, results[index].results.slice(0, pageSize).map(row => key === 'cycles' ? {
+      ...row, answers: JSON.parse(String(row.answers)), result: JSON.parse(String(row.result)),
+    } : row),
+  ]));
+  return Response.json({ schemaVersion: 1, demo: true, exportedAt: new Date().toISOString(), page, pageSize, hasMore, records }, {
+    headers: {
+      'Content-Disposition': `attachment; filename="bio-ia-dados-da-simulacao-${page}.json"`,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    },
+  });
+}

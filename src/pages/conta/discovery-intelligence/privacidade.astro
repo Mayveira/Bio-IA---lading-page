@@ -1,0 +1,36 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout title="Privacidade da simulação | BIO-IA™">
+  <main id="conteudo" class="wrap stack privacy">
+    <a href="/conta/discovery-intelligence/meu-bioia/">Voltar ao Meu BIO-IA™</a>
+    <header>
+      <h1>Privacidade da simulação</h1>
+      <p>Consulte os registros da sua conta na demonstração do Grupo Aurora.</p>
+    </header>
+    <p id="privacy-status" role="status">Consultando seus dados…</p>
+    <div id="privacy-data" class="stack" hidden>
+      <section class="panel stack" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Registros salvos</h2>
+        <dl id="privacy-counts"></dl>
+      </section>
+      <section class="panel stack" aria-labelledby="privacy-export-title">
+        <h2 id="privacy-export-title">Baixar minha cópia</h2>
+        <p>O arquivo JSON inclui respostas e resultados dos ciclos, andamento do roadmap, aulas concluídas e planos simulados do Consulting e do Mentoring.</p>
+        <p>Dados de login, pedidos e diagnósticos reais ficam fora desta exportação. Guarde o arquivo em um local privado, pois ele pode conter o texto que você digitou na simulação.</p>
+        <div id="privacy-downloads" class="actions"></div>
+      </section>
+    </div>
+  </main>
+</Layout>
+<script src="../../../intelligence/privacy.ts"></script>
+<style>
+  .privacy { max-width: 880px; padding-block: clamp(1.5rem, 5vw, 3.5rem); color: #102a43; }
+  header { background: #102a43; color: #f5f2ea; padding: clamp(1.1rem, 4vw, 2.4rem); border-radius: .9rem; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: .5rem; }
+  h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+  .panel { border: 1px solid #d8d4c9; border-radius: .65rem; background: #fffdf8; padding: 1rem; }
+  dl { margin: 0; }
+  dl :global(div) { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid #d8d4c9; }
+  dl :global(dd) { font-weight: 700; margin: 0; }
+</style>

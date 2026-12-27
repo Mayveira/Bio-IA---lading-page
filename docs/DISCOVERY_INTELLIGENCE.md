@@ -167,3 +167,9 @@ A migração 0018 grava um plano por conta e versão, com controle de revisão. 
 O painel privado reúne, para a conta autenticada, o último ciclo do Discovery, as fases concluídas no roadmap, as aulas concluídas, a presença de um plano de Consulting e o objetivo salvo no Mentoring. O próximo passo vem de regras determinísticas com justificativa. A prioridade começa por um ciclo comparável, segue pela lacuna com atividade aberta ou pelo restante do roadmap, depois pela trilha, plano de ação e revisão do desenvolvimento.
 
 O painel lê as tabelas de simulação e acompanha a versão vigente de cada módulo. Não há migração nova, escrita a partir do painel ou envio de dados ao modelo. Os testes confirmam ausência de acesso anônimo, isolamento entre duas contas, sugestão coerente com a dimensão prioritária e bloqueio em produção. Histórico real e configuração de privacidade da conta permanecem pendentes.
+
+## Incremento · transparência e exportação da simulação
+
+No Meu BIO-IA, a área Privacidade da simulação contabiliza os registros associados à conta e oferece exportação em JSON. O arquivo inclui ciclos e respostas simulados, andamento e evidências, aulas concluídas e rascunhos do Consulting e Mentoring. Exportação somente da própria conta, com sessão, controle de ambiente e resposta privada sem cache. Nenhum dado de credencial, pedido ou diagnóstico real é consultado. Partes acima de 200 registros por categoria são baixadas separadamente. Evite alterar os dados entre downloads caso queira manter as partes consistentes.
+
+Nenhuma migração nova e nenhum provedor externo envolvido. Os testes usam duas contas, valores fictícios e um conjunto com mais de 200 registros para verificar paginação, autorização e ausência de dados cruzados. Esta funcionalidade é limitada à homologação. Exclusão e retenção formal ainda precisam de implementação e validação.
