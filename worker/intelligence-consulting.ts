@@ -1,6 +1,7 @@
 import { body, epoch, HttpError, json, sameOrigin } from './core';
 import type { Env } from './core';
-import { phases, scenario, sources } from './intelligence-scenario';
+import { consultingInitiatives, saveConsultingInitiative } from './intelligence-consulting-initiatives';
+import { phases, sources } from './intelligence-scenario';
 
 export const version = 'aurora-consulting-1';
 const proposals = phases.map(phase => ({
@@ -15,12 +16,15 @@ export async function intelligenceConsulting(request: Request, env: Env, account
     const draft = await env.DB.prepare(`SELECT phase_id AS phaseId,objective,revision,updated_at AS updatedAt
       FROM intelligence_consulting_draft WHERE account_id=? AND scenario_version=?`)
       .bind(accountId, version).first<Draft>();
-    return json({ version, demo: true, proposals, draft, source: sources['aurora-roadmap-v1'].title });
+    return json({ version, demo: true, proposals, draft, initiatives: await consultingInitiatives(env, accountId), source: sources['aurora-roadmap-v1'].title });
   }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
-  const { planVersion, phaseId, objective, revision } = await body(request);
+  const data = await body(request);
+  const { action, planVersion, phaseId, objective, revision } = data;
   if (planVersion !== version) throw new HttpError(409, 'O plano mudou. Recarregue a página.');
+  if (action === 'initiative') return saveConsultingInitiative(request, env, accountId, data);
+  if (action !== undefined) throw new HttpError(400, 'Operação inválida.');
   const text = typeof objective === 'string' ? objective.trim() : '';
   if (typeof phaseId !== 'string' || !proposals.some(item => item.id === phaseId) ||
       text.length < 10 || text.length > 500 ||

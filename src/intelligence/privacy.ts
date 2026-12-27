@@ -8,6 +8,7 @@ const categories = {
   academy: 'Aulas concluídas',
   academyCertificates: 'Certificados de homologação',
   consulting: 'Planos simulados de consultoria',
+  consultingInitiatives: 'Iniciativas simuladas de consultoria',
   mentoring: 'Planos simulados de desenvolvimento',
 } as const;
 

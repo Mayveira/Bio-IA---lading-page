@@ -5,7 +5,12 @@ type Proposal = {
   dependency: string; action: string; deliverable: string; acceptance: string; evidence: string; risk: string;
 };
 type Draft = { phaseId: string; objective: string; revision: number };
-type Plan = { version: string; proposals: Proposal[]; draft: Draft | null; source: string };
+type Initiative = {
+  id: string; phaseId: string; title: string; owner: string; priority: 'high' | 'medium' | 'low';
+  dueDate: string; risk: string; deliverable: string; acceptance: string; evidence: string;
+  status: 'planned' | 'active' | 'complete' | 'archived'; revision: number;
+};
+type Plan = { initiatives: Initiative[]; version: string; proposals: Proposal[]; draft: Draft | null; source: string };
 const get = (id: string) => document.getElementById('consulting-' + id)!;
 const form = get('form') as HTMLFormElement;
 const phase = form.elements.namedItem('phase') as HTMLSelectElement;
@@ -44,6 +49,109 @@ function renderProposal(plan: Plan) {
   get('proposal').replaceChildren(dl);
 }
 
+function setupInitiatives(plan: Plan) {
+  const form = get('initiative-form') as HTMLFormElement;
+  const fields = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const list = get('initiatives');
+  const feedback = get('initiative-status');
+  const cancel = get('initiative-reset') as HTMLButtonElement;
+  const refresh = get('initiative-refresh') as HTMLButtonElement;
+  const save = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const phaseName = (id: string) => plan.proposals.find(proposal => proposal.id === id)?.title ?? id;
+  const statuses = { planned: 'Planejada', active: 'Em andamento', complete: 'Concluída', archived: 'Arquivada' };
+  const priorities = { high: 'Alta', medium: 'Média', low: 'Baixa' };
+  let selected: Initiative | undefined;
+  let pendingId: string = crypto.randomUUID();
+  let busy = false;
+  fields('phaseId').replaceChildren(...plan.proposals.map(item => new Option(item.title, item.id)));
+
+  const edit = (item?: Initiative) => {
+    form.reset();
+    selected = item;
+    pendingId = item?.id ?? crypto.randomUUID();
+    fields('phaseId').value = item?.phaseId ?? phase.value;
+    if (item) {
+      for (const name of ['title','owner','priority','dueDate','risk','deliverable','acceptance','evidence','status'] as const)
+        fields(name).value = item[name];
+    }
+    get('initiative-heading').textContent = item ? 'Editar iniciativa' : 'Nova iniciativa';
+    cancel.hidden = !item;
+  };
+  const render = () => {
+    const active = plan.initiatives.filter(item => item.status !== 'archived');
+    const complete = active.filter(item => item.status === 'complete').length;
+    const underway = active.filter(item => item.status === 'active').length;
+    get('totals').textContent = active.length
+      ? `${complete} de ${active.length} iniciativas concluídas · ${underway} em andamento`
+      : 'Nenhuma iniciativa ativa. Cadastre a primeira com um entregável e um critério de aceite.';
+    list.replaceChildren(...plan.initiatives.map(item => {
+      const card = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      const detail = document.createElement('p');
+      const date = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(new Date(item.dueDate + 'T00:00:00Z'));
+      detail.textContent = `${phaseName(item.phaseId)} · ${statuses[item.status]} · Prioridade ${priorities[item.priority].toLowerCase()} · ${item.owner} · ${date}`;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn outline';
+      button.textContent = 'Editar';
+      button.setAttribute('aria-label', 'Editar ' + item.title);
+      button.addEventListener('click', () => {
+        if (busy) return;
+        edit(item);
+        feedback.textContent = '';
+        fields('title').focus();
+      });
+      card.append(title, detail, button);
+      return card;
+    }));
+  };
+  const setBusy = (value: boolean) => {
+    busy = value;
+    for (const control of Array.from(form.elements)) {
+      if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement ||
+          control instanceof HTMLTextAreaElement || control instanceof HTMLButtonElement)
+        control.disabled = value;
+    }
+  };
+  cancel.addEventListener('click', () => { edit(); feedback.textContent = ''; });
+  refresh.addEventListener('click', async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      plan.initiatives = (await request<Plan>()).initiatives;
+      render();
+      edit();
+      refresh.hidden = true;
+      feedback.textContent = 'Iniciativas salvas carregadas.';
+    } catch { feedback.textContent = 'Não foi possível carregar as iniciativas.'; }
+    finally { setBusy(false); }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || save.disabled) return;
+    const data = Object.fromEntries(new FormData(form));
+    setBusy(true);
+    feedback.textContent = 'Salvando iniciativa…';
+    try {
+      const { initiative } = await request<{ initiative: Initiative }>({
+        ...data, action: 'initiative', id: pendingId, revision: selected?.revision ?? 0, planVersion: plan.version,
+      });
+      plan.initiatives = [...plan.initiatives.filter(item => item.id !== initiative.id), initiative]
+        .sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+      render();
+      edit();
+      refresh.hidden = true;
+      feedback.textContent = 'Iniciativa salva.';
+    } catch (error) {
+      refresh.hidden = !(error instanceof Error && 'status' in error && error.status === 409);
+      feedback.textContent = error instanceof Error ? error.message : 'Não foi possível salvar a iniciativa.';
+    } finally { setBusy(false); }
+  });
+  edit();
+  render();
+}
+
 async function load() {
   let plan = await request<Plan>();
   const suggested = new URLSearchParams(location.search).get('phase');
@@ -55,6 +163,7 @@ async function load() {
   };
   const busy = (value: boolean) => { phase.disabled = objective.disabled = reload.disabled = save.disabled = value; };
   show();
+  setupInitiatives(plan);
   get('workspace').hidden = false;
   status.textContent = plan.draft ? 'Plano salvo carregado.' : '';
   phase.addEventListener('change', () => renderProposal(plan));

@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -360,7 +360,7 @@ const privacy='intelligence/privacy';
 assert.equal((await call(privacy)).status,401);
 assert.equal((await call(privacy+'/export')).status,401);
 const ownPrivacy=await (await call(privacy,undefined,liveCookie)).json();
-assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,mentoring:1});
+assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,mentoring:1});
 const privacyExport=await call(privacy+'/export',undefined,liveCookie);
 assert.match(privacyExport.headers.get('content-disposition'),/attachment/);
 assert.equal(privacyExport.headers.get('cache-control'),'private, no-store');
@@ -481,7 +481,29 @@ assert.equal(clip.headers.get('Cache-Control'),'private, no-store');
 assert.equal((await clip.arrayBuffer()).byteLength,8);
 assert.equal((await call(video,undefined,liveCookie,origin,{Range:'bytes=50-55'})).status,416);
 assert.equal((await call(video,undefined,liveCookie)).status,200);
+const initiative = {
+  action:'initiative', id:crypto.randomUUID(), phaseId:'controlar', planVersion:mockPlan.version,
+  title:'Revisar saída crítica', owner:'Equipe fictícia', priority:'high', revision:0,
+  dueDate:'2027-03-01', risk:'Omissão de prazo no resumo', deliverable:'Registro de revisão',
+  acceptance:'O prazo está presente e foi conferido', evidence:'', status:'planned',
+};
+assert.equal((await call(consulting,{...initiative,dueDate:'2027-02-30'},liveCookie)).status,400);
+assert.equal((await call(consulting,{...initiative,status:'complete'},liveCookie)).status,400);
+assert.equal((await call(consulting,initiative,liveCookie,'https://external.example.test')).status,403);
+assert.equal((await (await call(consulting,initiative,liveCookie)).json()).initiative.revision,1);
+const secondInitiative = {...initiative,id:crypto.randomUUID(),title:'Validar escalonamento'};
+assert.equal((await call(consulting,secondInitiative,liveCookie)).status,200);
+assert.equal((await call(consulting,initiative,liveCookie)).status,409);
+const closeInitiative = {...initiative,revision:1,status:'complete',evidence:'Revisão registrada no caso fictício.'};
+assert.equal((await call(consulting,closeInitiative,secondCookie)).status,409);
+assert.equal((await (await call(consulting,closeInitiative,liveCookie)).json()).initiative.revision,2);
+assert.equal((await call(consulting,closeInitiative,liveCookie)).status,409);
+assert.equal((await (await call(consulting,undefined,liveCookie)).json()).initiatives.length,2);
+assert.deepEqual((await (await call(consulting,undefined,secondCookie)).json()).initiatives,[]);
+const initiativesExport = await (await call(privacy+'/export',undefined,liveCookie)).json();
+assert.equal(initiativesExport.records.consultingInitiatives.length,2);
 env.MODE='producao';
+assert.equal((await call(consulting,initiative,liveCookie)).status,404);
 assert.equal((await call(video,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
