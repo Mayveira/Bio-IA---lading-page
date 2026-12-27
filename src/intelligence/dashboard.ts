@@ -202,11 +202,16 @@ function renderRecommendation(data: CycleHistory) {
     panel.append(el('p', 'Também com a menor nota: ' + recommendation.tiedDimensions.join(', ') + '. A ordem do instrumento definiu a sugestão inicial.'));
   if (recommendation.partial)
     panel.append(el('p', 'O ciclo tem dimensões sem nota. Revise as respostas antes de usar esta prioridade.'));
+  const reading = el('a', 'Consultar referências desta dimensão');
+  reading.href = '/conta/discovery-intelligence/knowledge/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
   panel.append(details([
     ['Ação', recommendation.action],
     ['Evidência fictícia', recommendation.evidence],
     ['Referência', recommendation.source],
   ]), link);
+  const related = el('p');
+  related.append(reading);
+  panel.append(related);
   container.append(panel);
 }
 

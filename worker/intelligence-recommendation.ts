@@ -24,6 +24,7 @@ export function recommendNextStep(result: CycleResult) {
     phaseId: phase.id,
     title: phase.label,
     dimension: priority.title,
+    dimensionId: priority.id,
     score: priority.score,
     partial: result.total === null,
     tiedDimensions: ties.map(({ title }) => title),

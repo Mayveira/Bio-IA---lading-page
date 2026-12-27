@@ -72,10 +72,10 @@ async function asset(pathname) {
   try { return new Response(await readFile(path), { headers: { 'Content-Type': mime[extname(path)] ?? 'application/octet-stream' } }); }
   catch { return new Response('Página indisponível.', { status: 404 }); }
 }
-const redirects = new Set(['/conta', '/conta/discovery-intelligence']);
+const redirects = new Set(['/conta', '/conta/discovery-intelligence', '/conta/discovery-intelligence/knowledge']);
 const routes = new Set([
   '/api/account/session', '/api/account/login', '/api/account/logout',
-  '/api/account/intelligence/scenario', '/api/account/intelligence/explain', '/api/account/intelligence/progress', '/api/account/intelligence/cycles', '/api/account/intelligence/cycles/export',
+  '/api/account/intelligence/scenario', '/api/account/intelligence/explain', '/api/account/intelligence/progress', '/api/account/intelligence/cycles', '/api/account/intelligence/cycles/export', '/api/account/intelligence/knowledge',
 ]);
 createServer(async (incoming, outgoing) => {
   try {

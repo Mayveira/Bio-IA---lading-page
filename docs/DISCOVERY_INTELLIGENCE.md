@@ -131,3 +131,9 @@ O último ciclo salvo pode sugerir uma atividade do roadmap pela menor nota disp
 Cada ciclo pode ser baixado como CSV autenticado. O arquivo contém contexto fictício, data, versões, notas e sugestão quando disponível. Respostas brutas, evidências livres, e-mail e nome da conta ficam fora do arquivo. A consulta exige titularidade e retorna 404 para ciclo de outra conta. Nada foi migrado remotamente.
 
 O [checklist do Prompt Mestre](CHECKLIST_PROMPT_MESTRE.md) reúne o estado da implementação e o índice dos 20 entregáveis.
+
+## Incremento · biblioteca Knowledge
+
+A jornada privada liga a dimensão recomendada a um catálogo com seis referências. A API oferece busca por palavras sem distinção de maiúsculas e acentos, filtro por origem e dimensão. A página e a API reutilizam os controles de sessão e de ambiente. Cada registro indica título, editor, origem, temas e link. A versão inicial usa metadados estáticos e não requer migração.
+
+O catálogo distingue a apresentação pública do livro, referências externas do NIST e da OCDE e os dois materiais fictícios do Grupo Aurora. Os endereços públicos retornaram HTTP 200 durante a verificação. A fase entrega descoberta de fontes. Indexação de documentos, busca semântica, RAG e cursos continuam pendentes.
