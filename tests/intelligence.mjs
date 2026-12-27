@@ -203,12 +203,14 @@ assert.equal((await call(cyclesRoute,{...cycle,answers:{}},liveCookie)).status,4
 assert.equal((await call(cyclesRoute,{...cycle,scoringVersion:'old'},liveCookie)).status,409);
 const calculated=(await (await call(cyclesRoute,cycle,liveCookie)).json()).cycle;
 assert.equal(calculated.result.total,50);
-assert.ok(calculated.result.dimensions.every(item=>item.score===50));
+assert.ok(calculated.result.dimensions.every(item=>
+  item.score===50 && item.valid===5 && item.strengths.length===0 && item.recommendations.length===2));
 assert.deepEqual((await (await call(cyclesRoute,cycle,liveCookie)).json()).cycle,calculated);
 assert.equal((await call(cyclesRoute,{...cycle,answers:makeAnswers('1')},liveCookie)).status,409);
 const nextCycle={...cycle,id:crypto.randomUUID(),answers:makeAnswers('3')};
 const newer=(await (await call(cyclesRoute,nextCycle,liveCookie)).json()).cycle;
 assert.equal(newer.result.total,75);
+assert.ok(newer.result.dimensions.every(item=>item.strengths.length===2));
 assert.equal(newer.result.total-calculated.result.total,25);
 const exportRoute=cyclesRoute+'/export?id='+newer.id;
 assert.equal((await call(exportRoute)).status,401);
@@ -233,6 +235,7 @@ assert.equal(focused.phaseId,'controlar');
 assert.equal(focused.score,25);
 const insufficient=(await (await call(cyclesRoute,{...cycle,id:crypto.randomUUID(),answers:makeAnswers('na')},liveCookie)).json()).cycle;
 assert.equal(insufficient.result.total,null);
+assert.ok(insufficient.result.dimensions.every(item=>item.score===null && item.valid===0));
 assert.deepEqual((await (await call(cyclesRoute,undefined,liveCookie)).json()).cycles.filter(item=>item.id!==insufficient.id && item.result.total!==75 || item.id===newer.id).map(item=>item.id).at(-1),calculated.id);
 assert.equal((await (await call(cyclesRoute,undefined,liveCookie)).json()).recommendation,null);
 assert.deepEqual((await (await call(cyclesRoute,undefined,secondCookie)).json()).cycles,[]);
@@ -393,6 +396,12 @@ globalThis.fetch=async()=>{throw new Error('global quota should stop provider ca
 assert.equal((await call('intelligence/explain',inputs,secondCookie)).status,429);
 globalThis.fetch=priorFetch;
 delete env.INTELLIGENCE_OPENAI_KEY;
+const legacyId=crypto.randomUUID();
+const legacyResult={total:50,dimensions:calculated.result.dimensions.map(({id,title,score})=>({id,title,score}))};
+sqlite.prepare(`INSERT INTO intelligence_demo_cycles(account_id,scenario_version,cycle_id,questionnaire_version,scoring_version,answers,result,created_at)
+  VALUES (?,?,?,?,?,?,?,?)`).run(secondAccountId,'aurora-1',legacyId,'legacy-fixture','legacy-fixture','{}',JSON.stringify(legacyResult),1);
+const legacyArchive=await (await call(cyclesRoute,undefined,secondCookie)).json();
+assert.deepEqual(legacyArchive.cycles[0].result,legacyResult);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);

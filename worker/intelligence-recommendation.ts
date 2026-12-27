@@ -3,7 +3,10 @@ import { phases, scenario } from './intelligence-scenario';
 
 export interface CycleResult {
   total: number | null;
-  dimensions: { id: Dimension; title: string; score: number | null }[];
+  dimensions: {
+    id: Dimension; title: string; score: number | null;
+    valid?: number; strengths?: string[]; recommendations?: string[];
+  }[];
 }
 
 const phaseByDimension = {

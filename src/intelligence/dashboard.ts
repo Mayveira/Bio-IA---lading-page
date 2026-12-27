@@ -1,4 +1,4 @@
-import type { recommendNextStep } from '../../worker/intelligence-recommendation';
+import type { CycleResult, recommendNextStep } from '../../worker/intelligence-recommendation';
 import { evidenceLimit, statuses } from './progress';
 import type { ActivityProgress } from './progress';
 import type { scenario, sources } from '../../worker/intelligence-scenario';
@@ -166,7 +166,7 @@ function renderRoadmap(scenario: Scenario, canEdit: boolean) {
 }
 type Cycle = {
   id: string; questionnaireVersion: string; scoringVersion: string; createdAt: number;
-  result: { total: number | null; dimensions: { id: string; title: string; score: number | null }[] };
+  result: CycleResult;
 };
 type CycleHistory = {
   questionnaireVersion: string; scoringVersion: string;
@@ -222,31 +222,122 @@ function renderRecommendation(data: CycleHistory) {
   container.append(panel);
 }
 
+const cycleDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+const scoreLabel = (score: number | null) => score === null ? 'Sem nota' : score + '/100';
+
+function changeLabel(current: number | null, previous: number | null | undefined) {
+  if (current === null || previous == null) return null;
+  const change = current - previous;
+  if (change === 0) return 'Sem variação';
+  return `${change > 0 ? '+' : '−'}${Math.abs(change)} ${Math.abs(change) === 1 ? 'ponto' : 'pontos'}`;
+}
+
+function downloadCycle(id: string) {
+  const download = el('a', 'Baixar resultado em CSV');
+  download.className = 'cycle-download';
+  download.href = '/api/account/intelligence/cycles/export?' + new URLSearchParams({ id });
+  return download;
+}
+
+function findings(title: string, values: string[]) {
+  const group = el('div');
+  group.append(el('h5', title));
+  const list = el('ul');
+  list.append(...values.map(value => el('li', value)));
+  group.append(list);
+  return group;
+}
+
+function renderReport(cycle: Cycle, previous?: Cycle) {
+  const report = get('cycle-report');
+  const total = cycle.result.total;
+  const change = changeLabel(total, previous?.result.total);
+  const header = el('div');
+  header.className = 'report-score';
+  header.append(
+    el('h3', 'Relatório do último ciclo'),
+    el('p', 'Grupo Aurora · demonstração fictícia'),
+    el('strong', scoreLabel(total)),
+  );
+  const explanation = total === null
+    ? 'A nota geral exige pelo menos três respostas aplicáveis em cada dimensão.'
+    : 'A nota geral sintetiza as três dimensões do questionário organizacional.';
+  header.append(el('p', explanation));
+  if (change) header.append(el('p', change + ' em relação ao ciclo comparável anterior.'));
+  else header.append(el('p', 'Comparação geral indisponível para este ciclo.'));
+  header.append(el('small', cycleDate.format(cycle.createdAt * 1000) + ' · horário de Brasília'));
+
+  const grid = el('div');
+  grid.className = 'report-dimensions';
+  const allScores = cycle.result.dimensions.flatMap(item => item.score === null ? [] : [item.score]);
+  const lowScore = allScores.length ? Math.min(...allScores) : null;
+  for (const dimension of cycle.result.dimensions) {
+    const card = el('article');
+    card.className = 'report-dimension';
+    const priority = dimension.score !== null && dimension.score === lowScore && dimension.score < 100;
+    card.append(el('h4', dimension.title), el('strong', scoreLabel(dimension.score)));
+    if (dimension.score !== null) {
+      const meter = el('meter');
+      meter.min = 0;
+      meter.max = 100;
+      meter.value = dimension.score;
+      meter.setAttribute('aria-label', 'Pontuação de ' + dimension.title);
+      card.append(meter);
+    }
+    if (priority) card.append(el('p', 'Área prioritária neste ciclo'));
+    if (dimension.valid !== undefined) card.append(el('small', dimension.valid + ' de 5 respostas aplicáveis'));
+    const prior = previous?.result.dimensions.find(item => item.id === dimension.id);
+    const delta = changeLabel(dimension.score, prior?.score);
+    if (delta) card.append(el('p', delta + ' desde o ciclo comparável anterior.'));
+    if (dimension.strengths?.length) card.append(findings('Práticas observadas', dimension.strengths));
+    if (dimension.recommendations?.length) card.append(findings('O que aprimorar', dimension.recommendations));
+    grid.append(card);
+  }
+
+  const methodology = el('details');
+  methodology.className = 'report-method';
+  methodology.append(
+    el('summary', 'Como interpretar a pontuação'),
+    el('p', 'As respostas aplicáveis de cada dimensão recebem valores de 0 a 4. A média é convertida para a escala de 0 a 100. A nota geral é a média das três notas por dimensão, com os arredondamentos da versão indicada.'),
+    el('p', 'Respostas marcadas como “Não sei avaliar / não se aplica” não entram no cálculo. A quantidade de respostas aplicáveis indica a cobertura da nota, não uma validação externa.'),
+    el('p', 'Os 32/100 iniciais e a meta de 65/100 são premissas de governança do cenário. A comparação de ciclos usa o questionário organizacional e exige as mesmas versões do instrumento e do cálculo.'),
+    el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion),
+  );
+  if (cycle.result.dimensions.every(item => item.valid === undefined))
+    methodology.append(el('p', 'Este ciclo foi salvo antes da inclusão da cobertura e das orientações por dimensão.'));
+  report.replaceChildren(header, grid, methodology, downloadCycle(cycle.id));
+  report.hidden = false;
+}
+
 function renderCycles(cycles: Cycle[]) {
   const history = get('cycle-history');
   if (!cycles.length) {
+    get('cycle-report').hidden = true;
     history.replaceChildren(el('p', 'Nenhum ciclo simulado registrado.'));
     return;
   }
-  const when = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
-  const scoreLabel = (score: number | null) => score === null ? 'Sem nota' : score + '/100';
-  history.replaceChildren(...cycles.map((cycle, index) => {
+  const earlierComparable = (cycle: Cycle, index: number) => cycles.slice(index + 1).find(item =>
+    item.questionnaireVersion === cycle.questionnaireVersion && item.scoringVersion === cycle.scoringVersion);
+  renderReport(cycles[0], earlierComparable(cycles[0], 0));
+  if (cycles.length === 1) {
+    history.replaceChildren();
+    return;
+  }
+  const archive = el('details');
+  archive.className = 'report-method';
+  archive.append(el('summary', 'Consultar ciclos anteriores'));
+  cycles.slice(1).forEach((cycle, index) => {
     const row = el('article');
-    const previous = cycles.slice(index + 1).find(item =>
-      item.questionnaireVersion === cycle.questionnaireVersion && item.scoringVersion === cycle.scoringVersion);
-    row.append(el('h3', 'Ciclo simulado · ' + when.format(cycle.createdAt * 1000)));
+    const previous = earlierComparable(cycle, index + 1);
+    const change = changeLabel(cycle.result.total, previous?.result.total);
+    row.append(el('h4', 'Ciclo simulado · ' + cycleDate.format(cycle.createdAt * 1000)));
     const entries: [string, string][] = [['Nota geral', scoreLabel(cycle.result.total)]];
-    if (previous && cycle.result.total !== null && previous.result.total !== null) {
-      const delta = cycle.result.total - previous.result.total;
-      entries.push(['Variação desde o ciclo anterior comparável', (delta > 0 ? '+' : '') + delta + ' pontos']);
-    }
+    if (change) entries.push(['Variação desde o ciclo anterior comparável', change]);
     entries.push(...cycle.result.dimensions.map(item => [item.title, scoreLabel(item.score)] as [string, string]));
-    const download = el('a', 'Baixar resultado em CSV');
-    download.className = 'cycle-download';
-    download.href = '/api/account/intelligence/cycles/export?' + new URLSearchParams({ id: cycle.id });
-    row.append(details(entries), el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion), download);
-    return row;
-  }));
+    row.append(details(entries), el('small', 'Instrumento ' + cycle.questionnaireVersion + ' · cálculo ' + cycle.scoringVersion), downloadCycle(cycle.id));
+    archive.append(row);
+  });
+  history.replaceChildren(archive);
 }
 
 async function loadCycles() {
@@ -294,7 +385,8 @@ async function loadCycles() {
         cycleForm.reset();
         cycleId = crypto.randomUUID();
         editor.open = false;
-        feedback.textContent = 'Ciclo simulado salvo. O resultado está no histórico.';
+        feedback.textContent = 'Ciclo simulado salvo. Relatório atualizado.';
+        get('cycle-report').focus();
       } catch (error) {
         feedback.textContent = error instanceof Error ? error.message : 'Não foi possível salvar o ciclo.';
       } finally {

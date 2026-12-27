@@ -84,7 +84,11 @@ export async function intelligenceCycles(request: Request, env: Env, accountId: 
     throw new HttpError(400, 'Responda todas as perguntas da reavaliação.');
   const canonical = JSON.stringify(Object.fromEntries(questions.flatMap(group => group.items.map(item => [item.id, answers[item.id]]))));
   const result = evaluate(approvedQuestionnaire.items, track, answers);
-  const snapshot = { total: result.total, dimensions: result.results.map(({ id, title, score }) => ({ id, title, score })) };
+  const snapshot: CycleResult = {
+    total: result.total,
+    dimensions: result.results.map(({ id, title, score, valid, strengths, recommendations }) =>
+      ({ id, title, score, valid, strengths, recommendations })),
+  };
   await env.DB.prepare(`INSERT INTO intelligence_demo_cycles
     (account_id,scenario_version,cycle_id,questionnaire_version,scoring_version,answers,result,created_at)
     VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(account_id,scenario_version,cycle_id) DO NOTHING`)
