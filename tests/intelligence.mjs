@@ -9,7 +9,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -264,6 +264,24 @@ assert.equal((await call(lab,{...labInput,optionId:'reavaliar'},liveCookie)).sta
 assert.equal((await call(lab,{...labInput,scenarioVersion:'old'},liveCookie)).status,409);
 assert.equal((await call(lab,labInput,liveCookie,'https://other.example.test')).status,403);
 assert.equal((await (await call('intelligence/scenario',undefined,liveCookie)).json()).indicators[0].current,32);
+const consulting='intelligence/consulting';
+assert.equal((await call(consulting)).status,401);
+const mockPlan=await (await call(consulting,undefined,liveCookie)).json();
+assert.equal(mockPlan.demo,true);
+assert.equal(mockPlan.draft,null);
+assert.ok(mockPlan.proposals.every(proposal=>proposal.owner && proposal.evidence && proposal.acceptance));
+const draftInput={phaseId:'controlar',objective:'Validar a revisão dos chamados fictícios.',revision:0,planVersion:mockPlan.version};
+assert.equal((await call(consulting,{...draftInput,objective:'Curto'},liveCookie)).status,400);
+assert.equal((await call(consulting,{...draftInput,phaseId:'outro'},liveCookie)).status,400);
+assert.equal((await call(consulting,{...draftInput,planVersion:'old'},liveCookie)).status,409);
+assert.equal((await call(consulting,draftInput,liveCookie,'https://other.example.test')).status,403);
+const savedPlan=(await (await call(consulting,draftInput,liveCookie)).json()).draft;
+assert.equal(savedPlan.revision,1);
+assert.equal((await call(consulting,draftInput,liveCookie)).status,409);
+assert.equal((await (await call(consulting,undefined,secondCookie)).json()).draft,null);
+const edited=await (await call(consulting,{...draftInput,revision:1,objective:'Testar os critérios de parada e revisão.'},liveCookie)).json();
+assert.equal(edited.draft.revision,2);
+assert.deepEqual((await (await call(consulting,undefined,liveCookie)).json()).draft,edited.draft);
 env.MODE='producao';
 assert.equal((await call(progressRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(progressRoute,finish,liveCookie)).status,404);
@@ -273,6 +291,8 @@ assert.equal((await call(academy,undefined,liveCookie)).status,404);
 assert.equal((await call(academy,correct,liveCookie)).status,404);
 assert.equal((await call(lab,undefined,liveCookie)).status,404);
 assert.equal((await call(lab,labInput,liveCookie)).status,404);
+assert.equal((await call(consulting,undefined,liveCookie)).status,404);
+assert.equal((await call(consulting,draftInput,liveCookie)).status,404);
 assert.equal((await call(cyclesRoute,cycle,liveCookie)).status,404);
 assert.equal((await call(exportRoute,undefined,liveCookie)).status,404);
 console.log('Ciclos versionados, cálculo, repetição, evidência insuficiente e isolamento passaram.');

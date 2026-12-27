@@ -1,0 +1,47 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout title="Consulting | BIO-IA™">
+  <main id="conteudo" class="wrap stack consulting">
+    <nav class="actions" aria-label="Área logada">
+      <a href="/conta/discovery-intelligence/">Discovery Intelligence</a>
+      <a href="/conta/discovery-intelligence/lab/">Lab</a>
+    </nav>
+    <header>
+      <h1>BIO-IA™ Consulting</h1>
+      <p>Monte um plano de ação para o Grupo Aurora com objetivos e evidências fictícios.</p>
+    </header>
+    <p id="consulting-status" role="status">Carregando plano…</p>
+    <section id="consulting-workspace" class="stack" hidden>
+      <form id="consulting-form" class="stack panel">
+        <h2>Seu plano simulado</h2>
+        <label>Atividade do roadmap <select name="phase" required></select></label>
+        <label>Objetivo fictício
+          <textarea name="objective" minlength="10" maxlength="500" rows="3" required aria-describedby="consulting-hint"></textarea>
+        </label>
+        <p id="consulting-hint">Use somente informações fictícias. O plano é salvo nesta conta da homologação.</p>
+        <div class="actions">
+          <button class="btn">Salvar plano</button>
+          <button id="consulting-reload" class="btn outline" type="button" hidden>Carregar versão salva</button>
+        </div>
+      </form>
+      <section class="panel" aria-labelledby="consulting-proposal-title">
+        <h2 id="consulting-proposal-title">Proposta de ação para a atividade selecionada</h2>
+        <p>Sugestão da simulação. Um parecer de consultoria exige avaliação profissional.</p>
+        <div id="consulting-proposal"></div>
+      </section>
+    </section>
+  </main>
+</Layout>
+<script src="../../../intelligence/consulting.ts"></script>
+<style>
+  .consulting { max-width: 980px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
+  h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+  .panel { padding: 1rem; background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
+  select, textarea { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
+  textarea { resize: vertical; }
+  #consulting-proposal :global(dt) { font-weight: 700; }
+  #consulting-proposal :global(dd) { margin: 0 0 .6rem; }
+</style>

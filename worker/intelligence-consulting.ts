@@ -1,0 +1,40 @@
+import { body, epoch, HttpError, json, sameOrigin } from './core';
+import type { Env } from './core';
+import { phases, scenario, sources } from './intelligence-scenario';
+
+const version = 'aurora-consulting-1';
+const proposals = phases.map(phase => ({
+  id: phase.id, title: phase.label, window: phase.days, priority: phase.priority,
+  owner: phase.owner, dependency: phase.depends, action: phase.action, deliverable: phase.deliverable,
+  acceptance: phase.accept, evidence: phase.evidence, risk: phase.risk,
+}));
+type Draft = { phaseId: string; objective: string; revision: number; updatedAt: number };
+
+export async function intelligenceConsulting(request: Request, env: Env, accountId: string) {
+  if (request.method === 'GET') {
+    const draft = await env.DB.prepare(`SELECT phase_id AS phaseId,objective,revision,updated_at AS updatedAt
+      FROM intelligence_consulting_draft WHERE account_id=? AND scenario_version=?`)
+      .bind(accountId, version).first<Draft>();
+    return json({ version, demo: true, proposals, draft, source: sources['aurora-roadmap-v1'].title });
+  }
+  if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
+  sameOrigin(request, env);
+  const { planVersion, phaseId, objective, revision } = await body(request);
+  if (planVersion !== version) throw new HttpError(409, 'O plano mudou. Recarregue a página.');
+  const text = typeof objective === 'string' ? objective.trim() : '';
+  if (typeof phaseId !== 'string' || !proposals.some(item => item.id === phaseId) ||
+      text.length < 10 || text.length > 500 ||
+      typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0)
+    throw new HttpError(400, 'Selecione uma atividade e informe um objetivo fictício de 10 a 500 caracteres.');
+  const updatedAt = epoch();
+  const statement = revision === 0
+    ? env.DB.prepare(`INSERT INTO intelligence_consulting_draft (account_id,scenario_version,phase_id,objective,revision,updated_at)
+        VALUES (?,?,?,?,1,?) ON CONFLICT(account_id,scenario_version) DO NOTHING`)
+      .bind(accountId, version, phaseId, text, updatedAt)
+    : env.DB.prepare(`UPDATE intelligence_consulting_draft SET phase_id=?,objective=?,revision=revision+1,updated_at=?
+        WHERE account_id=? AND scenario_version=? AND revision=?`)
+      .bind(phaseId, text, updatedAt, accountId, version, revision);
+  const saved = await statement.run();
+  if (saved.meta.changes !== 1) throw new HttpError(409, 'O plano foi alterado em outra sessão. Carregue a versão salva antes de editar.');
+  return json({ draft: { phaseId, objective: text, revision: revision + 1, updatedAt } });
+}

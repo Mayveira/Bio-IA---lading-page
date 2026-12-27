@@ -212,7 +212,9 @@ function renderRecommendation(data: CycleHistory) {
   const related = el('p');
   const learning = el('a', 'Praticar na Academy');
   learning.href = '/conta/discovery-intelligence/academy/?' + new URLSearchParams({ dimension: recommendation.dimensionId });
-  related.append(reading, document.createTextNode(' · '), learning);
+  const planning = el('a', 'Planejar no Consulting');
+  planning.href = '/conta/discovery-intelligence/consulting/?' + new URLSearchParams({ phase: recommendation.phaseId });
+  related.append(reading, document.createTextNode(' · '), learning, document.createTextNode(' · '), planning);
   panel.append(related);
   container.append(panel);
 }

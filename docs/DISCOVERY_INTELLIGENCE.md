@@ -149,3 +149,9 @@ O Worker corrige os exercícios de forma determinística e o catálogo de aulas 
 Dois casos fictícios tratam da liberação de triagem com IA e da demonstração de evolução de maturidade. Cada caso oferece três decisões. A pessoa pode comparar, na mesma sessão da página, a consequência simulada, os riscos e a evidência sugerida. Cada resultado aponta para o roadmap fictício e o caso liga às referências da respectiva dimensão no Knowledge.
 
 O Worker valida a versão do cenário e as opções permitidas, com sessão exigida e controle de origem no envio. Consequências são editoriais, calculadas pela escolha e sem chamadas a modelos. Decisões não são persistidas e não alteram a nota de maturidade. Sem migração adicional. Os testes verificam os seis caminhos, as opções inválidas, as versões obsoletas, o bloqueio anônimo e o bloqueio em produção.
+
+## Incremento · Consulting
+
+O módulo privado permite transformar uma atividade do Grupo Aurora em plano de ação com objetivo fictício, responsável sugerido, prazo, dependência, risco, entregável e critério de aceite. A recomendação do Discovery pode abrir o formulário com a atividade correspondente. Um rascunho já salvo tem precedência sobre essa sugestão. O plano é uma proposta de simulação, com conteúdo editorial derivado do roadmap. Nenhum pedido de atendimento humano é enviado.
+
+A migração 0017 guarda um rascunho por conta e versão do plano e aplica controle de revisão para impedir sobrescrita silenciosa entre abas. O texto do objetivo fica no banco da homologação e não é enviado ao modelo. Testes cobrem os campos permitidos, recarga, concorrência, isolamento e bloqueio em produção.
