@@ -10,6 +10,12 @@ type Explanation = {
   routing: { specialist: { name: string; version: string } };
   model?: string; scenarioVersion: string; instructionsVersion: string;
 };
+type References = Pick<Explanation, 'routing' | 'scenarioVersion' | 'instructionsVersion'> & {
+  evidence: {
+    mode: 'extractive' | 'insufficient';
+    citations: { id: string; title: string; publisher: string; kind: string; href: string; revision?: number; excerpt: string }[];
+  };
+};
 const get = (id: string) => document.getElementById('intelligence-' + id)!;
 const itemSelect = get('item') as HTMLSelectElement;
 const perspective = get('perspective') as HTMLSelectElement;
@@ -470,15 +476,31 @@ form.addEventListener('submit', async event => {
   result.replaceChildren();
   status.textContent = 'Preparando a explicação…';
   try {
-    const data = await api<Explanation>('explain', { itemId: itemSelect.value, perspective: perspective.value, intent: intent.value });
+    const data = await api<Explanation | References>('explain', { itemId: itemSelect.value, perspective: perspective.value, intent: intent.value });
     const article = el('article');
     article.className = 'explanation';
-    const mode = data.mode === 'ai' ? 'Explicação gerada por IA · ' + data.model
-      : data.mode === 'unavailable' ? 'IA indisponível · explicação editorial' : 'Explicação editorial';
-    article.append(el('p', mode + ' · ' + data.routing.specialist.name), el('h3', label), details([
-      ['O que significa', data.explanation], ['Próxima ação', data.action], ['Risco simulado', data.risk],
-      ['Referência', data.reference.title + '. ' + data.reference.detail],
-    ]), el('small', 'Cenário ' + data.scenarioVersion + ' · instruções ' + data.instructionsVersion));
+    if ('evidence' in data) {
+      article.append(el('h3', label), el('p', 'Referências recuperadas · ' + data.routing.specialist.name));
+      if (data.evidence.mode === 'insufficient') {
+        article.append(el('p', 'Não foram encontradas fontes suficientes para este contexto.'));
+      }
+      for (const evidence of data.evidence.citations) {
+        const link = el('a', evidence.title);
+        link.href = evidence.href;
+        const sourceType = evidence.kind === 'simulação' ? 'Simulação' : evidence.kind === 'autoral' ? 'Conhecimento autoral' : 'Referência externa';
+        const heading = el('h4');
+        heading.append(link);
+        article.append(heading, el('p', evidence.excerpt), el('small',
+          [sourceType, evidence.publisher, evidence.revision === undefined ? '' : 'Revisão ' + evidence.revision, evidence.id].filter(Boolean).join(' · ')));
+      }
+    } else {
+      const mode = data.mode === 'ai' ? 'Explicação gerada por IA · ' + data.model
+        : data.mode === 'unavailable' ? 'IA indisponível · explicação editorial' : 'Explicação editorial';
+      article.append(el('p', mode + ' · ' + data.routing.specialist.name), el('h3', label), details([
+        ['O que significa', data.explanation], ['Próxima ação', data.action], ['Risco simulado', data.risk],
+        ['Referência', data.reference.title + '. ' + data.reference.detail],
+      ]), el('small', 'Cenário ' + data.scenarioVersion + ' · instruções ' + data.instructionsVersion));
+    }
     result.append(article);
     status.textContent = 'Explicação disponível.';
     result.focus();

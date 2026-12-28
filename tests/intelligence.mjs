@@ -274,6 +274,18 @@ assert.equal((await (await call(knowledge,question,secondCookie)).json()).mode,'
 const adminAnswer=(await (await call(knowledge,question,liveCookie)).json());
 assert.deepEqual(adminAnswer.citations.map(item=>item.id),[doc.id]);
 assert.equal((await (await call(documentRoute,undefined,liveCookie)).json()).document.revision,2);
+const contextReferences={itemId:'inventario',perspective:'Técnica',intent:'references',isAdmin:true};
+env.INTELLIGENCE_OPENAI_KEY='fixture-not-a-real-key';
+let providerCalledForReferences=false;
+globalThis.fetch=async()=>{providerCalledForReferences=true; throw new Error('Referências devem usar a biblioteca local');};
+const authorizedRefs=(await (await call('intelligence/explain',contextReferences,liveCookie)).json()).evidence;
+assert.equal(authorizedRefs.citations.find(item=>item.id===doc.id)?.revision,2);
+assert.match(authorizedRefs.citations.find(item=>item.id===doc.id).href,/knowledge\/\?document=/);
+const memberRefs=(await (await call('intelligence/explain',contextReferences,secondCookie)).json()).evidence;
+assert.ok(!memberRefs.citations.some(item=>item.id===doc.id));
+assert.equal(providerCalledForReferences,false);
+globalThis.fetch=priorFetch;
+delete env.INTELLIGENCE_OPENAI_KEY;
 assert.equal((await call(knowledge,{...published,revision:2,audience:'member'},liveCookie)).status,200);
 assert.equal((await (await call(knowledge,question,secondCookie)).json()).citations[0].publisher,doc.publisher);
 assert.equal((await call(documentRoute,undefined,secondCookie)).status,200);

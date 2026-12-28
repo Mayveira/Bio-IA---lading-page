@@ -1,5 +1,6 @@
 import { explanationGateway } from './intelligence-gateway';
 import { contextualActions, orchestrate } from './intelligence-orchestrator';
+import type { Dimension } from '../src/discover/content';
 import type { Intent, Topic } from './intelligence-orchestrator';
 import { intelligencePrivacy } from './intelligence-privacy';
 import { intelligenceHub } from './intelligence-hub';
@@ -64,9 +65,20 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
     instructionsVersion,
   };
 
-  const { draft, mode, routing } = await orchestrate(request, env, accountId, {
+  const scopeByItem: Record<string, { dimension: Dimension; query: string }> = {
+    governanca: { dimension:'base', query:'governança riscos' },
+    inventario: { dimension:'base', query:'inventário finalidade' },
+    revisao: { dimension:'intelligence', query:'revisão monitoramento' },
+    inventariar: { dimension:'base', query:'inventário finalidade' },
+    controlar: { dimension:'intelligence', query:'revisão monitoramento' },
+    reavaliar: { dimension:'organization', query:'maturidade avaliação' },
+  };
+  const contextSource = scopeByItem[item.id];
+  const { draft, mode, routing, evidence } = await orchestrate(request, env, accountId, {
     product: 'Discovery', element: item.id, intent: intent as Intent, topic: topicByItem[item.id],
     perspective: perspective as Perspective, lens: '', context: item.context, action: item.action, risk: item.risk,
+    retrieval: intent === 'references' ? { ...contextSource, isAdmin } : undefined,
   });
+  if (intent === 'references') return json({ mode, routing, evidence, scenarioVersion: scenario.version, instructionsVersion });
   return json({ ...fallback, ...draft, mode, routing });
 }

@@ -2,6 +2,8 @@ import { rateLimit } from './core';
 import type { Env } from './core';
 import { explanationGateway } from './intelligence-gateway';
 import type { ExplanationContext } from './intelligence-gateway';
+import { contextualReferences } from './intelligence-knowledge';
+import type { Dimension } from '../src/discover/content';
 import { angles } from './intelligence-scenario';
 
 export const orchestrationVersion = 'bio-ia-intelligence-1';
@@ -19,6 +21,7 @@ const specialists = {
 } as const;
 
 export const contextualActions = {
+  references: 'Recupere referências autorizadas para o contexto selecionado.',
   explain: 'Explique o significado e a principal consequência.',
   importance: 'Explique por que o elemento é relevante e qual decisão ele informa.',
   impact: 'Explique o impacto para a organização fictícia, sem presumir efeitos reais.',
@@ -37,6 +40,7 @@ type Context = ExplanationContext & {
   intent: Intent;
   topic: Topic;
   level?: 'essencial' | 'aprofundado';
+  retrieval?: { dimension: Dimension; query: string; isAdmin: boolean };
 };
 
 function selectSpecialist({ product, perspective, topic }: Context): Topic {
@@ -58,7 +62,13 @@ export async function orchestrate(
     product: context.product, element: context.element, intent: context.intent, perspective: context.perspective,
     specialist: { id: key, name, version: orchestrationVersion }, version: orchestrationVersion,
   };
-  const gateway = allowModel ? explanationGateway(env) : null;
+  if (context.intent === 'references' && context.retrieval) {
+    await rateLimit(request, env, 'intelligence-context-references:' + accountId, 30, 'scope');
+    const { dimension, query, isAdmin } = context.retrieval;
+    const evidence = await contextualReferences(env, isAdmin, dimension, query);
+    return { mode: 'editorial' as const, draft: null, routing, evidence };
+  }
+  const gateway = allowModel && context.intent !== 'references' ? explanationGateway(env) : null;
   if (!gateway) return { mode: 'editorial' as const, draft: null, routing };
   await rateLimit(request, env, 'intelligence-preview:account:' + accountId, 6, 'scope');
   await rateLimit(request, env, 'intelligence-preview:global', 60, 'scope');

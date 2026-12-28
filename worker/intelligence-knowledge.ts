@@ -7,7 +7,7 @@ import { sources } from './intelligence-scenario';
 
 type Reference = {
   id: string; title: string; publisher: string; kind: 'autoral' | 'externa' | 'simulação';
-  dimensions: readonly Dimension[]; summary: string; href: string;
+  dimensions: readonly Dimension[]; summary: string; href: string; revision?: number;
 };
 
 const references: Reference[] = [
@@ -74,7 +74,7 @@ function findAnswer(question: string, candidates: Reference[]) {
     .sort((a,b) => b.score - a.score).slice(0,3);
   return { mode: hits.length ? 'extractive' : 'insufficient',
     citations: hits.map(({item}) => ({ id:item.id, title:item.title, publisher:item.publisher, kind:item.kind,
-      href:item.href, excerpt:item.summary.length > 420 ? item.summary.slice(0, 419) + '…' : item.summary })) };
+      href:item.href, revision:item.revision, excerpt:item.summary.length > 420 ? item.summary.slice(0, 419) + '…' : item.summary })) };
 }
 
 export async function intelligenceKnowledge(request: Request, env: Env, accountId: string, isAdmin: boolean) {
@@ -122,6 +122,15 @@ async function availableReferences(env: Env, isAdmin: boolean): Promise<Referenc
   return [...references, ...documents.map(item => ({
     id: item.id, title: item.title, publisher: item.publisher, kind: 'autoral' as const,
     dimensions: [item.dimension], summary: item.content,
-    href: '?document=' + item.id,
+    href: '?document=' + item.id, revision: item.revision,
   }))];
+}
+
+export async function contextualReferences(env: Env, isAdmin: boolean, dimension: Dimension, query: string) {
+  const eligible = (await availableReferences(env, isAdmin))
+    .filter(item => item.dimensions.includes(dimension) && item.id !== 'bioia-livro');
+  const answer = findAnswer(query, eligible);
+  return { ...answer, citations: answer.citations.map(item => ({
+    ...item, href: item.href.startsWith('?document=') ? '/conta/discovery-intelligence/knowledge/' + item.href : item.href,
+  })) };
 }
