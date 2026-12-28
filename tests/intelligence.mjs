@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql','0026_intelligence_mentoring_assessment.sql','0027_intelligence_mentoring_simulation.sql','0028_intelligence_mentoring_requests.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql','0026_intelligence_mentoring_assessment.sql','0027_intelligence_mentoring_simulation.sql','0028_intelligence_mentoring_requests.sql','0029_intelligence_knowledge_editorial.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -252,6 +252,34 @@ const filtered=(await (await call(knowledge+'?q=principios&dimension=base&kind=e
 assert.deepEqual(filtered.map(item=>item.id),['oecd-principles']);
 const empty=(await (await call(knowledge+'?q=termo-inexistente',undefined,liveCookie)).json()).references;
 assert.deepEqual(empty,[]);
+const doc={action:'save',id:crypto.randomUUID(),title:'Inventário fictício do Grupo Aurora',publisher:'BIO-IA — teste',
+  dimension:'base',content:'Ficticioplano: registre finalidade, responsável e critério de revisão do inventário.',audience:'admin',status:'draft',revision:0};
+const documentRoute=knowledge+'?document='+doc.id;
+assert.equal((await call(knowledge,doc,secondCookie)).status,403);
+assert.equal((await call(knowledge,doc,liveCookie,'https://outside.example.test')).status,403);
+assert.equal((await call(knowledge,{...doc,status:'published'},liveCookie)).status,400);
+assert.equal((await call(knowledge,doc,liveCookie)).status,200);
+assert.equal((await call(knowledge+'?editorial=1',undefined,secondCookie)).status,403);
+assert.equal((await call(documentRoute,undefined,liveCookie)).status,404);
+const question={action:'ask',question:'Ficticioplano'};
+assert.equal((await (await call(knowledge,question,liveCookie)).json()).mode,'insufficient');
+const published={...doc,revision:1,status:'published'};
+assert.equal((await call(knowledge,published,liveCookie)).status,200);
+assert.equal((await call(knowledge,published,liveCookie)).status,409);
+assert.equal((await call(documentRoute,undefined,secondCookie)).status,404);
+assert.equal((await (await call(knowledge,question,secondCookie)).json()).mode,'insufficient');
+const adminAnswer=(await (await call(knowledge,question,liveCookie)).json());
+assert.deepEqual(adminAnswer.citations.map(item=>item.id),[doc.id]);
+assert.equal((await (await call(documentRoute,undefined,liveCookie)).json()).document.revision,2);
+assert.equal((await call(knowledge,{...published,revision:2,audience:'member'},liveCookie)).status,200);
+assert.equal((await (await call(knowledge,question,secondCookie)).json()).citations[0].publisher,doc.publisher);
+assert.equal((await call(documentRoute,undefined,secondCookie)).status,200);
+assert.equal((await call(knowledge,{...published,status:'archived',revision:3},liveCookie)).status,200);
+assert.equal((await call(documentRoute,undefined,secondCookie)).status,404);
+assert.equal((await (await call(knowledge,question,liveCookie)).json()).mode,'insufficient');
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM intelligence_knowledge_revision WHERE document_id=?').get(doc.id).n,4);
+assert.ok((await (await call(knowledge,{action:'ask',question:'Como gerenciar riscos de IA?'},secondCookie)).json()).citations.some(item=>item.id==='nist-ai-rmf'));
+
 const academy='intelligence/academy';
 assert.equal((await call(academy)).status,401);
 const trail=await (await call(academy,undefined,liveCookie)).json();
@@ -637,6 +665,7 @@ assert.deepEqual((await (await call(queueRoute,undefined,liveCookie)).json()).ag
 assert.equal((await call(mentoring,{...answerMentor,id:followMentor.id},liveCookie)).status,200);
 assert.equal((await (await call(privacy+'/export',undefined,secondCookie)).json()).records.mentoringRequests.length,2);
 env.MODE='producao';
+assert.equal((await call(knowledge,question,secondCookie)).status,404);
 assert.equal((await call(calendarRoute,undefined,secondCookie)).status,404);
 assert.equal((await call(queueRoute,undefined,liveCookie)).status,404);
 assert.equal((await call(mentoring,simulation,liveCookie)).status,404);
