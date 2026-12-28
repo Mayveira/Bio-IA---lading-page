@@ -41,9 +41,10 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
   if (route !== 'intelligence/explain' || request.method !== 'POST')
     throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
-  const { itemId, perspective, intent = 'explain' } = await body(request);
+  const { itemId, perspective, intent = 'explain', track = 'organization' } = await body(request);
   if (typeof itemId !== 'string' || typeof perspective !== 'string' || !Object.hasOwn(angles, perspective) ||
-      typeof intent !== 'string' || !Object.hasOwn(contextualActions, intent))
+      typeof intent !== 'string' || !Object.hasOwn(contextualActions, intent) ||
+      (intent === 'compare' && track !== 'organization' && track !== 'individual'))
     throw new HttpError(400, 'Selecione um item e uma perspectiva válidos.');
   const indicator = indicators.find(item => item.id === itemId);
   const item = indicator ?? phases.find(item => item.id === itemId);
@@ -74,11 +75,16 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
     reavaliar: { dimension:'organization', query:'maturidade avaliação' },
   };
   const contextSource = scopeByItem[item.id];
-  const { draft, mode, routing, evidence } = await orchestrate(request, env, accountId, {
+  const { draft, mode, routing, evidence, comparison, training } = await orchestrate(request, env, accountId, {
     product: 'Discovery', element: item.id, intent: intent as Intent, topic: topicByItem[item.id],
     perspective: perspective as Perspective, lens: '', context: item.context, action: item.action, risk: item.risk,
     retrieval: intent === 'references' ? { ...contextSource, isAdmin } : undefined,
+    comparison: intent === 'compare' ? { track: track === 'individual' ? 'individual' : 'organization',
+      dimension: item.id === 'governanca' ? 'total' : contextSource.dimension } : undefined,
+    trainingDimension: intent === 'training' ? contextSource.dimension : undefined,
   });
   if (intent === 'references') return json({ mode, routing, evidence, scenarioVersion: scenario.version, instructionsVersion });
+  if (intent === 'compare') return json({ mode, routing, comparison });
+  if (intent === 'training') return json({ mode, routing, training });
   return json({ ...fallback, ...draft, mode, routing });
 }

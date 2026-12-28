@@ -3,7 +3,8 @@ import type { Env } from './core';
 import { explanationGateway } from './intelligence-gateway';
 import type { ExplanationContext } from './intelligence-gateway';
 import { contextualReferences } from './intelligence-knowledge';
-import type { Dimension } from '../src/discover/content';
+import { compareDiscoveryCycles, contextualTraining } from './intelligence-context-tools';
+import type { Dimension, Track } from '../src/discover/content';
 import { angles } from './intelligence-scenario';
 
 export const orchestrationVersion = 'bio-ia-intelligence-1';
@@ -22,6 +23,8 @@ const specialists = {
 
 export const contextualActions = {
   references: 'Recupere referências autorizadas para o contexto selecionado.',
+  compare: 'Compare dois ciclos autorizados com a mesma régua.',
+  training: 'Recomende uma prática da Academy para a dimensão selecionada.',
   explain: 'Explique o significado e a principal consequência.',
   importance: 'Explique por que o elemento é relevante e qual decisão ele informa.',
   impact: 'Explique o impacto para a organização fictícia, sem presumir efeitos reais.',
@@ -41,6 +44,8 @@ type Context = ExplanationContext & {
   topic: Topic;
   level?: 'essencial' | 'aprofundado';
   retrieval?: { dimension: Dimension; query: string; isAdmin: boolean };
+  comparison?: { track: Track; dimension: Dimension | 'total' };
+  trainingDimension?: Dimension;
 };
 
 function selectSpecialist({ product, perspective, topic }: Context): Topic {
@@ -62,13 +67,20 @@ export async function orchestrate(
     product: context.product, element: context.element, intent: context.intent, perspective: context.perspective,
     specialist: { id: key, name, version: orchestrationVersion }, version: orchestrationVersion,
   };
+  if (context.intent === 'compare' && context.comparison) {
+    await rateLimit(request, env, 'intelligence-context-comparison:' + accountId, 30, 'scope');
+    const { track, dimension } = context.comparison;
+    return { mode: 'editorial' as const, draft: null, routing, comparison: await compareDiscoveryCycles(env,accountId,track,dimension) };
+  }
+  if (context.intent === 'training' && context.trainingDimension)
+    return { mode: 'editorial' as const, draft: null, routing, training: contextualTraining(context.trainingDimension) };
   if (context.intent === 'references' && context.retrieval) {
     await rateLimit(request, env, 'intelligence-context-references:' + accountId, 30, 'scope');
     const { dimension, query, isAdmin } = context.retrieval;
     const evidence = await contextualReferences(env, isAdmin, dimension, query);
     return { mode: 'editorial' as const, draft: null, routing, evidence };
   }
-  const gateway = allowModel && context.intent !== 'references' ? explanationGateway(env) : null;
+  const gateway = allowModel && !['references','compare','training'].includes(context.intent) ? explanationGateway(env) : null;
   if (!gateway) return { mode: 'editorial' as const, draft: null, routing };
   await rateLimit(request, env, 'intelligence-preview:account:' + accountId, 6, 'scope');
   await rateLimit(request, env, 'intelligence-preview:global', 60, 'scope');

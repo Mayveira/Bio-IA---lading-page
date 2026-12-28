@@ -16,6 +16,22 @@ type References = Pick<Explanation, 'routing' | 'scenarioVersion' | 'instruction
     citations: { id: string; title: string; publisher: string; kind: string; href: string; revision?: number; excerpt: string }[];
   };
 };
+type Comparison = {
+  routing: Explanation['routing'];
+  comparison: {
+    status: 'insufficient' | 'incompatible' | 'unscored';
+    track: Track; dimension: string;
+  } | {
+    status: 'comparable'; track: Track; dimension: string;
+    latest: { id: string; createdAt: number; score: number };
+    earlier: { id: string; createdAt: number; score: number };
+    delta: number; questionnaireVersion: string; scoringVersion: string;
+  };
+};
+type Training = {
+  routing: Explanation['routing'];
+  training: { title: string; competency: string; href: string } | null;
+};
 const get = (id: string) => document.getElementById('intelligence-' + id)!;
 const itemSelect = get('item') as HTMLSelectElement;
 const perspective = get('perspective') as HTMLSelectElement;
@@ -476,10 +492,44 @@ form.addEventListener('submit', async event => {
   result.replaceChildren();
   status.textContent = 'Preparando a explicação…';
   try {
-    const data = await api<Explanation | References>('explain', { itemId: itemSelect.value, perspective: perspective.value, intent: intent.value });
+    const data = await api<Explanation | References | Comparison | Training>('explain', {
+      itemId: itemSelect.value, perspective: perspective.value, intent: intent.value,
+      track: new URLSearchParams(location.search).get('track') === 'individual' ? 'individual' : 'organization',
+    });
     const article = el('article');
     article.className = 'explanation';
-    if ('evidence' in data) {
+    if ('comparison' in data) {
+      const comparison = data.comparison;
+      const trackLabel = comparison.track === 'individual' ? 'Individual' : 'Organizacional';
+      article.append(el('h3', 'Comparação de ciclos · ' + trackLabel));
+      if (comparison.status === 'comparable') {
+        const scope = comparison.dimension === 'total' ? 'Nota geral'
+          : { base: 'Base', intelligence: 'Inteligência', organization: 'Organização' }[comparison.dimension] ?? comparison.dimension;
+        const current = el('p', `Ciclo mais recente: ${cycleDate.format(comparison.latest.createdAt * 1000)} · ${comparison.latest.score}/100. `);
+        const prior = el('p', `Ciclo anterior: ${cycleDate.format(comparison.earlier.createdAt * 1000)} · ${comparison.earlier.score}/100. `);
+        current.append(downloadCycle(comparison.latest.id));
+        prior.append(downloadCycle(comparison.earlier.id));
+        article.append(el('p', scope + ' · ' + changeLabel(comparison.latest.score,comparison.earlier.score)),
+          current, prior, el('small', 'Instrumento ' + comparison.questionnaireVersion + ' · cálculo ' + comparison.scoringVersion));
+      } else {
+        const messages = {
+          insufficient:'Ainda não há dois ciclos registrados nessa modalidade.',
+          incompatible:'Os dois últimos ciclos usam versões diferentes do instrumento ou do cálculo. Nenhuma variação foi calculada.',
+          unscored:'Um dos ciclos está sem nota para esta informação. Nenhuma variação foi calculada.',
+        };
+        article.append(el('p', messages[comparison.status]));
+      }
+    } else if ('training' in data) {
+      article.append(el('h3', 'Prática da Academy'));
+      if (data.training) {
+        const link = el('a', 'Abrir aula na Academy');
+        link.href = data.training.href;
+        article.append(el('strong', data.training.title), el('p', data.training.competency),
+          el('p', 'Sugestão baseada na dimensão do elemento selecionado.'), link);
+      } else {
+        article.append(el('p', 'Ainda não há prática publicada para esta dimensão.'));
+      }
+    } else if ('evidence' in data) {
       article.append(el('h3', label), el('p', 'Referências recuperadas · ' + data.routing.specialist.name));
       if (data.evidence.mode === 'insufficient') {
         article.append(el('p', 'Não foram encontradas fontes suficientes para este contexto.'));

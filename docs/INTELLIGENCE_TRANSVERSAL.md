@@ -14,6 +14,8 @@ O acompanhamento prioriza o último ciclo organizacional da própria conta. Ele 
 
 A ação **Consultar referências** no Discovery usa o Knowledge como ferramenta de leitura. A dimensão e os termos vêm do elemento do cenário selecionado. Antes de ranquear, a consulta filtra a versão editorial publicada e o perfil da sessão. A resposta lista os trechos e identifica a origem, a autoria, o identificador e a revisão editorial quando disponível. Na ausência de correspondência suficiente, informa a limitação. Essa ação não chama o provedor de IA nem envia trechos editoriais para fora da aplicação.
 
+A mesma interface inclui comparação dos dois últimos ciclos da modalidade selecionada. A ferramenta verifica titularidade, versão do instrumento e versão da pontuação antes de calcular a diferença. A recomendação de aprendizagem resolve uma aula da Academy pela dimensão metodológica autorizada. Ambas as ações executam no servidor, sem chamada ao provedor.
+
 ## Fronteiras desta entrega
 
 A cobertura de contexto ao nível de todos os conteúdos de Consulting, Mentoring e Knowledge, a ampliação das ferramentas sob permissão e a avaliação com provedor real seguem pendentes. O Lab permanece demonstrativo, com projeção separada do Discovery, modelo de ação e alternativa editorial.
