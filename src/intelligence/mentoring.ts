@@ -1,4 +1,5 @@
-export {};
+import { setupMentoringRequests } from './mentoring-requests';
+import type { MentoringData } from './mentoring-requests';
 
 type SavedPlan = { competencyId: string; confidence: string; goal: string; stage: string; reflection: string; revision: number };
 type Assessment = {
@@ -12,7 +13,7 @@ type Scenario = {
   id: string; competency: string; title: string; context: string; question: string; reflection: string;
   options: { id: string; label: string }[];
 };
-type Catalog = {
+type Catalog = Omit<MentoringData, 'competencies'> & {
   simulationVersion: string; simulationScenarios: Scenario[]; simulations: Simulation[];
   assessmentVersion: string;
   assessmentQuestions: { competency: string; prompt: string; options: string[] }[];
@@ -32,8 +33,8 @@ const save = form.querySelector<HTMLButtonElement>('[type=submit]')!;
 const reload = get('reload') as HTMLButtonElement;
 const status = get('status');
 
-async function request<T>(data?: object): Promise<T> {
-  const response = await fetch('/api/account/intelligence/mentoring', data ? {
+async function request<T>(data?: object, query = ''): Promise<T> {
+  const response = await fetch('/api/account/intelligence/mentoring' + query, data ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
   } : {});
   if (response.status === 401) location.assign('/conta/');
@@ -273,6 +274,7 @@ async function load() {
   };
   setupAssessment(catalog, applyPractice);
   setupSimulations(catalog, applyPractice);
+  setupMentoringRequests(get, request, catalog);
   status.textContent = catalog.plan ? 'Plano salvo carregado.' : '';
   competency.addEventListener('change', renderPractice);
   confidence.addEventListener('change', renderPractice);

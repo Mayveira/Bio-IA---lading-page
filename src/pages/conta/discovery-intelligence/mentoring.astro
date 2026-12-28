@@ -48,6 +48,27 @@ import Layout from '../../../layouts/Layout.astro';
         <button id="mentoring-reload" type="button" class="btn outline" hidden>Carregar versão salva</button>
       </div>
     </form>
+    <section id="mentoring-requests" class="panel stack" aria-labelledby="mentoring-requests-heading" hidden>
+      <h2 id="mentoring-requests-heading">Mentoria humana</h2>
+      <p>Simule a solicitação de uma sessão de 30 minutos. A resposta e o horário aparecem aqui após a análise administrativa.</p>
+      <form class="stack" id="mentoring-request-form">
+        <label>Competência para a mentoria <select name="competencyId" required></select></label>
+        <label>Objetivo da sessão <textarea name="objective" minlength="10" maxlength="400" rows="3" required></textarea></label>
+        <p>Use dados fictícios. O objetivo é compartilhado com a administração de homologação.</p>
+        <button class="btn" type="submit">Solicitar mentoria</button>
+      </form>
+      <p id="mentoring-requests-pending" hidden>Já existe uma solicitação em análise.</p>
+      <p id="mentoring-request-status" role="status"></p>
+      <h3>Minhas solicitações</h3>
+      <p id="mentoring-requests-empty">Nenhuma solicitação registrada.</p>
+      <ul id="mentoring-request-list" class="stack"></ul>
+    </section>
+    <section id="mentoring-request-admin" class="panel stack" aria-labelledby="mentoring-queue-heading" hidden>
+      <h2 id="mentoring-queue-heading">Fila administrativa de mentoria</h2>
+      <button id="mentoring-queue-refresh" type="button" class="btn outline">Atualizar fila</button>
+      <p id="mentoring-queue-status" role="status"></p>
+      <div id="mentoring-queue-list" class="stack"></div>
+    </section>
   </main>
 </Layout>
 <script src="../../../intelligence/mentoring.ts"></script>
@@ -77,5 +98,8 @@ import Layout from '../../../layouts/Layout.astro';
   #mentoring-simulation-cases :global(label) { display: flex; align-items: start; gap: .65rem; min-height: 44px; padding-block: .5rem; }
   #mentoring-simulation-cases :global(legend) { font-weight: 700; }
   #mentoring-simulation-cases :global(.simulation-feedback) { border-inline-start: 3px solid #477d77; padding: .65rem .8rem; background: #edf3ef; }
-  select, textarea { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
+  #mentoring-request-list { padding: 0; list-style: none; }
+  #mentoring-request-list :global(li), #mentoring-queue-list :global(form) { padding: .9rem; background: #f5f2ea; border-radius: .55rem; border: 1px solid #d8d4c9; }
+  #mentoring-request-list :global(p) { margin-block: .4rem; }
+  select, textarea, #mentoring-queue-list :global(select), #mentoring-queue-list :global(textarea), #mentoring-queue-list :global(input) { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
 </style>

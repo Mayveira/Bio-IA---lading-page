@@ -23,7 +23,7 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
   if (route === 'intelligence/privacy' || route === 'intelligence/privacy/export')
     return intelligencePrivacy(request, env, accountId, route.endsWith('/export'));
   if (route === 'intelligence/hub') return intelligenceHub(request, env, accountId);
-  if (route === 'intelligence/mentoring') return intelligenceMentoring(request, env, accountId);
+  if (route === 'intelligence/mentoring') return intelligenceMentoring(request, env, accountId, isAdmin);
   if (route === 'intelligence/consulting') return intelligenceConsulting(request, env, accountId, isAdmin);
   if (route === 'intelligence/lab') return intelligenceLab(request, env);
   if (route === 'intelligence/academy/video') return academyVideo(request, env);
