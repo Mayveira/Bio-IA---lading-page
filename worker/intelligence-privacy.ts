@@ -26,6 +26,8 @@ const collections = [
     columns: 'attempt_id,simulation_version,scenario_id,option_id,completed_at' },
   { key: 'mentoringRequests', table: 'intelligence_mentoring_request', order: 'requested_at,id',
     columns: 'id,competency_id,objective,status,requested_at,updated_at,scheduled_at,reply' },
+  { key: 'labHistory', table: 'intelligence_lab_history', order: 'simulated_at,scenario_version,case_id,option_id',
+    columns: 'scenario_version,case_id,option_id,simulated_at' },
 ] as const;
 const pageSize = 200;
 

@@ -11,6 +11,7 @@ import Layout from '../../../layouts/Layout.astro';
     <header>
       <h1>BIO-IA™ Lab</h1>
       <p>Simule decisões no Grupo Aurora. Compare consequências, riscos e evidências antes de escolher um caminho.</p>
+      <p class="lab-scenario">Cenários fictícios · Homologação</p>
     </header>
     <p id="lab-status" role="status">Carregando casos…</p>
     <section id="lab-cases" class="stack" aria-label="Casos fictícios"></section>
@@ -19,7 +20,8 @@ import Layout from '../../../layouts/Layout.astro';
 <script src="../../../intelligence/lab.ts"></script>
 <style>
   .lab { max-width: 1000px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
-  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  header { background: radial-gradient(ellipse at 100% 0, #285658, transparent 65%), #102a43; color: #f5f2ea; border-radius: 1.25rem; padding: clamp(1.5rem, 5vw, 3.4rem); }
+  .lab-scenario { color: #e0e9e8; margin-block-start: .8rem; }
   h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
   .lab :global(article), .lab :global(.outcome) { display: grid; gap: .7rem; padding: 1rem; background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
   .lab :global(h2) { font-size: clamp(1.4rem, 4vw, 1.9rem); }
@@ -27,6 +29,7 @@ import Layout from '../../../layouts/Layout.astro';
   .lab :global(fieldset) { border: 1px solid #d8d4c9; padding: .7rem; margin: 0; }
   .lab :global(label) { display: flex; gap: .5rem; align-items: start; min-height: 44px; }
   .lab :global(form button) { justify-self: start; }
+  .lab :global(.remember) { align-items: center; color: #334155; }
   .lab :global(.outcomes) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; }
   .lab :global(.outcome) { background: #f5f2ea; align-content: start; }
   .lab :global(dl) { margin: 0; }

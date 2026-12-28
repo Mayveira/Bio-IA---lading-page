@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql','0026_intelligence_mentoring_assessment.sql','0027_intelligence_mentoring_simulation.sql','0028_intelligence_mentoring_requests.sql','0029_intelligence_knowledge_editorial.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql','0026_intelligence_mentoring_assessment.sql','0027_intelligence_mentoring_simulation.sql','0028_intelligence_mentoring_requests.sql','0029_intelligence_knowledge_editorial.sql','0030_intelligence_lab_history.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -303,7 +303,7 @@ const lab='intelligence/lab';
 assert.equal((await call(lab)).status,401);
 const labCatalog=await (await call(lab,undefined,liveCookie)).json();
 assert.equal(labCatalog.demo,true);
-assert.equal(labCatalog.cases.length,2);
+assert.equal(labCatalog.cases.length,3);
 for (const scenario of labCatalog.cases) {
   assert.equal(scenario.options.length,3);
   const outcomes=[];
@@ -388,7 +388,7 @@ const privacy='intelligence/privacy';
 assert.equal((await call(privacy)).status,401);
 assert.equal((await call(privacy+'/export')).status,401);
 const ownPrivacy=await (await call(privacy,undefined,liveCookie)).json();
-assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,consultingReviews:0,mentoring:1,mentoringAssessments:0,mentoringSimulations:0,mentoringRequests:0});
+assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,consultingReviews:0,mentoring:1,mentoringAssessments:0,mentoringSimulations:0,mentoringRequests:0,labHistory:0});
 const privacyExport=await call(privacy+'/export',undefined,liveCookie);
 assert.match(privacyExport.headers.get('content-disposition'),/attachment/);
 assert.equal(privacyExport.headers.get('cache-control'),'private, no-store');
@@ -664,6 +664,17 @@ assert.equal((await call(calendarRoute,undefined,secondCookie)).status,404);
 assert.deepEqual((await (await call(queueRoute,undefined,liveCookie)).json()).agenda,[]);
 assert.equal((await call(mentoring,{...answerMentor,id:followMentor.id},liveCookie)).status,200);
 assert.equal((await (await call(privacy+'/export',undefined,secondCookie)).json()).records.mentoringRequests.length,2);
+const labSaved={caseId:'arquitetura',optionId:'selecionar',scenarioVersion:labCatalog.version,remember:true};
+assert.equal((await call(lab,{...labSaved,optionId:'invalid'},liveCookie)).status,400);
+assert.equal((await call(lab,labSaved,liveCookie,'https://outside.example.test')).status,403);
+assert.equal((await call(lab,labSaved,liveCookie)).status,200);
+assert.equal((await call(lab,labSaved,liveCookie)).status,200);
+const labHistory=(await (await call(lab,undefined,liveCookie)).json()).history;
+assert.equal(labHistory.length,1);
+assert.equal(labHistory[0].option.id,'selecionar');
+assert.match(labHistory[0].option.evidence,/fontes aprovadas/);
+assert.deepEqual((await (await call(lab,undefined,secondCookie)).json()).history,[]);
+assert.equal((await (await call(privacy+'/export',undefined,liveCookie)).json()).records.labHistory.length,1);
 env.MODE='producao';
 assert.equal((await call(knowledge,question,secondCookie)).status,404);
 assert.equal((await call(calendarRoute,undefined,secondCookie)).status,404);

@@ -14,6 +14,7 @@ const categories = {
   mentoringAssessments: 'Avaliações de competências do Mentoring',
   mentoringSimulations: 'Simulações de liderança do Mentoring',
   mentoringRequests: 'Solicitações de mentoria humana',
+  labHistory: 'Decisões exploradas no Lab',
   mentoring: 'Planos simulados de desenvolvimento',
 } as const;
 

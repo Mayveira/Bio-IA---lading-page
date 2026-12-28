@@ -1,4 +1,4 @@
-import { body, HttpError, json, sameOrigin } from './core';
+import { body, epoch, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
 
 const version = 'aurora-lab-1';
@@ -51,24 +51,65 @@ const cases = [
       },
     ],
   },
+  {
+    id: 'arquitetura', title: 'Quais dados entram no assistente?', dimension: 'base',
+    briefing: 'O Grupo Aurora quer testar um assistente interno. A base disponível mistura orientações de atendimento, permissões distintas e documentos com dados pessoais. O piloto precisa demonstrar se o assistente recupera as orientações certas.',
+    options: [
+      {
+        id: 'integral', label: 'Conectar todo o repositório e usar o piloto para descobrir problemas.',
+        result: 'Há mais material para busca, mas permissões e conteúdos de origens diferentes passam a depender dos mesmos controles.',
+        risk: 'Alto na simulação. Uma consulta pode recuperar informações fora do público autorizado.',
+        evidence: 'Inventário de fontes e permissões, testes de acesso por perfil e revisão de dados pessoais.',
+      },
+      {
+        id: 'selecionar', label: 'Selecionar orientações aprovadas e testar a busca por perfil.',
+        result: 'O piloto permite avaliar se o assistente encontra as orientações autorizadas e em quais perguntas falta cobertura.',
+        risk: 'Moderado na simulação. A curadoria precisa acompanhar mudanças de conteúdo e de permissões.',
+        evidence: 'Lista de fontes aprovadas, resultados de busca por perfil e exemplos de perguntas sem resposta.',
+      },
+      {
+        id: 'ficticios', label: 'Usar conteúdo fictício antes de conectar o acervo.',
+        result: 'A equipe testa a arquitetura e as permissões com situações controladas.',
+        risk: 'Baixo quanto à exposição imediata. Ainda falta verificar a qualidade da busca com o acervo autorizado.',
+        evidence: 'Conjunto de casos fictícios, critérios para encerrar a simulação e plano para avaliar o acervo aprovado.',
+      },
+    ],
+  },
 ];
 
-export async function intelligenceLab(request: Request, env: Env) {
-  if (request.method === 'GET') return json({
-    version, demo: true,
-    cases: cases.map(({ options, ...scenario }) => ({
-      ...scenario, options: options.map(({ id, label }) => ({ id, label })),
-    })),
-  });
+const reference = { id: 'aurora-roadmap-v1', title: 'Grupo Aurora · plano proposto de 180 dias' };
+type SavedDecision = { caseId: string; optionId: string; simulatedAt: number };
+
+export async function intelligenceLab(request: Request, env: Env, accountId: string) {
+  if (request.method === 'GET') {
+    const { results } = await env.DB.prepare(`SELECT case_id AS caseId, option_id AS optionId, simulated_at AS simulatedAt
+      FROM intelligence_lab_history WHERE account_id=? AND scenario_version=?
+      ORDER BY simulated_at,case_id,option_id`).bind(accountId,version).all<SavedDecision>();
+    const history = results.flatMap(entry => {
+      const option = cases.find(item => item.id === entry.caseId)?.options.find(item => item.id === entry.optionId);
+      return option ? [{ ...entry, option, reference }] : [];
+    });
+    return json({
+      version, demo: true, history,
+      cases: cases.map(({ options, ...scenario }) => ({
+        ...scenario, options: options.map(({ id, label }) => ({ id, label })),
+      })),
+    });
+  }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
-  const { caseId, optionId, scenarioVersion } = await body(request);
+  const { caseId, optionId, scenarioVersion, remember } = await body(request);
   if (scenarioVersion !== version) throw new HttpError(409, 'O simulador mudou. Recarregue esta página.');
   const scenario = cases.find(item => item.id === caseId);
   const option = scenario?.options.find(item => item.id === optionId);
-  if (!scenario || !option) throw new HttpError(400, 'Selecione uma decisão válida para este caso.');
-  return json({
-    caseId: scenario.id, option, version, demo: true,
-    reference: { id: 'aurora-roadmap-v1', title: 'Grupo Aurora · plano proposto de 180 dias' },
-  });
+  if (!scenario || !option || (remember !== undefined && typeof remember !== 'boolean'))
+    throw new HttpError(400, 'Selecione uma decisão válida para este caso.');
+  if (remember) {
+    await rateLimit(request, env, 'lab-history:' + accountId, 30, 'scope');
+    await env.DB.prepare(`INSERT INTO intelligence_lab_history
+      (account_id,scenario_version,case_id,option_id,simulated_at) VALUES (?,?,?,?,?)
+      ON CONFLICT(account_id,scenario_version,case_id,option_id) DO NOTHING`)
+      .bind(accountId,version,scenario.id,option.id,epoch()).run();
+  }
+  return json({ caseId: scenario.id, option, version, demo: true, reference });
 }

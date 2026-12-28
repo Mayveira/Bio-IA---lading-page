@@ -25,7 +25,7 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
   if (route === 'intelligence/hub') return intelligenceHub(request, env, accountId);
   if (route === 'intelligence/mentoring') return intelligenceMentoring(request, env, accountId, isAdmin);
   if (route === 'intelligence/consulting') return intelligenceConsulting(request, env, accountId, isAdmin);
-  if (route === 'intelligence/lab') return intelligenceLab(request, env);
+  if (route === 'intelligence/lab') return intelligenceLab(request, env, accountId);
   if (route === 'intelligence/academy/video') return academyVideo(request, env);
   if (route === 'intelligence/academy') return intelligenceAcademy(request, env, accountId);
   if (route === 'intelligence/knowledge') return intelligenceKnowledge(request, env, accountId, isAdmin);
