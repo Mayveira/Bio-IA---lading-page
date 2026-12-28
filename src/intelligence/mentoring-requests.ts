@@ -12,6 +12,8 @@ type Api = <T>(data?: object, query?: string) => Promise<T>;
 const formattedDate = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
 });
+type AgendaEntry = { competencyId: string; scheduledAt: number };
+type Queue = { queue: MentoringRequest[]; agenda: AgendaEntry[] };
 const labels = { pending: 'Em análise', scheduled: 'Agendada', declined: 'Não aprovada', cancelled: 'Cancelada' };
 
 export function setupMentoringRequests(get: (id: string) => HTMLElement, api: Api, catalog: MentoringData) {
@@ -35,7 +37,13 @@ export function setupMentoringRequests(get: (id: string) => HTMLElement, api: Ap
       if (item.status === 'scheduled' && item.scheduledAt !== null) {
         const time = document.createElement('p');
         time.textContent = formattedDate.format(item.scheduledAt * 1000) + ' · horário de Brasília · 30 minutos';
-        card.append(time);
+        const download = document.createElement('a');
+        download.href = '/api/account/intelligence/mentoring?' + new URLSearchParams({ calendar: item.id });
+        download.className = 'btn outline';
+        download.textContent = 'Baixar evento de calendário';
+        const hint = document.createElement('p');
+        hint.textContent = 'A importação é manual. Se cancelar aqui, remova também o evento no seu calendário.';
+        card.append(time, download, hint);
       }
       if (item.reply) {
         const reply = document.createElement('p');
@@ -94,7 +102,14 @@ async function loadQueue(get: (id: string) => HTMLElement, api: Api, titleFor: (
   const status = get('queue-status');
   const list = get('queue-list');
   const refresh = get('queue-refresh') as HTMLButtonElement;
-  const render = (queue: MentoringRequest[]) => {
+  const agendaList = get('agenda-list');
+  const render = ({ queue, agenda }: Queue) => {
+    agendaList.replaceChildren(...agenda.map(entry => {
+      const row = document.createElement('li');
+      row.textContent = formattedDate.format(entry.scheduledAt * 1000) + ' · ' + titleFor(entry.competencyId);
+      return row;
+    }));
+    get('agenda-empty').hidden = agenda.length > 0;
     list.replaceChildren(...queue.map(item => {
       const form = document.createElement('form');
       form.className = 'stack';
@@ -134,12 +149,12 @@ async function loadQueue(get: (id: string) => HTMLElement, api: Api, titleFor: (
         save.disabled = true;
         refresh.disabled = true;
         try {
-          const result = await api<{queue: MentoringRequest[]}>({
+          const result = await api<Queue>({
             action: 'respondMentor', id: item.id, decision: decision.value,
             scheduledAt: decision.value === 'scheduled' ? Date.parse(time.value + 'Z') / 1000 : null,
             reply: message.value,
           });
-          render(result.queue);
+          render(result);
           status.textContent = 'Resposta registrada.';
         } catch (error) {
           feedback.textContent = error instanceof Error ? error.message : 'Não foi possível registrar a resposta.';
@@ -153,7 +168,7 @@ async function loadQueue(get: (id: string) => HTMLElement, api: Api, titleFor: (
   const fetchQueue = async () => {
     refresh.disabled = true;
     status.textContent = 'Carregando solicitações…';
-    try { render((await api<{queue: MentoringRequest[]}>(undefined, '?mentoringQueue=1')).queue); }
+    try { render(await api<Queue>(undefined, '?mentoringQueue=1')); }
     catch { status.textContent = 'Não foi possível carregar a fila de mentoria.'; }
     finally { refresh.disabled = false; }
   };

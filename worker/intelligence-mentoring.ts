@@ -4,7 +4,7 @@ import { assessmentQuestions, assessmentVersion, assessMentoring, mentoringAsses
 
 import { mentoringSimulations, simulateMentoring, simulationScenarios, simulationVersion } from './intelligence-mentoring-simulation';
 
-import { cancelMentoring, mentoringRequests, requestMentoring, respondMentoring } from './intelligence-mentoring-requests';
+import { cancelMentoring, exportMentoringCalendar, mentoringAgenda, mentoringRequests, requestMentoring, respondMentoring } from './intelligence-mentoring-requests';
 
 export const version = 'aurora-mentoring-1';
 const confidenceLevels = {
@@ -51,9 +51,13 @@ type SavedPlan = {
 
 export async function intelligenceMentoring(request: Request, env: Env, accountId: string, isAdmin = false) {
   if (request.method === 'GET') {
-    if (new URL(request.url).searchParams.has('mentoringQueue')) {
+    const params = new URL(request.url).searchParams;
+    const calendar = params.get('calendar');
+    if (calendar !== null) return exportMentoringCalendar(env, accountId, calendar);
+    if (params.has('mentoringQueue')) {
       if (!isAdmin) throw new HttpError(403, 'Acesso administrativo restrito.');
-      return json({ queue: await mentoringRequests(env, accountId, true) });
+      const [queue, agenda] = await Promise.all([mentoringRequests(env, accountId, true), mentoringAgenda(env)]);
+      return json({ queue, agenda });
     }
     const plan = await env.DB.prepare(`SELECT competency_id AS competencyId,confidence,goal,stage,reflection,revision,updated_at AS updatedAt
       FROM intelligence_mentoring_plan WHERE account_id=? AND plan_version=?`)

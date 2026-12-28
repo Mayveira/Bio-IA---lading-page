@@ -62,5 +62,44 @@ export async function respondMentoring(request: Request, env: Env, reviewer: str
     WHERE id=? AND status='pending' AND account_id<>?`)
     .bind(decision,scheduled,reply,reviewer,now,id,reviewer).run();
   if (changed.meta.changes !== 1) throw new HttpError(409, 'A solicitação ou o horário não está mais disponível.');
-  return json({ queue: await mentoringRequests(env, reviewer, true) });
+  const [queue, agenda] = await Promise.all([mentoringRequests(env, reviewer, true), mentoringAgenda(env)]);
+  return json({ queue, agenda });
+}
+
+export async function mentoringAgenda(env: Env) {
+  const { results } = await env.DB.prepare(`SELECT competency_id AS competencyId, scheduled_at AS scheduledAt
+    FROM intelligence_mentoring_request WHERE status='scheduled' AND scheduled_at>?
+    ORDER BY scheduled_at LIMIT 50`).bind(epoch()).all<{competencyId: string; scheduledAt: number}>();
+  return results;
+}
+
+export async function exportMentoringCalendar(env: Env, accountId: string, id: string) {
+  if (!uuid.test(id)) throw new HttpError(400, 'Solicitação inválida.');
+  const scheduled = await env.DB.prepare(`SELECT scheduled_at AS scheduledAt, updated_at AS updatedAt
+    FROM intelligence_mentoring_request WHERE account_id=? AND id=? AND status='scheduled'`)
+    .bind(accountId,id).first<{scheduledAt: number; updatedAt: number}>();
+  if (!scheduled) throw new HttpError(404, 'Convite de calendário indisponível.');
+  const utc = (seconds: number) => new Date(seconds * 1000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//BIO-IA//Mentoring//PT-BR',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${id}@biologiadaia.com.br`,
+    `DTSTAMP:${utc(scheduled.updatedAt)}`,
+    `DTSTART:${utc(scheduled.scheduledAt)}`,
+    `DTEND:${utc(scheduled.scheduledAt + 1800)}`,
+    'SUMMARY:BIO-IA Mentoring (homologacao)',
+    'DESCRIPTION:Sessao ficticia. Acompanhe o status na area logada.',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  return new Response(lines.join('\r\n') + '\r\n', { headers: {
+    'Content-Type': 'text/calendar; charset=utf-8',
+    'Content-Disposition': 'attachment; filename="bio-ia-mentoria-homologacao.ics"',
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+  } });
 }
