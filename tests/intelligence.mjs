@@ -10,7 +10,7 @@ assert.ok(bundleDir, 'Execute sh tests/intelligence.sh');
 const { accountRoute, recordSiteUsage } = await import(pathToFileURL(join(bundleDir, 'accounts.mjs')).href);
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec('PRAGMA foreign_keys=ON; CREATE TABLE rate_limits (key TEXT PRIMARY KEY,hits INTEGER,expires_at INTEGER);');
-for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql','0026_intelligence_mentoring_assessment.sql'])
+for (const file of ['0011_discover_reports.sql','0012_member_accounts.sql','0013_account_email.sql','0014_intelligence_progress.sql','0015_intelligence_cycles.sql','0016_intelligence_academy.sql','0017_intelligence_consulting.sql','0018_intelligence_mentoring.sql','0019_intelligence_cycle_track.sql','0020_intelligence_academy_certificate.sql','0021_intelligence_consulting_initiatives.sql','0022_intelligence_consulting_measurements.sql','0023_intelligence_consulting_measurement_history.sql','0024_intelligence_consulting_reviews.sql','0025_intelligence_consulting_discovery_link.sql','0026_intelligence_mentoring_assessment.sql','0027_intelligence_mentoring_simulation.sql'])
   sqlite.exec(readFileSync('worker/migrations/' + file, 'utf8'));
 function statement(sql, values = []) {
   return {
@@ -360,7 +360,7 @@ const privacy='intelligence/privacy';
 assert.equal((await call(privacy)).status,401);
 assert.equal((await call(privacy+'/export')).status,401);
 const ownPrivacy=await (await call(privacy,undefined,liveCookie)).json();
-assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,consultingReviews:0,mentoring:1,mentoringAssessments:0});
+assert.deepEqual(ownPrivacy.counts,{cycles:4,roadmap:1,academy:1,academyCertificates:0,consulting:1,consultingInitiatives:0,consultingMeasurements:0,consultingReviews:0,mentoring:1,mentoringAssessments:0,mentoringSimulations:0});
 const privacyExport=await call(privacy+'/export',undefined,liveCookie);
 assert.match(privacyExport.headers.get('content-disposition'),/attachment/);
 assert.equal(privacyExport.headers.get('cache-control'),'private, no-store');
@@ -575,7 +575,25 @@ assert.deepEqual(assessments.map(item=>item.scores.map(score=>score.correct)),[[
 assert.deepEqual((await (await call(mentoring,undefined,secondCookie)).json()).assessments,[]);
 assert.deepEqual((await (await call(mentoring,undefined,liveCookie)).json()).plan,mentoringUpdated);
 assert.equal((await (await call(privacy+'/export',undefined,liveCookie)).json()).records.mentoringAssessments.length,2);
+assert.equal(mentoringCatalog.simulationScenarios.length,3);
+assert.ok(mentoringCatalog.simulationScenarios.every(item=>item.options.every(option=>!Object.hasOwn(option,'feedback'))));
+const simulation={action:'simulate',attemptId:crypto.randomUUID(),scenarioId:'chamado',
+  optionId:'pausa',simulationVersion:mentoringCatalog.simulationVersion};
+assert.equal((await call(mentoring,{...simulation,optionId:'invalid'},liveCookie)).status,400);
+assert.equal((await call(mentoring,simulation,liveCookie,'https://external.example.test')).status,403);
+const outcome=(await (await call(mentoring,simulation,liveCookie)).json()).simulation;
+assert.match(outcome.feedback,/critérios|retomar/);
+assert.deepEqual((await (await call(mentoring,simulation,liveCookie)).json()).simulation,outcome);
+assert.equal((await call(mentoring,{...simulation,optionId:'fila'},liveCookie)).status,409);
+assert.deepEqual((await (await call(mentoring,undefined,secondCookie)).json()).simulations,[]);
+const followSimulation={...simulation,attemptId:crypto.randomUUID(),optionId:'fila'};
+const newOutcome=(await (await call(mentoring,followSimulation,liveCookie)).json()).simulation;
+const mentorState=(await (await call(mentoring,undefined,liveCookie)).json());
+assert.deepEqual(mentorState.simulations,[newOutcome]);
+assert.deepEqual(mentorState.plan,mentoringUpdated);
+assert.equal((await (await call(privacy+'/export',undefined,liveCookie)).json()).records.mentoringSimulations.length,2);
 env.MODE='producao';
+assert.equal((await call(mentoring,simulation,liveCookie)).status,404);
 assert.equal((await call(mentoring,evaluation,liveCookie)).status,404);
 assert.equal((await call(reviewQueue,undefined,liveCookie)).status,404);
 assert.equal((await call(historyRoute,undefined,liveCookie)).status,404);

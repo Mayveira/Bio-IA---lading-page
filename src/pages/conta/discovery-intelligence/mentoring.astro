@@ -24,6 +24,11 @@ import Layout from '../../../layouts/Layout.astro';
       </details>
       <p id="mentoring-assessment-status" role="status"></p>
     </section>
+    <section id="mentoring-simulations" class="panel stack" aria-labelledby="mentoring-simulations-heading" hidden>
+      <h2 id="mentoring-simulations-heading">Simulações de liderança</h2>
+      <p>Escolha uma decisão em um caso do Grupo Aurora e veja suas implicações antes de seguir para o PDI.</p>
+      <div id="mentoring-simulation-cases" class="stack"></div>
+    </section>
     <form id="mentoring-form" class="stack panel pdi" hidden>
       <h2>Seu objetivo de desenvolvimento</h2>
       <label>Competência <select name="competencyId" required></select></label>
@@ -67,5 +72,10 @@ import Layout from '../../../layouts/Layout.astro';
   #mentoring-results :global(.skill-attempt + .skill-attempt progress) { accent-color: #756449; }
   #mentoring-results :global(.skill-change) { font-weight: 700; }
   #mentoring-results :global(.btn) { white-space: normal; }
+  #mentoring-simulation-cases :global(details) { background: #f5f2ea; border: 1px solid #d8d4c9; border-radius: .65rem; padding: .75rem 1rem; }
+  #mentoring-simulation-cases :global(fieldset) { min-width: 0; border: 0; padding: 0; }
+  #mentoring-simulation-cases :global(label) { display: flex; align-items: start; gap: .65rem; min-height: 44px; padding-block: .5rem; }
+  #mentoring-simulation-cases :global(legend) { font-weight: 700; }
+  #mentoring-simulation-cases :global(.simulation-feedback) { border-inline-start: 3px solid #477d77; padding: .65rem .8rem; background: #edf3ef; }
   select, textarea { width: 100%; min-height: 44px; font: inherit; color: inherit; padding: .55rem; border: 1px solid #84958f; border-radius: .4rem; background: white; }
 </style>

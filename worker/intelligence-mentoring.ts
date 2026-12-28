@@ -2,6 +2,8 @@ import { body, epoch, HttpError, json, sameOrigin } from './core';
 import type { Env } from './core';
 import { assessmentQuestions, assessmentVersion, assessMentoring, mentoringAssessments } from './intelligence-mentoring-assessment';
 
+import { mentoringSimulations, simulateMentoring, simulationScenarios, simulationVersion } from './intelligence-mentoring-simulation';
+
 export const version = 'aurora-mentoring-1';
 const confidenceLevels = {
   learning: 'Estou começando',
@@ -51,12 +53,14 @@ export async function intelligenceMentoring(request: Request, env: Env, accountI
       FROM intelligence_mentoring_plan WHERE account_id=? AND plan_version=?`)
       .bind(accountId, version).first<SavedPlan>();
     return json({ version, demo: true, competencies, confidenceLevels, stages, plan,
-      assessmentQuestions, assessmentVersion, assessments: await mentoringAssessments(env, accountId) });
+      assessmentQuestions, assessmentVersion, assessments: await mentoringAssessments(env, accountId),
+      simulationScenarios, simulationVersion, simulations: await mentoringSimulations(env, accountId) });
   }
 
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
   const data = await body(request);
+  if (data.action === 'simulate') return simulateMentoring(request, env, accountId, data);
   if (data.action === 'assess') return assessMentoring(request, env, accountId, data);
   if (data.action !== undefined) throw new HttpError(400, 'Operação inválida.');
   const { planVersion, competencyId, confidence, goal, stage, reflection, revision } = data;

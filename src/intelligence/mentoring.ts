@@ -7,7 +7,13 @@ type Assessment = {
   feedback: { competency: string; correct: boolean; explanation: string }[];
   completedAt: number;
 };
+type Simulation = { scenarioId: string; optionId: string; completedAt: number; feedback: string };
+type Scenario = {
+  id: string; competency: string; title: string; context: string; question: string; reflection: string;
+  options: { id: string; label: string }[];
+};
 type Catalog = {
+  simulationVersion: string; simulationScenarios: Scenario[]; simulations: Simulation[];
   assessmentVersion: string;
   assessmentQuestions: { competency: string; prompt: string; options: string[] }[];
   assessments: Assessment[];
@@ -152,6 +158,84 @@ function setupAssessment(catalog: Catalog, apply: (id: string) => void) {
   get('assessment').hidden = false;
 }
 
+function setupSimulations(catalog: Catalog, apply: (id: string) => void) {
+  const cases = get('simulation-cases');
+  for (const scenario of catalog.simulationScenarios) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = scenario.title;
+    const context = document.createElement('p');
+    context.textContent = scenario.context;
+    const decision = document.createElement('form');
+    decision.className = 'stack';
+    const choices = document.createElement('fieldset');
+    const prompt = document.createElement('legend');
+    prompt.textContent = scenario.question;
+    choices.append(prompt);
+    for (const option of scenario.options) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.name = 'option';
+      input.type = 'radio';
+      input.value = option.id;
+      input.required = true;
+      label.append(input, document.createTextNode(option.label));
+      choices.append(label);
+    }
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'btn';
+    submit.textContent = 'Ver implicações da decisão';
+    const notice = document.createElement('p');
+    notice.setAttribute('role', 'status');
+    const feedback = document.createElement('div');
+    feedback.className = 'simulation-feedback stack';
+    feedback.hidden = true;
+    const render = (saved: Simulation) => {
+      const selected = scenario.options.find(option => option.id === saved.optionId);
+      const heading = document.createElement('strong');
+      heading.textContent = 'Sua última decisão';
+      const choice = document.createElement('p');
+      choice.textContent = selected?.label ?? '';
+      const implication = document.createElement('p');
+      implication.textContent = saved.feedback;
+      const reflection = document.createElement('p');
+      reflection.textContent = scenario.reflection;
+      const practice = document.createElement('button');
+      practice.type = 'button';
+      practice.className = 'btn outline';
+      practice.textContent = 'Levar a competência ao PDI';
+      practice.addEventListener('click', () => apply(scenario.competency));
+      feedback.replaceChildren(heading, choice, implication, reflection, practice);
+      feedback.hidden = false;
+    };
+    const saved = catalog.simulations.find(item => item.scenarioId === scenario.id);
+    if (saved) render(saved);
+    let attemptId = crypto.randomUUID();
+    decision.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const optionId = new FormData(decision).get('option');
+      choices.disabled = submit.disabled = true;
+      notice.textContent = 'Registrando decisão…';
+      try {
+        const { simulation } = await request<{ simulation: Simulation }>({
+          action: 'simulate', simulationVersion: catalog.simulationVersion, scenarioId: scenario.id, attemptId, optionId,
+        });
+        render(simulation);
+        attemptId = crypto.randomUUID();
+        notice.textContent = 'Decisão salva. Veja as implicações abaixo.';
+      } catch (error) {
+        notice.textContent = error instanceof Error ? error.message : 'Não foi possível registrar a decisão.';
+      } finally { choices.disabled = submit.disabled = false; }
+    });
+    decision.append(choices, submit, notice);
+    details.append(summary, context, decision, feedback);
+    cases.append(details);
+  }
+  get('simulations').hidden = false;
+}
+
 async function load() {
   let catalog = await request<Catalog>();
   const suggested = new URLSearchParams(location.search).get('dimension');
@@ -177,7 +261,7 @@ async function load() {
   const busy = (value: boolean) => { for (const field of [competency, confidence, stage, goal, reflection, save, reload]) field.disabled = value; };
   renderForm();
   form.hidden = false;
-  setupAssessment(catalog, id => {
+  const applyPractice = (id: string) => {
     if (competency.value !== id) {
       competency.value = id;
       confidence.value = 'learning';
@@ -186,7 +270,9 @@ async function load() {
     }
     renderPractice();
     competency.focus();
-  });
+  };
+  setupAssessment(catalog, applyPractice);
+  setupSimulations(catalog, applyPractice);
   status.textContent = catalog.plan ? 'Plano salvo carregado.' : '';
   competency.addEventListener('change', renderPractice);
   confidence.addEventListener('change', renderPractice);

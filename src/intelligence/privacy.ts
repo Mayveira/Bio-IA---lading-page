@@ -12,6 +12,7 @@ const categories = {
   consultingMeasurements: 'Histórico de medições do Consulting',
   consultingReviews: 'Revisões de evidências do Consulting',
   mentoringAssessments: 'Avaliações de competências do Mentoring',
+  mentoringSimulations: 'Simulações de liderança do Mentoring',
   mentoring: 'Planos simulados de desenvolvimento',
 } as const;
 

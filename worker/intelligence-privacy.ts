@@ -22,6 +22,8 @@ const collections = [
     columns: 'plan_version,competency_id,confidence,goal,stage,reflection,revision,updated_at' },
   { key: 'mentoringAssessments', table: 'intelligence_mentoring_assessment', order: 'sequence',
     columns: 'attempt_id,version,result,completed_at' },
+  { key: 'mentoringSimulations', table: 'intelligence_mentoring_simulation', order: 'sequence',
+    columns: 'attempt_id,simulation_version,scenario_id,option_id,completed_at' },
 ] as const;
 const pageSize = 200;
 
