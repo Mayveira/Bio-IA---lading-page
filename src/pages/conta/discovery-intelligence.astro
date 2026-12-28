@@ -33,6 +33,18 @@ import Layout from '../../layouts/Layout.astro';
         <form id="intelligence-form">
           <label>Indicador ou atividade <select id="intelligence-item" required></select></label>
           <label>Perspectiva <select id="intelligence-perspective" required></select></label>
+          <label>O que você quer explorar?
+            <select id="intelligence-intent">
+              <option value="explain">Entender o resultado</option>
+              <option value="importance">Entender por que é importante</option>
+              <option value="impact">Investigar o impacto no caso</option>
+              <option value="risks">Revisar os riscos</option>
+              <option value="improve">Encontrar uma próxima ação</option>
+              <option value="example">Ver um exemplo do caso</option>
+              <option value="simple">Ler uma explicação simples</option>
+              <option value="technical">Aprofundar tecnicamente</option>
+            </select>
+          </label>
           <button class="btn">Explicar</button>
         </form>
         <p id="intelligence-explain-status" role="status"></p>

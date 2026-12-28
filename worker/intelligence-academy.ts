@@ -1,7 +1,7 @@
 import { body, epoch, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
 import { assessment, passingScore, study } from './intelligence-academy-content';
-import { explanationGateway } from './intelligence-gateway';
+import { orchestrate } from './intelligence-orchestrator';
 import { recommendNextStep } from './intelligence-recommendation';
 import type { CycleResult } from './intelligence-recommendation';
 import { scenario } from './intelligence-scenario';
@@ -112,17 +112,13 @@ export async function intelligenceAcademy(request: Request, env: Env, accountId:
       throw new HttpError(400, 'Selecione uma aula e um nível válidos.');
     const unit = study[lesson.id as keyof typeof study];
     const fallback = { explanation: level === 'essencial' ? lesson.content : unit.advanced, action: unit.practice };
-    const gateway = explanationGateway(env);
-    if (!gateway) return json({ ...fallback, mode: 'editorial' });
-    await rateLimit(request, env, 'intelligence-preview:account:' + accountId, 6, 'scope');
-    await rateLimit(request, env, 'intelligence-preview:global', 60, 'scope');
-    const draft = await gateway.explain({
-      perspective: 'Educacional', lens: level === 'essencial' ? 'Explique para quem está começando.' : 'Aprofunde tecnicamente a competência da aula.',
+    const { draft, mode, routing } = await orchestrate(request, env, accountId, {
+      product: 'Academy', element: lesson.id, intent: level === 'essencial' ? 'simple' : 'technical',
+      topic: 'education', level, perspective: 'Educacional', lens: '',
       context: lesson.content + ' ' + unit.advanced, action: unit.practice, risk: 'Use apenas o cenário didático.',
     });
-    return draft
-      ? json({ explanation: draft.explanation, action: draft.action, mode: 'ai', model: draft.model })
-      : json({ ...fallback, mode: 'unavailable' });
+    return json(draft ? { explanation: draft.explanation, action: draft.action, mode, model: draft.model, routing }
+      : { ...fallback, mode, routing });
   }
   if (action !== undefined) throw new HttpError(400, 'Operação inválida.');
   if (!lesson || !lesson.options.some(item => item.id === optionId))

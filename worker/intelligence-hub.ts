@@ -1,4 +1,5 @@
 import { HttpError, json } from './core';
+import { adaptiveConsulting } from './intelligence-adaptive';
 import type { Env } from './core';
 import { lessonCount, version as academyVersion } from './intelligence-academy';
 import { version as consultingVersion } from './intelligence-consulting';
@@ -8,14 +9,14 @@ import { recommendNextStep } from './intelligence-recommendation';
 import type { CycleResult } from './intelligence-recommendation';
 
 const root = '/conta/discovery-intelligence/';
-type LatestCycle = { result: string; createdAt: number };
+type LatestCycle = { id: string; result: string; createdAt: number };
 type MentoringPlan = { stage: string; goal: string };
 type NextStep = { title: string; why: string; href: string };
 
 export async function intelligenceHub(request: Request, env: Env, accountId: string) {
   if (request.method !== 'GET') throw new HttpError(404, 'Operação não encontrada.');
   const [cycles, roadmap, academy, consulting, mentoring] = await Promise.all([
-    env.DB.prepare(`SELECT result,created_at AS createdAt FROM intelligence_demo_cycles
+    env.DB.prepare(`SELECT cycle_id AS id,result,created_at AS createdAt FROM intelligence_demo_cycles
       WHERE account_id=? AND scenario_version=? AND track='organization' ORDER BY sequence DESC LIMIT 1`)
       .bind(accountId, scenario.version).first<LatestCycle>(),
     env.DB.prepare(`SELECT phase_id AS phaseId FROM intelligence_demo_progress
@@ -72,7 +73,7 @@ export async function intelligenceHub(request: Request, env: Env, accountId: str
   };
 
   return json({
-    demo: true, next,
+    demo: true, next, adaptive: await adaptiveConsulting(env, accountId, cycles),
     discovery: cycles ? { total: result?.total ?? null, createdAt: cycles.createdAt } : null,
     roadmap: { completed: phases.filter(item => completed.has(item.id)).length, total: phases.length },
     academy: { completed: academyCompleted, total: lessonCount },

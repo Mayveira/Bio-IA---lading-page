@@ -1,6 +1,7 @@
 export {};
 
 type Hub = {
+  adaptive: { stage: string; why: string; href: string };
   next: { title: string; why: string; href: string };
   discovery: { total: number | null; createdAt: number } | null;
   roadmap: { completed: number; total: number };
@@ -44,6 +45,9 @@ async function load() {
     card('Consulting', data.consulting.hasDraft ? 'Plano simulado salvo' : 'Nenhum plano salvo.', 'Abrir plano de ação', 'consulting/'),
     card('Mentoring', data.mentoring ? stages[data.mentoring.stage] + ' · ' + data.mentoring.goal : 'Nenhum objetivo registrado.', 'Abrir plano de desenvolvimento', 'mentoring/'),
   );
+  const adaptive = card('Consultoria adaptativa', data.adaptive.why, data.adaptive.stage, '');
+  adaptive.querySelector('a')!.href = data.adaptive.href;
+  get('summary').prepend(adaptive);
   get('content').hidden = false;
   get('status').textContent = '';
 }

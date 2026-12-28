@@ -35,7 +35,7 @@ type Guide = {
   plan: { title: string; decision: string; owner: string; window: string; dependency: string;
     action: string; deliverable: string; acceptance: string; evidence: string; risk: string; phaseId: string };
   guidance: { explanation: string; action: string; risk: string };
-  mode: 'editorial' | 'ai' | 'unavailable'; reference: { title: string };
+  mode: 'editorial' | 'ai' | 'unavailable'; routing: { specialist: { name: string } }; reference: { title: string };
 };
 
 function actionPlan(caseId: string, optionId: string, version: string) {
@@ -91,8 +91,9 @@ function actionPlan(caseId: string, optionId: string, version: string) {
       planLoaded = true;
       message.textContent = '';
       if (withAi) {
-        output.replaceChildren(el('strong', result.mode === 'ai' ? 'Orientação por IA'
-          : result.mode === 'unavailable' ? 'IA indisponível · orientação editorial' : 'Orientação editorial'),
+        const mode = result.mode === 'ai' ? 'Orientação por IA'
+          : result.mode === 'unavailable' ? 'IA indisponível · orientação editorial' : 'Orientação editorial';
+        output.replaceChildren(el('strong', mode + ' · ' + result.routing.specialist.name),
         el('p',result.guidance.explanation), el('p',result.guidance.action), el('p',result.guidance.risk));
       }
     } catch (error) {

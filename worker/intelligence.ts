@@ -1,4 +1,6 @@
 import { explanationGateway } from './intelligence-gateway';
+import { contextualActions, orchestrate } from './intelligence-orchestrator';
+import type { Intent, Topic } from './intelligence-orchestrator';
 import { intelligencePrivacy } from './intelligence-privacy';
 import { intelligenceHub } from './intelligence-hub';
 import { intelligenceMentoring } from './intelligence-mentoring';
@@ -8,7 +10,7 @@ import { academyVideo, intelligenceAcademy } from './intelligence-academy';
 import { intelligenceKnowledge } from './intelligence-knowledge';
 import { exportIntelligenceCycle, intelligenceCycles } from './intelligence-cycles';
 import { intelligenceProgress } from './intelligence-progress';
-import { body, HttpError, json, rateLimit, sameOrigin } from './core';
+import { body, HttpError, json, sameOrigin } from './core';
 import type { Env } from './core';
 import { angles, indicators, phases, scenario, sources } from './intelligence-scenario';
 import type { Perspective } from './intelligence-scenario';
@@ -38,8 +40,9 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
   if (route !== 'intelligence/explain' || request.method !== 'POST')
     throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
-  const { itemId, perspective } = await body(request);
-  if (typeof itemId !== 'string' || typeof perspective !== 'string' || !Object.hasOwn(angles, perspective))
+  const { itemId, perspective, intent = 'explain' } = await body(request);
+  if (typeof itemId !== 'string' || typeof perspective !== 'string' || !Object.hasOwn(angles, perspective) ||
+      typeof intent !== 'string' || !Object.hasOwn(contextualActions, intent))
     throw new HttpError(400, 'Selecione um item e uma perspectiva válidos.');
   const indicator = indicators.find(item => item.id === itemId);
   const item = indicator ?? phases.find(item => item.id === itemId);
@@ -47,8 +50,13 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
   const sourceId = indicator ? 'aurora-fixture-v1' : 'aurora-roadmap-v1';
   const reference = { id: sourceId, ...sources[sourceId] };
   const lens = angles[perspective as Perspective];
+  const topicByItem: Record<string, Topic> = {
+    governanca:'governance', inventario:'architecture', revisao:'models',
+    inventariar:'architecture', controlar:'automation', reavaliar:'transformation',
+  };
+  const editorial = intent === 'risks' ? item.risk : intent === 'improve' ? item.action : item.context;
   const fallback = {
-    explanation: item.context + ' ' + lens,
+    explanation: editorial + ' ' + lens,
     action: item.action,
     risk: item.risk,
     reference,
@@ -56,12 +64,9 @@ export async function intelligenceRoute(request: Request, env: Env, route: strin
     instructionsVersion,
   };
 
-  const gateway = explanationGateway(env);
-  if (!gateway) return json({ ...fallback, mode: 'editorial' });
-  await rateLimit(request, env, 'intelligence-preview:account:' + accountId, 6, 'scope');
-  await rateLimit(request, env, 'intelligence-preview:global', 60, 'scope');
-  const draft = await gateway.explain({ perspective: perspective as Perspective, lens, context: item.context, action: item.action, risk: item.risk });
-  return draft
-    ? json({ ...fallback, ...draft, mode: 'ai' })
-    : json({ ...fallback, mode: 'unavailable' });
+  const { draft, mode, routing } = await orchestrate(request, env, accountId, {
+    product: 'Discovery', element: item.id, intent: intent as Intent, topic: topicByItem[item.id],
+    perspective: perspective as Perspective, lens: '', context: item.context, action: item.action, risk: item.risk,
+  });
+  return json({ ...fallback, ...draft, mode, routing });
 }

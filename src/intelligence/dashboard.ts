@@ -7,11 +7,13 @@ type Scenario = typeof scenario & { aiAvailable: boolean };
 type Explanation = {
   explanation: string; action: string; risk: string;
   reference: (typeof sources)[keyof typeof sources]; mode: 'ai' | 'editorial' | 'unavailable';
+  routing: { specialist: { name: string; version: string } };
   model?: string; scenarioVersion: string; instructionsVersion: string;
 };
 const get = (id: string) => document.getElementById('intelligence-' + id)!;
 const itemSelect = get('item') as HTMLSelectElement;
 const perspective = get('perspective') as HTMLSelectElement;
+const intent = get('intent') as HTMLSelectElement;
 const view = get('view') as HTMLSelectElement;
 const form = get('form') as HTMLFormElement;
 const result = get('response');
@@ -463,17 +465,17 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const button = form.querySelector('button')!;
   button.disabled = true;
-  itemSelect.disabled = perspective.disabled = true;
+  itemSelect.disabled = perspective.disabled = intent.disabled = true;
   const label = itemSelect.selectedOptions[0].text + ' · ' + perspective.value;
   result.replaceChildren();
   status.textContent = 'Preparando a explicação…';
   try {
-    const data = await api<Explanation>('explain', { itemId: itemSelect.value, perspective: perspective.value });
+    const data = await api<Explanation>('explain', { itemId: itemSelect.value, perspective: perspective.value, intent: intent.value });
     const article = el('article');
     article.className = 'explanation';
     const mode = data.mode === 'ai' ? 'Explicação gerada por IA · ' + data.model
       : data.mode === 'unavailable' ? 'IA indisponível · explicação editorial' : 'Explicação editorial';
-    article.append(el('p', mode), el('h3', label), details([
+    article.append(el('p', mode + ' · ' + data.routing.specialist.name), el('h3', label), details([
       ['O que significa', data.explanation], ['Próxima ação', data.action], ['Risco simulado', data.risk],
       ['Referência', data.reference.title + '. ' + data.reference.detail],
     ]), el('small', 'Cenário ' + data.scenarioVersion + ' · instruções ' + data.instructionsVersion));
@@ -484,7 +486,7 @@ form.addEventListener('submit', async event => {
     status.textContent = error instanceof Error ? error.message : 'Explicação indisponível.';
   } finally {
     button.disabled = false;
-    itemSelect.disabled = perspective.disabled = false;
+    itemSelect.disabled = perspective.disabled = intent.disabled = false;
   }
 });
 void load().catch(error => { get('status').textContent = error.message; });

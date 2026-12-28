@@ -1,7 +1,7 @@
 import { body, epoch, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
 import { projectLabMaturity, projectionModel } from './intelligence-lab-projection';
-import { explanationGateway } from './intelligence-gateway';
+import { orchestrate } from './intelligence-orchestrator';
 import { phases } from './intelligence-scenario';
 
 const version = 'aurora-lab-1';
@@ -118,16 +118,14 @@ export async function intelligenceLab(request: Request, env: Env, accountId: str
       dependency: phase.depends, action: phase.action, deliverable: phase.deliverable,
       acceptance: phase.accept, evidence: option.evidence, risk: option.risk, phaseId: phase.id };
     const fallback = { explanation: option.result, action: phase.action, risk: option.risk };
-    const gateway = data.withAi === true ? explanationGateway(env) : null;
-    if (!gateway) return json({ plan, guidance: fallback, mode: 'editorial', reference });
-    await rateLimit(request, env, 'intelligence-preview:account:' + accountId, 6, 'scope');
-    await rateLimit(request, env, 'intelligence-preview:global', 60, 'scope');
-    const draft = await gateway.explain({
-      perspective: 'Operacional', lens: 'Explique as implicações da decisão e proponha um primeiro passo verificável.',
+    const { draft, mode, routing } = await orchestrate(request, env, accountId, {
+      product: 'Lab', element: scenario.id + ':' + option.id, intent: 'improve',
+      topic: scenario.id === 'arquitetura' ? 'privacy' : scenario.id === 'triagem' ? 'automation' : 'transformation',
+      perspective: 'Operacional', lens: 'Considere a decisão escolhida e o risco associado.',
       context: scenario.briefing + ' Decisão: ' + option.label + ' Consequência: ' + option.result,
       action: phase.action + ' Evidência a reunir: ' + option.evidence, risk: option.risk,
-    });
-    return json({ plan, guidance: draft ?? fallback, mode: draft ? 'ai' : 'unavailable', reference });
+    }, data.withAi === true);
+    return json({ plan, guidance: draft ?? fallback, mode, routing, reference });
   }
   if (remember) {
     await rateLimit(request, env, 'lab-history:' + accountId, 30, 'scope');

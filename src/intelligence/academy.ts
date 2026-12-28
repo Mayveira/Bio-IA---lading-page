@@ -117,12 +117,12 @@ function tutor(trail: Trail, lesson: Lesson) {
     button.disabled = levels.disabled = true;
     response.textContent = 'Preparando orientação…';
     try {
-      const result = await request<{ mode: string; explanation: string; action: string }>({
+      const result = await request<{ mode: string; explanation: string; action: string; routing: { specialist: { name: string } } }>({
         action: 'tutor', lessonId: lesson.id, trailVersion: trail.version, level: levels.value,
       });
       const label = result.mode === 'ai' ? 'Orientação gerada por IA'
         : result.mode === 'unavailable' ? 'IA indisponível. Orientação editorial da aula.' : 'Orientação editorial da aula';
-      response.replaceChildren(el('strong', label), el('p', result.explanation), el('p', result.action));
+      response.replaceChildren(el('strong', label + ' · ' + result.routing.specialist.name), el('p', result.explanation), el('p', result.action));
     } catch (error) {
       response.textContent = error instanceof Error ? error.message : 'Não foi possível consultar o tutor.';
     } finally { button.disabled = levels.disabled = false; }
