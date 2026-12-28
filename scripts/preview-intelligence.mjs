@@ -89,6 +89,11 @@ async function asset(pathname) {
   try { return new Response(await readFile(path), { headers: { 'Content-Type': mime[extname(path)] ?? 'application/octet-stream' } }); }
   catch { return new Response('Página indisponível.', { status: 404 }); }
 }
+const entrance = new Map([
+  ['/homologacao/', ['index.html', mime['.html']]],
+  ['/homologacao/acesso.css', ['acesso.css', mime['.css']]],
+  ['/homologacao/acesso.js', ['acesso.js', mime['.js']]],
+]);
 const redirects = new Set(['/conta', '/conta/discovery-intelligence', '/conta/discovery-intelligence/knowledge', '/conta/discovery-intelligence/academy', '/conta/discovery-intelligence/lab', '/conta/discovery-intelligence/consulting', '/conta/discovery-intelligence/mentoring', '/conta/discovery-intelligence/meu-bioia', '/conta/discovery-intelligence/privacidade']);
 const routes = new Set([
   '/api/account/session', '/api/account/login', '/api/account/logout',
@@ -110,6 +115,15 @@ createServer(async (incoming, outgoing) => {
     const pathname = url.pathname;
     let response;
     if (routes.has(pathname)) response = await account(request);
+    else if (request.method === 'GET' && entrance.has(pathname)) {
+      const [file, contentType] = entrance.get(pathname);
+      response = new Response(await readFile(join('scripts/homologacao', file)), { headers: {
+        'Content-Type': contentType, 'Cache-Control': 'private, no-store',
+        'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      } });
+    }
     else if (redirects.has(pathname)) response = Response.redirect(origin + pathname + '/');
     else if (pathname.startsWith('/conta/discovery-intelligence/')) response = await protect({
       request, env: { COMMERCE: { fetch: account } },

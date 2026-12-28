@@ -66,3 +66,9 @@ estar habilitada para SMS transacional e ter crédito de envio.
 O código SMS expira em dez minutos. Uma tentativa conta ao concluir as respostas,
 com limite de duas conclusões por modalidade e celular. Repetir o mesmo pedido
 de conclusão ou reenvio de relatório não consome outra tentativa.
+
+### Portal privado de revisão do front
+
+A rota `/homologacao/` pertence ao servidor de prévia local e fica fora do artefato estático de produção. O login usa a API de conta da prévia e a sessão protege os módulos do Discovery Intelligence. A prévia usa uma conta fictícia e um banco em memória.
+
+Para uma prévia hospedada no ambiente Cloud, use uma porta de HTTP Preview livre, defina `BIO_PREVIEW_PORT`, `BIO_PREVIEW_HOST=0.0.0.0` e `BIO_PREVIEW_ORIGIN` igual à origem HTTPS exata do portal. Defina `BIO_PREVIEW_PASSWORD` fora do repositório e inicie `sh scripts/preview-intelligence.sh`. A conta de teste é `aurora@example.test`. A opção `BIO_PREVIEW_SAMPLE=consulting` inclui iniciativas fictícias para revisão.
