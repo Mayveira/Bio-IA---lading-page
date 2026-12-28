@@ -85,6 +85,127 @@ async function refresh() {
   if (account?.role === 'admin') await dashboard();
 }
 
+function dashboardBlock(title: string, className = '') {
+  const block = document.createElement('section');
+  block.className = 'monitor-block ' + className;
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  block.append(heading);
+  return block;
+}
+
+function collapsible(title: string, content: HTMLElement) {
+  const panel = document.createElement('details');
+  const toggle = document.createElement('summary');
+  toggle.textContent = title;
+  panel.append(toggle,content);
+  return panel;
+}
+
+function discoveryTrend(rows: DiscoveryDay[], days: number) {
+  const block = dashboardBlock('Evolução do Discovery', 'monitor-trend');
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Nenhum registro do Discovery no período.';
+    block.append(empty);
+    return block;
+  }
+  const binSize = days <= 30 ? 1 : days <= 90 ? 7 : days <= 180 ? 14 : 30;
+  const day = 86_400_000;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year:'numeric',month:'2-digit',day:'2-digit' })
+    .formatToParts(new Date());
+  const component = (name: string) => Number(parts.find(part => part.type === name)?.value);
+  const first = Date.UTC(component('year'),component('month')-1,component('day')) - (days-1)*day;
+  const bins = Array.from({length:Math.ceil(days/binSize)},(_,index)=>({
+    time:first + index*binSize*day, reports:0, screenComplete:0, screenPending:0,
+  }));
+  for (const row of rows) {
+    const index = Math.floor((Date.parse(row.day + 'T00:00:00Z') - first)/(binSize*day));
+    const bin = bins[index];
+    if (bin) {
+      bin.reports += row.reports;
+      bin.screenComplete += row.screenComplete;
+      bin.screenPending += row.screenPending;
+    }
+  }
+  const axisDate = new Intl.DateTimeFormat('pt-BR',{ day:'2-digit',month:'2-digit',timeZone:'UTC' });
+  const peak = Math.max(1,...bins.map(bin=>bin.reports));
+  const plot = document.createElement('div');
+  plot.className = 'monitor-plot';
+  plot.setAttribute('aria-hidden','true');
+  const labels = document.createElement('div');
+  labels.className = 'monitor-plot-labels';
+  labels.setAttribute('aria-hidden','true');
+  for (const bin of bins) {
+    const bar = document.createElement('div');
+    bar.className = 'monitor-bar';
+    bar.style.height = (100 * bin.reports / peak) + '%';
+    bar.title = `${axisDate.format(bin.time)} · ${number.format(bin.reports)} registros`;
+    for (const [name,count] of [
+      ['complete',bin.screenComplete],['pending',bin.screenPending],['other',Math.max(0,bin.reports-bin.screenComplete-bin.screenPending)],
+    ] as const) {
+      if (!count) continue;
+      const segment = document.createElement('span');
+      segment.className = 'monitor-' + name;
+      segment.style.flexGrow = String(count);
+      bar.append(segment);
+    }
+    plot.append(bar);
+  }
+  for (const bin of [bins[0],bins[Math.floor((bins.length-1)/2)],bins[bins.length-1]]) {
+    const label = document.createElement('span');
+    label.textContent = axisDate.format(bin.time);
+    labels.append(label);
+  }
+  const description = document.createElement('p');
+  description.textContent = binSize === 1 ? 'Registros por dia · maior volume: ' + number.format(peak)
+    : `Registros em blocos de até ${binSize} dias · maior volume: ${number.format(peak)}`;
+  const legend = document.createElement('ul');
+  legend.className = 'monitor-legend';
+  for (const [key,label] of [['complete','Concluídos em tela'],['pending','Pendentes em tela'],['other','Outros status']]) {
+    const item = document.createElement('li');
+    item.className = 'monitor-key-' + key;
+    item.textContent = label;
+    legend.append(item);
+  }
+  block.append(description,plot,labels,legend,collapsible('Ver valores por dia',
+    table('Discovery por dia',['Data','Registros','Concluídos em tela','Pendentes em tela'],rows.map(row=>[
+      row.day.split('-').reverse().join('/'),row.reports,row.screenComplete,row.screenPending,
+    ]))));
+  return block;
+}
+
+function discoveryModalities(rows: Discovery[]) {
+  const block = dashboardBlock('Por modalidade');
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Nenhuma modalidade com registros no período.';
+    block.append(empty);
+    return block;
+  }
+  const total = rows.reduce((count,row)=>count+row.reports,0);
+  for (const row of rows) {
+    const item = document.createElement('article');
+    item.className = 'monitor-modality';
+    const heading = document.createElement('h4');
+    heading.textContent = tracks[row.track] ?? row.track;
+    const amount = document.createElement('strong');
+    amount.textContent = number.format(row.reports) + (row.reports === 1 ? ' registro' : ' registros');
+    const ratio = document.createElement('progress');
+    ratio.max = total || 1;
+    ratio.value = row.reports;
+    ratio.setAttribute('aria-label', 'Proporção de registros: ' + heading.textContent);
+    const scores = document.createElement('small');
+    scores.textContent = row.scoreAverage === null ? 'Sem nota disponível'
+      : `Média ${number.format(row.scoreAverage)}/100 · ${number.format(row.scored)} com nota`;
+    const people = document.createElement('small');
+    people.textContent = number.format(row.people) + (row.people === 1 ? ' e-mail distinto' : ' e-mails distintos');
+    item.append(heading, amount, ratio, scores, people);
+    block.append(item);
+  }
+  return block;
+}
+
 async function dashboard() {
   const form = get('account-metrics') as HTMLFormElement;
   const days = String(new FormData(form).get('days'));
@@ -118,19 +239,15 @@ async function dashboard() {
   summary.textContent = `Últimos ${days} dias. Os indicadores incluem registros de teste se estiverem no banco consultado. Os estados em tela são contados separadamente da entrega por e-mail.`;
   const visits = document.createElement('p');
   visits.textContent = `Site: ${number.format(totals[0])} visualizações · ${number.format(totals[1])} cliques.`;
-  get('account-dashboard').replaceChildren(
-    cards, summary,
-    table('Discovery por modalidade', ['Modalidade', 'Registros', 'E-mails distintos', 'Com nota', 'Média das notas'],
-      discovery.map(row => [tracks[row.track] ?? row.track,row.reports,row.people,row.scored,
-        row.scoreAverage === null ? 'Sem nota' : number.format(row.scoreAverage) + '/100'])),
-    table('Discovery por dia', ['Data','Registros','Concluídos em tela','Pendentes em tela'], discoveryDaily.map(row => [
-      row.day.split('-').reverse().join('/'),row.reports,row.screenComplete,row.screenPending,
-    ])),
-    visits,
-    table('Atividade diária por página', ['Data', 'Página', 'Evento', 'Total'], usage.map(row => [
-      row.day.split('-').reverse().join('/'), row.path, row.event === 'view' ? 'Visualização' : 'Clique em ' + row.event, row.total,
-    ])),
-  );
+  const charts = document.createElement('div');
+  charts.className = 'monitor-charts';
+  charts.append(discoveryTrend(discoveryDaily,Number(days)),discoveryModalities(discovery));
+  const traffic = dashboardBlock('Atividade do site');
+  traffic.append(visits, collapsible('Ver atividade por página',
+    table('Atividade diária por página', ['Data','Página','Evento','Total'], usage.map(row=>[
+      row.day.split('-').reverse().join('/'),row.path,row.event === 'view' ? 'Visualização' : 'Clique em ' + row.event,row.total,
+    ]))));
+  get('account-dashboard').replaceChildren(cards, charts, summary, traffic);
 }
 
 async function action(button: HTMLButtonElement, run: () => Promise<void>) {
