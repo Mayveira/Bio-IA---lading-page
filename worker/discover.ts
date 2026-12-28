@@ -6,6 +6,7 @@ import type { Env } from './core';
 import { reportPdf, sendDiscovery } from './discover-delivery';
 import { discoverPdf } from './discover-pdf';
 import { brevo } from './providers';
+import { monitoringDays } from './discover-monitoring';
 import { publishedPolicies } from './readiness';
 
 const bank = approvedQuestionnaire;
@@ -395,8 +396,11 @@ export async function adminDiscoveryReports(url: URL, env: Env) {
   const columns = ['id', 'name', 'email', 'track', 'questionnaire_version', 'privacy_version', 'scores', 'status', 'created_at', 'updated_at'];
   const select = 'SELECT ' + columns.join(',') + ' FROM discover_reports';
   if (!csv) {
-    const { results } = await env.DB.prepare(select + ' ORDER BY created_at DESC,id DESC LIMIT 26 OFFSET ?')
-      .bind(page * 25).all();
+    const days = monitoringDays(url.searchParams.get('days'));
+    const filter = days === null ? '' : " WHERE created_at>=unixepoch(date('now','-3 hours',?),'+3 hours')";
+    const bindings = days === null ? [page * 25] : [`-${days - 1} days`,page * 25];
+    const { results } = await env.DB.prepare(select + filter + ' ORDER BY created_at DESC,id DESC LIMIT 26 OFFSET ?')
+      .bind(...bindings).all();
     return json({ reports: results.slice(0, 25), more: results.length > 25 });
   }
   const encode = (value: unknown) => {

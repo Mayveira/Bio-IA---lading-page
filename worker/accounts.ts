@@ -1,6 +1,7 @@
 import { adminIdentity, body, epoch, HttpError, json, rateLimit, sameOrigin, validEmail } from './core';
 import type { Env } from './core';
 import { adminDiscoveryReports } from './discover';
+import { discoveryMonitoring, monitoringDays } from './discover-monitoring';
 import { intelligenceEnabled, intelligenceRoute } from './intelligence';
 import { brevo } from './providers';
 import { canAdministerDiscovery } from './discovery-access';
@@ -152,16 +153,13 @@ export async function accountRoute(request: Request, env: Env, url: URL) {
     if (!account) throw new HttpError(401, 'Entre na sua conta.');
     if (account.role !== 'admin') throw new HttpError(403, 'Acesso administrativo restrito.');
     if (route === 'reports') return adminDiscoveryReports(url, env);
-    const days = Number(url.searchParams.get('days') ?? 30);
-    if (![7, 30, 90].includes(days)) throw new HttpError(400, 'Período inválido.');
-    const [usage, discovery] = await env.DB.batch([
+    const days = monitoringDays(url.searchParams.get('days'), 30) ?? 30;
+    const [usage, discovery] = await Promise.all([
       env.DB.prepare(`SELECT day,path,event,total FROM site_usage_daily
-        WHERE day>=date('now','-3 hours',?) ORDER BY day DESC,path,event`).bind(`-${days - 1} days`),
-      env.DB.prepare(`SELECT track,COUNT(*) AS reports,COUNT(DISTINCT lower(trim(email))) AS people
-        FROM discover_reports WHERE created_at>=unixepoch(date('now','-3 hours',?),'+3 hours')
-        GROUP BY track`).bind(`-${days - 1} days`),
+        WHERE day>=date('now','-3 hours',?) ORDER BY day DESC,path,event`).bind(`-${days - 1} days`).all(),
+      discoveryMonitoring(env,days),
     ]);
-    return json({ usage: usage.results, discovery: discovery.results });
+    return json({ usage: usage.results, ...discovery });
   }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);

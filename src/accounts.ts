@@ -1,14 +1,21 @@
 export {};
 type Account = { name: string; email: string; role: 'member' | 'admin' };
 type Usage = { day: string; path: string; event: string; total: number };
-type Discovery = { track: string; reports: number; people: number };
-type Report = { name: string; email: string; track: string; scores: string; created_at: number };
+type ReportCounts = { reports: number; screenComplete: number; screenPending: number };
+type Discovery = ReportCounts & { track: string; people: number; scored: number; scoreAverage: number | null };
+type DiscoveryDay = ReportCounts & { day: string };
+type Report = { name: string; email: string; track: string; scores: string; created_at: number; status: string };
 const get = (id: string) => document.getElementById(id)!;
 const status = get('account-status');
 const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'America/Sao_Paulo' });
 const number = new Intl.NumberFormat('pt-BR');
 const tracks: Record<string, string> = { individual: 'Individual', organization: 'Organizacional' };
 let page = 0;
+let reportDays = '30';
+const reportStatus: Record<string,string> = {
+  screen_complete:'Concluído em tela', screen_pending:'Pendente em tela', queued:'Na fila de envio',
+  sent:'Enviado por e-mail', failed:'Falha no envio', sending:'Em processamento',
+};
 const fragment = new URLSearchParams(location.hash.slice(1));
 const emailToken = fragment.get('token') ?? '';
 const emailAction = fragment.get('action');
@@ -49,7 +56,7 @@ function score(value: string) {
   try {
     const parsed = JSON.parse(value);
     const total = parsed?.total ?? parsed?.overall;
-    const dimensions = parsed?.results;
+    const dimensions = parsed?.scores ?? parsed?.results;
     const parts = typeof total === 'number' ? [`Geral ${total}/100`] : ['Sem nota geral'];
     if (Array.isArray(dimensions)) for (const item of dimensions) {
       if (typeof item?.title === 'string') parts.push(`${item.title} ${typeof item.score === 'number' ? item.score + '/100' : 'sem nota'}`);
@@ -81,16 +88,45 @@ async function refresh() {
 async function dashboard() {
   const form = get('account-metrics') as HTMLFormElement;
   const days = String(new FormData(form).get('days'));
-  const { usage, discovery } = await request<{ usage: Usage[]; discovery: Discovery[] }>('overview?days=' + days);
+  const { usage, discovery, discoveryDaily } = await request<{ usage: Usage[]; discovery: Discovery[]; discoveryDaily: DiscoveryDay[] }>('overview?days=' + days);
+  reportDays = days;
+  page = 0;
+  for (const id of ['account-previous','account-next']) get(id).hidden = true;
+  get('account-results').replaceChildren();
   const totals = usage.reduce((totals, row) => {
     totals[row.event === 'view' ? 0 : 1] += row.total;
     return totals;
   }, [0, 0]);
+  const sum = (key: keyof ReportCounts | 'scored') => discovery.reduce((count,row) => count + row[key],0);
+  const cards = document.createElement('div');
+  cards.className = 'discovery-cards';
+  for (const [label,value] of [
+    ['Registros do Discovery',sum('reports')],
+    ['Concluídos em tela',sum('screenComplete')],
+    ['Pendentes em tela',sum('screenPending')],
+    ['Registros com nota',sum('scored')],
+  ] as const) {
+    const card = document.createElement('div');
+    const amount = document.createElement('strong');
+    amount.textContent = number.format(value);
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    card.append(amount,caption);
+    cards.append(card);
+  }
   const summary = document.createElement('p');
-  summary.textContent = `${number.format(totals[0])} visualizações · ${number.format(totals[1])} cliques · ${number.format(discovery.reduce((sum, row) => sum + row.reports, 0))} relatórios salvos`;
+  summary.textContent = `Últimos ${days} dias. Os indicadores incluem registros de teste se estiverem no banco consultado. Os estados em tela são contados separadamente da entrega por e-mail.`;
+  const visits = document.createElement('p');
+  visits.textContent = `Site: ${number.format(totals[0])} visualizações · ${number.format(totals[1])} cliques.`;
   get('account-dashboard').replaceChildren(
-    summary,
-    table('Discovery por modalidade', ['Modalidade', 'Relatórios', 'Pessoas únicas'], discovery.map(row => [tracks[row.track] ?? row.track, row.reports, row.people])),
+    cards, summary,
+    table('Discovery por modalidade', ['Modalidade', 'Registros', 'E-mails distintos', 'Com nota', 'Média das notas'],
+      discovery.map(row => [tracks[row.track] ?? row.track,row.reports,row.people,row.scored,
+        row.scoreAverage === null ? 'Sem nota' : number.format(row.scoreAverage) + '/100'])),
+    table('Discovery por dia', ['Data','Registros','Concluídos em tela','Pendentes em tela'], discoveryDaily.map(row => [
+      row.day.split('-').reverse().join('/'),row.reports,row.screenComplete,row.screenPending,
+    ])),
+    visits,
     table('Atividade diária por página', ['Data', 'Página', 'Evento', 'Total'], usage.map(row => [
       row.day.split('-').reverse().join('/'), row.path, row.event === 'view' ? 'Visualização' : 'Clique em ' + row.event, row.total,
     ])),
@@ -157,12 +193,12 @@ for (const [id, delta] of [['account-reports', 0], ['account-previous', -1], ['a
   get(id).addEventListener('click', event => {
     void action(event.currentTarget as HTMLButtonElement, async () => {
       const target = delta ? page + delta : 0;
-      const { reports, more } = await request<{ reports: Report[]; more: boolean }>('reports?page=' + target);
+      const { reports, more } = await request<{ reports: Report[]; more: boolean }>('reports?' + new URLSearchParams({page:String(target),days:reportDays}));
       page = target;
       get('account-previous').hidden = page === 0;
       get('account-next').hidden = !more;
-      get('account-results').replaceChildren(table('Resultados salvos', ['Nome', 'E-mail', 'Diagnóstico', 'Data', 'Pontuação'],
-        reports.map(row => [row.name, row.email, tracks[row.track] ?? row.track, date.format(row.created_at * 1000), score(row.scores)])));
+      get('account-results').replaceChildren(table('Resultados salvos · últimos ' + reportDays + ' dias', ['Nome', 'E-mail', 'Diagnóstico', 'Data', 'Pontuação', 'Status'],
+        reports.map(row => [row.name, row.email, tracks[row.track] ?? row.track, date.format(row.created_at * 1000), score(row.scores), Object.hasOwn(reportStatus,row.status) ? reportStatus[row.status] : row.status])));
     });
   });
 }

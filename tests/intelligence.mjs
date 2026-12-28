@@ -90,6 +90,27 @@ const orders=await (await call('orders',undefined,newSession)).json();
 assert.deepEqual(orders.orders.map(order=>order.id),['owned']);
 const result=await (await call('overview',undefined,newSession)).json();
 assert.equal(result.usage.length,2);
+const timestamp=Math.floor(Date.now()/1000);
+const insertMonitoring=sqlite.prepare(`INSERT INTO discover_reports
+  (id,grant_key,name,email,track,questionnaire_version,privacy_version,answers,scores,created_at,status,updated_at)
+  VALUES (?,?,?,'painel@example.test','individual','v1','v1','{}',?,?,?,?)`);
+for (const [id,scores,state,when] of [
+  ['dashboard-1','{"total":0,"scores":[]}','screen_complete',timestamp],
+  ['dashboard-2','{"overall":80,"results":[]}','screen_complete',timestamp],
+  ['dashboard-3','{}','screen_pending',timestamp],
+  ['dashboard-4','inválido','sent',timestamp],
+  ['dashboard-5','{"total":60}','screen_complete',timestamp-120*86400],
+]) insertMonitoring.run(id,id,'Conta fictícia do painel',scores,when,state,when);
+const dashboardShort=await (await call('overview?days=30',undefined,newSession)).json();
+assert.deepEqual(dashboardShort.discovery,[{track:'individual',reports:4,people:1,screenComplete:2,screenPending:1,scored:2,scoreAverage:40}]);
+assert.equal(dashboardShort.discoveryDaily[0].reports,4);
+const dashboardLong=await (await call('overview?days=180',undefined,newSession)).json();
+assert.equal(dashboardLong.discovery[0].reports,5);
+assert.equal((await (await call('reports?days=30',undefined,newSession)).json()).reports.length,4);
+assert.equal((await (await call('reports?days=365',undefined,newSession)).json()).reports.length,5);
+assert.equal((await call('reports?days=4',undefined,newSession)).status,400);
+sqlite.exec("DELETE FROM discover_reports WHERE id LIKE 'dashboard-%'");
+
 assert.equal((await call('reports',undefined,newSession)).status,200);
 assert.equal((await call('logout',{},newSession,'https://other.example.test')).status,403);
 assert.equal((await call('logout',{},newSession)).status,200);
