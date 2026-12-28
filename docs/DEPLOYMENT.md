@@ -72,3 +72,15 @@ de conclusão ou reenvio de relatório não consome outra tentativa.
 A rota `/homologacao/` pertence ao servidor de prévia local e fica fora do artefato estático de produção. O login usa a API de conta da prévia e a sessão protege os módulos do Discovery Intelligence. A prévia usa uma conta fictícia e um banco em memória.
 
 Para uma prévia hospedada no ambiente Cloud, use uma porta de HTTP Preview livre, defina `BIO_PREVIEW_PORT`, `BIO_PREVIEW_HOST=0.0.0.0` e `BIO_PREVIEW_ORIGIN` igual à origem HTTPS exata do portal. Defina `BIO_PREVIEW_PASSWORD` fora do repositório e inicie `sh scripts/preview-intelligence.sh`. A conta de teste é `aurora@example.test`. A opção `BIO_PREVIEW_SAMPLE=consulting` inclui iniciativas fictícias para revisão.
+
+
+### Roteiro de aceite da jornada logada
+
+1. Abra a entrada privada de homologação e entre com a conta fictícia. Confira se o painel abre e o acesso aos módulos exige sessão.
+2. Use **Fazer diagnóstico organizacional** para registrar um ciclo simulado. Confira se o painel indica o próximo passo e mostra a razão da prioridade.
+3. Abra o plano pelo Consulting, salve uma iniciativa vinculada ao ciclo, complete a execução e registre um resultado com evidência.
+4. Envie a medição para revisão. Em uma conta administrativa autorizada diferente da titular, examine a evidência e registre uma decisão.
+5. Retorne ao painel da conta titular. Confirme que a etapa muda após a aprovação e que a nota do Discovery permanece a mesma.
+6. Registre um novo ciclo com o mesmo instrumento e compare os resultados. Encerre a sessão e confirme que o painel passou a exigir login.
+
+O fluxo acima tem cobertura de integração em `sh tests/intelligence.sh`. A prévia padrão oferece só a conta fictícia de membro. A etapa de revisão visual administrativa requer uma conta de administração própria em homologação. Para o aceite final, execute o roteiro no endereço privado e teste separadamente as jornadas ativas no site público.

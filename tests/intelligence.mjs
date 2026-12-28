@@ -744,6 +744,50 @@ assert.match(practiceResult.href,/academy\/\?dimension=intelligence$/);
 assert.equal(calledComparisonProvider,false);
 globalThis.fetch=priorFetch;
 delete env.INTELLIGENCE_OPENAI_KEY;
+// Percurso integrado com uma conta sem histórico anterior.
+const journeyEmail='jornada-aurora@example.test';
+assert.equal((await call('register',{name:'Jornada Aurora',email:journeyEmail,password,privacy:true})).status,201);
+assert.equal((await call('verify-email',{token:token(),password})).status,200);
+const journeyCookie=cookie(await call('login',{email:journeyEmail,password}));
+const journey = async (route,payload,credential=journeyCookie) => {
+  const response=await call(route,payload,credential);
+  assert.equal(response.status,200,route);
+  return response.json();
+};
+const startJourney=await journey(hub);
+assert.equal(startJourney.adaptive.stage,'Diagnosticar');
+const journeyBank=await journey(cyclesRoute);
+const diagnosis={id:crypto.randomUUID(),questionnaireVersion:journeyBank.questionnaireVersion,
+  scoringVersion:journeyBank.scoringVersion,answers:focusedAnswers};
+const initialScore=(await journey(cyclesRoute,diagnosis)).cycle.result.total;
+const priorityJourney=(await journey(cyclesRoute)).recommendation;
+assert.equal(priorityJourney.phaseId,'controlar');
+const prioritizedJourney=(await journey(hub)).adaptive;
+assert.equal(prioritizedJourney.stage,'Priorizar');
+assert.match(prioritizedJourney.href,new RegExp(diagnosis.id));
+
+const journeyPlan={...initiative,id:crypto.randomUUID(),phaseId:priorityJourney.phaseId,discoveryCycleId:diagnosis.id,status:'active'};
+await journey(consulting,journeyPlan);
+assert.equal((await journey(hub)).adaptive.stage,'Executar');
+await journey(consulting,{...journeyPlan,revision:1,status:'complete',metric:'Casos críticos revisados (%)',target:90,
+  measured:90,measuredOn:'2027-04-01',evidence:'Amostra fictícia conferida no piloto do Grupo Aurora.'});
+assert.equal((await journey(hub)).adaptive.stage,'Mensurar');
+assert.equal((await journey(hub)).discovery.total,initialScore);
+await journey(consulting,{action:'submitReview',initiativeId:journeyPlan.id,revision:2,planVersion:mockPlan.version});
+const pendingJourneyReview=(await journey(reviewQueue,undefined,liveCookie)).reviews.find(item=>item.title===journeyPlan.title);
+assert.ok(pendingJourneyReview);
+await journey(consulting,{action:'decideReview',reviewId:pendingJourneyReview.id,decision:'approved',
+  comment:'A evidência fictícia demonstra o critério acordado.',planVersion:mockPlan.version},liveCookie);
+const afterApproval=await journey(hub);
+assert.equal(afterApproval.adaptive.stage,'Reavaliar');
+assert.equal(afterApproval.discovery.total,initialScore);
+const updatedJourney=await journey(cyclesRoute,{...diagnosis,id:crypto.randomUUID(),answers:makeAnswers('4')});
+const finalJourney=await journey('intelligence/explain',{...inputs,intent:'compare'});
+assert.equal(finalJourney.comparison.delta,updatedJourney.cycle.result.total-initialScore);
+assert.ok(finalJourney.comparison.delta>0);
+assert.equal((await call('logout',{},journeyCookie)).status,200);
+assert.equal((await call(hub,undefined,journeyCookie)).status,401);
+console.log('Jornada conjunta: acesso, diagnóstico, prioridade, iniciativa, evidência, revisão e comparação passaram.');
 env.MODE='producao';
 assert.equal((await call(lab,projection,liveCookie)).status,404);
 assert.equal((await call(knowledge,question,secondCookie)).status,404);
