@@ -25,6 +25,121 @@ async function request<T>(data?: object): Promise<T> {
   return value;
 }
 
+type ProjectionModel = {
+  version: string; baseline: number; target: number;
+  inventory: { baseline: number; target: number; total: number; weight: number };
+  review: { baseline: number; target: number; total: number; weight: number };
+};
+type Projection = { estimate: number; baseline: number; target: number; gap: number; inventoryEffect: number; reviewEffect: number };
+type Guide = {
+  plan: { title: string; decision: string; owner: string; window: string; dependency: string;
+    action: string; deliverable: string; acceptance: string; evidence: string; risk: string; phaseId: string };
+  guidance: { explanation: string; action: string; risk: string };
+  mode: 'editorial' | 'ai' | 'unavailable'; reference: { title: string };
+};
+
+function actionPlan(caseId: string, optionId: string, version: string) {
+  const panel = el('details');
+  const summary = el('summary', 'Plano de ação sugerido');
+  const content = el('div');
+  const message = el('p');
+  message.setAttribute('role','status');
+  const guidance = el('button', 'Consultar orientação contextual');
+  guidance.type = 'button';
+  guidance.className = 'btn outline';
+  const output = el('div');
+  output.setAttribute('aria-live','polite');
+  panel.append(summary, message, content);
+  let planLoaded = false;
+  let loading = false;
+  const render = ({ plan, reference }: Guide) => {
+    const rows = [
+      ['Decisão explorada', plan.decision], ['Ação recomendada', plan.action], ['Responsável sugerido', plan.owner],
+      ['Janela proposta', plan.window], ['Dependência', plan.dependency], ['Entregável', plan.deliverable],
+      ['Critério de aceite', plan.acceptance], ['Evidência a reunir', plan.evidence], ['Risco', plan.risk],
+      ['Referência', reference.title],
+    ];
+    const list = el('dl');
+    for (const [key,value] of rows) list.append(el('dt', key),el('dd', value));
+    const save = el('button', 'Baixar modelo de plano');
+    save.type = 'button';
+    save.className = 'btn outline';
+    save.addEventListener('click', () => {
+      const text = ['BIO-IA™ Lab · Plano fictício do Grupo Aurora', plan.title, '', ...rows.map(([key,value]) => key + ': ' + value)].join('\n');
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const link = el('a');
+      link.href = url;
+      link.download = 'bio-ia-lab-plano-de-acao.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    const consulting = el('a','Abrir a fase no Consulting');
+    consulting.href = '/conta/discovery-intelligence/consulting/?' + new URLSearchParams({ phase: plan.phaseId });
+    const box = el('div');
+    box.className = 'stack action-plan';
+    box.append(list,save,consulting,guidance,output);
+    content.replaceChildren(box);
+  };
+  async function loadGuide(withAi: boolean) {
+    if (loading) return;
+    loading = true;
+    guidance.disabled = true;
+    message.textContent = withAi ? 'Preparando orientação…' : 'Preparando plano…';
+    try {
+      const result = await request<Guide>({ action: 'guide', caseId, optionId, scenarioVersion: version, withAi });
+      if (!planLoaded) render(result);
+      planLoaded = true;
+      message.textContent = '';
+      if (withAi) {
+        output.replaceChildren(el('strong', result.mode === 'ai' ? 'Orientação por IA'
+          : result.mode === 'unavailable' ? 'IA indisponível · orientação editorial' : 'Orientação editorial'),
+        el('p',result.guidance.explanation), el('p',result.guidance.action), el('p',result.guidance.risk));
+      }
+    } catch (error) {
+      message.textContent = error instanceof Error ? error.message : 'Não foi possível carregar a orientação.';
+    } finally { loading = guidance.disabled = false; }
+  }
+  panel.addEventListener('toggle', () => { if (panel.open && !planLoaded) void loadGuide(false); });
+  guidance.addEventListener('click', () => loadGuide(true));
+  return panel;
+}
+
+function setupProjection(model: ProjectionModel) {
+  const form = document.getElementById('lab-projection-form') as HTMLFormElement;
+  const submit = form.querySelector('button')!;
+  const message = document.getElementById('lab-projection-status')!;
+  const result = document.getElementById('lab-projection-result')!;
+  const inventory = form.elements.namedItem('inventoried') as HTMLInputElement;
+  const review = form.elements.namedItem('reviewed') as HTMLInputElement;
+  inventory.max = String(model.inventory.total);
+  inventory.value = String(model.inventory.baseline);
+  review.max = String(model.review.total);
+  review.value = String(model.review.baseline);
+  document.getElementById('lab-projection-rule')!.textContent = `Modelo ${model.version}. Parte de ${model.baseline} pontos. Passar de ${model.inventory.baseline} para ${model.inventory.target} iniciativas inventariadas soma ${model.inventory.weight} pontos. Passar de ${model.review.baseline} para ${model.review.target} revisões soma ${model.review.weight}. A contribuição varia proporcionalmente, e o total é arredondado e limitado à escala de 0 a 100.`;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const inventoried = inventory.valueAsNumber;
+    const reviewed = review.valueAsNumber;
+    submit.disabled = inventory.disabled = review.disabled = true;
+    message.textContent = 'Calculando projeção…';
+    result.replaceChildren();
+    try {
+      const projection = await request<Projection>({ action:'project', modelVersion:model.version, inventoried, reviewed });
+      const status = projection.gap === 0 ? 'A projeção coincide com a meta fictícia.'
+        : projection.gap > 0 ? `Projeção ${projection.gap} ponto(s) abaixo da meta fictícia.`
+        : `Projeção ${-projection.gap} ponto(s) acima da meta fictícia.`;
+      const format = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, signDisplay:'exceptZero' });
+      message.textContent = status + ` Inventário: ${format.format(projection.inventoryEffect)} ponto(s). Revisão: ${format.format(projection.reviewEffect)} ponto(s).`;
+      result.append(el('p', `Base fictícia: ${projection.baseline}/100`),
+        el('p', `Projeção fictícia: ${projection.estimate}/100`), el('p', `Meta proposta: ${projection.target}/100`));
+    } catch (error) {
+      message.textContent = error instanceof Error ? error.message : 'Não foi possível calcular a projeção.';
+    } finally { submit.disabled = inventory.disabled = review.disabled = false; }
+  });
+  document.getElementById('lab-projection')!.hidden = false;
+}
+
 function simulate(scenario: Case, version: string, saved: Saved[]) {
   const article = el('article');
   const form = el('form');
@@ -67,7 +182,7 @@ function simulate(scenario: Case, version: string, saved: Saved[]) {
     );
     const source = el('a', reference.title);
     source.href = '/conta/discovery-intelligence/#roadmap-title';
-    card.append(el('h3', option.label), info, source);
+    card.append(el('h3', option.label), info, source, actionPlan(scenario.id, option.id, version));
     if (retained) {
       remembered.add(option.id);
       card.append(el('small', 'Salva no histórico'));
@@ -107,7 +222,8 @@ function simulate(scenario: Case, version: string, saved: Saved[]) {
 }
 
 async function load() {
-  const { cases, version, history } = await request<{ cases: Case[]; version: string; history: Saved[] }>();
+  const { cases, version, history, projectionModel } = await request<{ cases: Case[]; version: string; history: Saved[]; projectionModel: ProjectionModel }>();
+  setupProjection(projectionModel);
   document.getElementById('lab-cases')!.replaceChildren(...cases.map(scenario => simulate(scenario, version, history.filter(item => item.caseId === scenario.id))));
   status.textContent = '';
 }

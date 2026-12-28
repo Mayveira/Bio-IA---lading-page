@@ -1,5 +1,8 @@
 import { body, epoch, HttpError, json, rateLimit, sameOrigin } from './core';
 import type { Env } from './core';
+import { projectLabMaturity, projectionModel } from './intelligence-lab-projection';
+import { explanationGateway } from './intelligence-gateway';
+import { phases } from './intelligence-scenario';
 
 const version = 'aurora-lab-1';
 const cases = [
@@ -77,6 +80,7 @@ const cases = [
   },
 ];
 
+const phaseByCase = { arquitetura: phases[0], triagem: phases[1], evidencias: phases[2] } as const;
 const reference = { id: 'aurora-roadmap-v1', title: 'Grupo Aurora · plano proposto de 180 dias' };
 type SavedDecision = { caseId: string; optionId: string; simulatedAt: number };
 
@@ -90,7 +94,7 @@ export async function intelligenceLab(request: Request, env: Env, accountId: str
       return option ? [{ ...entry, option, reference }] : [];
     });
     return json({
-      version, demo: true, history,
+      version, demo: true, history, projectionModel,
       cases: cases.map(({ options, ...scenario }) => ({
         ...scenario, options: options.map(({ id, label }) => ({ id, label })),
       })),
@@ -98,12 +102,33 @@ export async function intelligenceLab(request: Request, env: Env, accountId: str
   }
   if (request.method !== 'POST') throw new HttpError(404, 'Operação não encontrada.');
   sameOrigin(request, env);
-  const { caseId, optionId, scenarioVersion, remember } = await body(request);
+  const data = await body(request);
+  if (data.action === 'project') return projectLabMaturity(data);
+  if (data.action !== undefined && data.action !== 'guide')
+    throw new HttpError(400, 'Operação inválida.');
+  const { caseId, optionId, scenarioVersion, remember } = data;
   if (scenarioVersion !== version) throw new HttpError(409, 'O simulador mudou. Recarregue esta página.');
   const scenario = cases.find(item => item.id === caseId);
   const option = scenario?.options.find(item => item.id === optionId);
   if (!scenario || !option || (remember !== undefined && typeof remember !== 'boolean'))
     throw new HttpError(400, 'Selecione uma decisão válida para este caso.');
+  if (data.action === 'guide') {
+    const phase = phaseByCase[scenario.id as keyof typeof phaseByCase];
+    const plan = { title: scenario.title, decision: option.label, owner: phase.owner, window: phase.days,
+      dependency: phase.depends, action: phase.action, deliverable: phase.deliverable,
+      acceptance: phase.accept, evidence: option.evidence, risk: option.risk, phaseId: phase.id };
+    const fallback = { explanation: option.result, action: phase.action, risk: option.risk };
+    const gateway = data.withAi === true ? explanationGateway(env) : null;
+    if (!gateway) return json({ plan, guidance: fallback, mode: 'editorial', reference });
+    await rateLimit(request, env, 'intelligence-preview:account:' + accountId, 6, 'scope');
+    await rateLimit(request, env, 'intelligence-preview:global', 60, 'scope');
+    const draft = await gateway.explain({
+      perspective: 'Operacional', lens: 'Explique as implicações da decisão e proponha um primeiro passo verificável.',
+      context: scenario.briefing + ' Decisão: ' + option.label + ' Consequência: ' + option.result,
+      action: phase.action + ' Evidência a reunir: ' + option.evidence, risk: option.risk,
+    });
+    return json({ plan, guidance: draft ?? fallback, mode: draft ? 'ai' : 'unavailable', reference });
+  }
   if (remember) {
     await rateLimit(request, env, 'lab-history:' + accountId, 30, 'scope');
     await env.DB.prepare(`INSERT INTO intelligence_lab_history

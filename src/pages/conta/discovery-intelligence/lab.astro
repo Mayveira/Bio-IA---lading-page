@@ -14,6 +14,22 @@ import Layout from '../../../layouts/Layout.astro';
       <p class="lab-scenario">Cenários fictícios · Homologação</p>
     </header>
     <p id="lab-status" role="status">Carregando casos…</p>
+    <section id="lab-projection" class="projection stack" aria-labelledby="projection-title" hidden>
+      <h2 id="projection-title">Simulador de maturidade</h2>
+      <p>Altere as premissas do Grupo Aurora e compare a projeção com o ponto de partida e a meta fictícios.</p>
+      <form id="lab-projection-form">
+        <label>Iniciativas inventariadas <input name="inventoried" type="number" min="0" step="1" required /></label>
+        <label>Casos críticos revisados <input name="reviewed" type="number" min="0" step="1" required /></label>
+        <button class="btn" type="submit">Calcular projeção</button>
+      </form>
+      <p id="lab-projection-status" role="status"></p>
+      <div id="lab-projection-result" class="projection-grid"></div>
+      <details>
+        <summary>Ver a regra de cálculo</summary>
+        <p id="lab-projection-rule"></p>
+        <p>A projeção é educativa. O Discovery registra avaliações com a metodologia própria e permanece separado deste exercício.</p>
+      </details>
+    </section>
     <section id="lab-cases" class="stack" aria-label="Casos fictícios"></section>
   </main>
 </Layout>
@@ -23,6 +39,14 @@ import Layout from '../../../layouts/Layout.astro';
   header { background: radial-gradient(ellipse at 100% 0, #285658, transparent 65%), #102a43; color: #f5f2ea; border-radius: 1.25rem; padding: clamp(1.5rem, 5vw, 3.4rem); }
   .lab-scenario { color: #e0e9e8; margin-block-start: .8rem; }
   h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
+  .projection { background: #fffdf8; border: 1px solid #d8d4c9; border-top: .3rem solid #477d77; border-radius: .7rem; padding: clamp(1rem, 4vw, 1.5rem); }
+  .projection label { display: grid; }
+  .projection input { min-height: 44px; max-width: 14rem; width: 100%; padding: .45rem; border: 1px solid #84958f; border-radius: .4rem; font: inherit; }
+  .projection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .7rem; }
+  .projection-grid :global(p) { background: #edf3ef; border-radius: .5rem; padding: .65rem .85rem; }
+  .lab :global(summary) { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+  .lab :global(.action-plan) { background: #edf3ef; border-inline-start: 3px solid #477d77; padding: .7rem; }
+  .lab :global(.btn) { white-space: normal; }
   .lab :global(article), .lab :global(.outcome) { display: grid; gap: .7rem; padding: 1rem; background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
   .lab :global(h2) { font-size: clamp(1.4rem, 4vw, 1.9rem); }
   .lab :global(fieldset), .lab :global(form) { display: grid; gap: .6rem; min-width: 0; }
