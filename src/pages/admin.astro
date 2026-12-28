@@ -1,0 +1,165 @@
+---
+import Layout from '../layouts/Layout.astro';
+const local = import.meta.env.PUBLIC_LOCAL_ADMIN === 'true';
+---
+
+<Layout title="Pedidos | BIO-IA™">
+  <main class="wrap stack admin" id="conteudo">
+    <h1>Pedidos</h1>
+    <p>
+      Confira o crédito no extrato do banco antes de confirmar Pix. Para reembolso, registre a operação depois
+      de efetuá-la no banco.
+    </p>
+    {local && (
+      <label>
+        Token administrativo local <input id="admin-token" type="password" autocomplete="off" />
+      </label>
+    )}
+    <details class="configuration">
+      <summary>Convites de Natal</summary>
+      <form id="christmas-invite-form" class="stack">
+        <label>E-mail do convidado <input name="email" type="email" maxlength="254" required /></label>
+        <div><button class="btn outline" type="submit">Gerar convite individual</button></div>
+        <label id="christmas-invite-result" hidden>Link para compartilhar
+          <input type="text" readonly />
+        </label>
+        <p id="christmas-invite-status" role="status"></p>
+      </form>
+    </details>
+    <details class="configuration">
+      <summary>Verificar configuração</summary>
+      <div class="stack">
+        <p>
+          Confira o banco, o arquivo de entrega e a presença das configurações. A verificação não envia
+          cobranças ou e-mails.
+        </p>
+        <div>
+          <button id="admin-readiness" class="btn outline" type="button">
+            Verificar configuração
+          </button>
+        </div>
+        <p id="readiness-message" role="status"></p>
+        <dl id="readiness-result" class="stack" hidden></dl>
+      </div>
+    </details>
+    <details class="configuration" id="discovery-admin-controls" hidden>
+      <summary>Contatos do diagnóstico gratuito</summary>
+      <div class="stack">
+        <button class="btn outline" id="lead-load" type="button">Consultar cadastros</button>
+        <button class="btn outline" id="discover-reports-load" type="button">Consultar resultados e entregas</button>
+        <a class="btn outline" href="/api/admin/discover/reports.csv" download>Exportar resultados em CSV</a>
+        <p id="lead-status" role="status"></p>
+        <ul id="lead-list"></ul>
+        <div class="actions" id="lead-pagination" hidden>
+          <button class="btn outline" id="lead-previous" type="button">Contatos anteriores</button>
+          <button class="btn outline" id="lead-next" type="button">Próximos contatos</button>
+        </div>
+      </div>
+    </details>
+    <form id="admin-search" class="stack">
+      <label>
+        Código do pedido ou série do presente <input id="admin-order-id" maxlength="36" />
+      </label>
+      <div class="actions">
+        <button class="btn">Consultar</button>
+        <button id="admin-all" class="btn outline" type="button">
+          Listar pedidos
+        </button>
+      </div>
+    </form>
+    <p id="admin-message" role="status"></p>
+    <div id="admin-orders" class="stack"></div>
+    <div class="actions" id="admin-pagination" hidden>
+      <button id="admin-prev" class="btn outline" type="button">
+        Página anterior
+      </button>
+      <button id="admin-next" class="btn outline" type="button">
+        Próxima página
+      </button>
+    </div>
+  <section class="stack" aria-labelledby="member-admin-title">
+      <h2 id="member-admin-title">Painel da conta</h2>
+      <p>Entre em Minha conta com o e-mail autorizado e use esta página protegida para ativar o perfil administrativo.</p>
+      <div class="actions">
+        <a href="/conta/" class="btn outline">Minha conta</a>
+        <button id="activate-member-admin" class="btn outline" type="button">Ativar perfil administrativo</button>
+      </div>
+      <p id="activate-member-status" role="status"></p>
+    </section>
+  </main>
+</Layout>
+<script src="../admin.ts"></script>
+<style>
+  .admin {
+    padding-block: 4rem;
+    min-height: 70vh;
+  }
+  .admin h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+  }
+  .configuration {
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+  }
+  .configuration summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .configuration > div {
+    margin-top: 0.8rem;
+  }
+  .configuration dl {
+    margin: 0;
+  }
+  .configuration :global(dt) {
+    font-weight: 700;
+  }
+  .configuration :global(dd) {
+    margin: 0.2rem 0 0;
+  }
+  .configuration p:empty {
+    display: none;
+  }
+  .admin input {
+    max-width: 460px;
+  }
+  #admin-orders :global(article) {
+    background: #fafaf7;
+    border: 1px solid var(--line);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  #admin-orders :global(form) {
+    margin-top: 0.5rem;
+  }
+  #admin-orders :global(h2) {
+    font-size: 1.4rem;
+    letter-spacing: 0;
+  }
+</style>
+
+<script>
+  const controls = document.getElementById('discovery-admin-controls')!;
+  void fetch('/api/admin/discover/access').then(response => {
+    controls.hidden = !response.ok || response.redirected;
+  }).catch(() => {});
+  const button = document.querySelector<HTMLButtonElement>('#activate-member-admin')!;
+  const feedback = document.getElementById('activate-member-status')!;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    feedback.textContent = 'Validando autorização…';
+    try {
+      const response = await fetch('/api/account/activate-admin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      });
+      const result = await response.json().catch(() => null);
+      feedback.textContent = response.ok && result?.ok
+        ? 'Perfil ativado. Abra Minha conta para ver o painel.'
+        : result?.error ?? 'Confirme seu login e a autenticação do Cloudflare Access.';
+    } catch {
+      feedback.textContent = 'Não foi possível ativar o perfil. Confira a conexão e tente novamente.';
+    } finally { button.disabled = false; }
+  });
+</script>

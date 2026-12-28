@@ -1,0 +1,226 @@
+---
+import { workbook } from '../toolkit/caderno';
+import FieldHelp from '../components/FieldHelp.astro';
+import { projectHelp, instrumentHelp } from '../toolkit/help';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { cycles, fields, recordKinds, statuses } from '../toolkit/project';
+import '../styles/toolkit.css';
+import { gates, gateStatuses } from '../toolkit/gates';
+import { criteria, criterionLabels } from '../toolkit/planning';
+import { benefitFields, costFields, financeLabels, scenarioNames } from '../toolkit/finance';
+import { guidance, instruments } from '../toolkit/instruments';
+const review = import.meta.env.PUBLIC_TOOLKIT_REVIEW === 'true';
+---
+<SiteLayout title="Prontuário Digital | BIO-IA™ Toolkit">
+  <section class="wrap toolkit toolkit-workspace-page" aria-labelledby="toolkit-heading">
+    <header class="toolkit-hero">
+      <p class="eyebrow">BIO-IA™ Toolkit</p>
+      <h1 id="toolkit-heading">Prontuário Digital</h1>
+      <p>Registre iniciativas de IA e acompanhe as decisões de cada projeto.</p>
+      {review && <p class="toolkit-review-note">Homologação local. Use dados fictícios.</p>}
+    </header>
+    {review || import.meta.env.PUBLIC_TOOLKIT_WORKSPACE === 'true' ? <>
+      <noscript>Ative o JavaScript para usar o armazenamento local do Prontuário.</noscript>
+      <p id="toolkit-status" role="status">Abrindo armazenamento local…</p>
+      <p id="toolkit-error" role="alert" hidden></p>
+      <div id="toolkit-workspace" data-paid={String(!review)} class="toolkit-grid" hidden>
+        <section class="toolkit-panel" aria-labelledby="initiative-list-title">
+          <div class="toolkit-initiative-header">
+            <h2 id="initiative-list-title">Iniciativas</h2>
+            <button type="button" class="btn" id="new-initiative">Nova iniciativa</button>
+          </div>
+          <ul id="initiative-list"></ul>
+          <details class="toolkit-backups">
+            <summary>Backups e armazenamento</summary>
+            <p>Os projetos ficam neste navegador. Exporte um backup de cada iniciativa antes de trocar de aparelho ou limpar os dados do navegador.</p>
+            <form id="backup-import">
+              <label for="backup-file">Arquivo de backup (.json)</label>
+              <input id="backup-file" type="file" accept=".json,application/json" required />
+              <button type="submit">Importar backup</button>
+            </form>
+          </details>
+          {!review && <div class="actions toolkit-account-actions"><a href="/toolkit/modelos">Biblioteca Word</a><button class="btn outline" type="button" id="toolkit-logout">Sair</button></div>}
+        </section>
+        <section class="toolkit-panel" aria-labelledby="editor-title">
+          <h2 id="editor-title" tabindex="-1">Editar prontuário</h2>
+          <div id="initiative-empty" class="toolkit-empty">
+            <strong>Seu espaço para iniciativas de IA</strong>
+            <p>Crie uma iniciativa ou selecione um prontuário na lista para continuar.</p>
+          </div>
+          <form id="initiative-edit" hidden>
+            <p id="initiative-meta"></p>
+            <aside class="toolkit-guidance">
+              <strong>Comece pelo nome e pelo problema</strong>
+              <p>Você já pode salvar com apenas o nome. Descreva o problema com suas palavras e volte aos outros campos quando tiver mais informações. Toque em <strong>? Ajuda</strong> para ver exemplos.</p>
+            </aside>
+            <div class="toolkit-fields">
+              {Object.entries(fields).map(([key, label]) => <div class="toolkit-guided-field"><label>{label}
+                {key === 'name' || key === 'owner' ?
+                  <input name={key} maxlength="4000" required={key === 'name'} /> :
+                  <textarea name={key} maxlength="4000" rows="2"></textarea>}
+              </label><FieldHelp label={label} hint={projectHelp[key as keyof typeof fields][0]} example={projectHelp[key as keyof typeof fields][1]} />
+              {['problem', 'objectives', 'baseline'].includes(key) && <details class="field-help" data-fill-guide={label}>
+                <summary>Ainda não tenho essa informação</summary>
+                <label>O que está faltando em {label}?
+                  <select>
+                    <option value="unknown">Ainda não sei</option>
+                    <option value="hypothesis">Tenho uma hipótese</option>
+                    <option value="dependency">Dependo de outra pessoa</option>
+                    <option value="irrelevant">Não se aplica</option>
+                  </select>
+                </label>
+                <p data-next-step role="status"></p>
+                <button type="button" data-roadmap-draft>Preparar marco no roadmap</button>
+                <details class="field-help">
+                  <summary>Me ajude a pensar</summary>
+                  <label>Contexto para a sugestão sobre {label}<textarea maxlength="1200" rows="3"></textarea></label>
+                  <p>O assistente usa somente o texto acima e depende de um modelo local já disponível no navegador. Revise a sugestão antes de usar.</p>
+                  <button type="button" data-local-ask>Gerar sugestão local</button>
+                  {import.meta.env.PUBLIC_TOOLKIT_QWEN === 'true' && <>
+                  <p>Alternativa para teste: o Qwen roda no navegador. O primeiro uso baixa cerca de 520 MB de arquivos do modelo e requer memória disponível. Prefira Wi-Fi.</p>
+                  <button type="button" data-qwen-ask>Baixar modelo e gerar com Qwen</button>
+                  </>}
+                  <p data-local-output role="status"></p>
+                </details>
+              </details>}
+</div>)}
+              <label>Status<select name="status">{statuses.map(status => <option>{status}</option>)}</select></label>
+              <label>Ciclo em foco<select name="cycle">{cycles.map((cycle, i) => <option value={i}>{cycle}</option>)}</select></label>
+            </div>
+            <button type="submit" class="btn">Salvar prontuário</button>
+          </form>
+          <div id="initiative-tools" hidden>
+            <nav class="toolkit-jump" aria-label="Seções da iniciativa">
+              <a href="#toolkit-records">Registros</a>
+              <a href="#toolkit-gates">Gates</a>
+              <a href="#toolkit-instruments">Instrumentos</a>
+              <a href="#toolkit-planning">Planejamento</a>
+              <a href="#toolkit-finance">Cenários financeiros</a>
+            </nav>
+            <div class="actions">
+              <button type="button" id="project-copy">Duplicar</button>
+              <button type="button" id="project-archive">Arquivar</button>
+              <button type="button" id="project-export">Exportar JSON</button>
+              <button type="button" id="project-pdf">Exportar PDF</button>
+              <button type="button" id="project-delete">Excluir</button>
+            </div>
+            <h3 id="toolkit-records">Riscos, evidências, decisões e indicadores</h3>
+            <FieldHelp label="Registros" hint="Escolha o tipo pelo que quer guardar. Evidência sustenta uma afirmação; risco descreve algo que pode dar errado; decisão registra o que foi escolhido; indicador mede um resultado." example="Evidência: a mediana foi calculada com 30 chamados internos na primeira semana." />
+            <ul id="project-records"></ul>
+            <form id="record-add" class="toolkit-fields">
+              <label>Tipo<select name="kind">{recordKinds.map(kind => <option>{kind}</option>)}</select></label>
+              <label>Responsável pelo registro<input name="owner" maxlength="4000" /></label>
+              <label>Descrição do registro<textarea name="text" maxlength="4000" required></textarea></label>
+              <button type="submit">Adicionar registro</button>
+            </form>
+            <h3 id="toolkit-gates">Gates de decisão</h3>
+            <p>Decisões declaradas no prontuário. Revise um gate registrando uma nova decisão.</p>
+            <FieldHelp label="Gates de decisão" hint="Revise os critérios do ciclo antes de decidir se a iniciativa pode avançar. Registre quem decidiu, o que verificou e o que ainda precisa ser resolvido." example="Em revisão: critérios de sucesso definidos; falta validar a autorização de uso dos dados." />
+            {gates.map(([label, checks], index) => <details>
+              <summary>G{index + 1} · {label}</summary>
+              <p data-gate-state={index}>Pendente</p>
+              <ol data-gate-history={index}></ol>
+              <form class="toolkit-fields" data-gate={index}>
+                <label>Decisão<select name="state">{gateStatuses.map(value => <option>{value}</option>)}</select></label>
+                <label>Responsável<input name="owner" required maxlength="4000" /></label>
+                {checks.map((check, i) => <label class="toolkit-check"><input name={'check' + i} type="checkbox" />{check}</label>)}
+                <label class="toolkit-check"><input name="blocker" type="checkbox" /> Risco crítico ou critério eliminatório pendente</label>
+                <label>Justificativa<textarea name="rationale" required maxlength="4000"></textarea></label>
+                <label>Evidências<textarea name="evidence" maxlength="4000"></textarea></label>
+                <label>Condições<textarea name="conditions" maxlength="4000"></textarea></label>
+                <label>Pendências<textarea name="pending" maxlength="4000"></textarea></label>
+                <button type="submit">Registrar G{index + 1}</button>
+              </form>
+            </details>)}
+            <h3 id="toolkit-planning">Planejamento</h3>
+            <FieldHelp label="Planejamento" hint="Use a matriz para escolher o que vale priorizar. Em seguida, transforme a escolha em um marco com data e responsável." example="Priorizar triagem assistida e agendar a revisão dos critérios de sucesso." />
+            <details>
+              <summary>T02 · Matriz de Oportunidades</summary>
+              <p>Use a escala de 1 a 5. Impacto e viabilidade favorecem a prioridade. Complexidade e risco a reduzem. Um critério eliminatório impede a classificação.</p>
+              <form class="toolkit-fields" id="opportunity-weights">
+                {criteria.map(key => <label>Peso de {criterionLabels[key].toLowerCase()}<input name={key} type="number" min="0" max="100" value="1" required /></label>)}
+                <button type="submit">Salvar pesos</button>
+              </form>
+              <ol id="opportunity-ranking"></ol>
+              <form class="toolkit-fields" id="opportunity-form">
+                <label>Nome da oportunidade<input name="name" maxlength="500" required /></label>
+                {criteria.map(key => <label>{criterionLabels[key]}<input name={key} type="number" min="1" max="5" value="3" required /></label>)}
+                <label>Critério eliminatório não atendido (opcional)<input name="blocker" maxlength="500" /></label>
+                <button type="submit">Registrar oportunidade</button>
+              </form>
+            </details>
+            <details>
+              <summary>Roadmap por ciclos</summary>
+              <p>Planeje os seis ciclos conforme a iniciativa. Use 12 semanas como referência ajustável.</p>
+              <ol id="roadmap-timeline"></ol>
+              <form class="toolkit-fields" id="roadmap-form">
+                <label>Atividade ou marco<input name="name" maxlength="500" required /></label>
+                <label>Ciclo<select name="cycle">{cycles.map((cycle, index) => <option value={index}>{cycle}</option>)}</select></label>
+                <label>Data prevista<input name="due" type="date" required /></label>
+                <label>Responsável pelo marco<input name="owner" maxlength="500" /></label>
+                <label>Entregável<input name="deliverable" maxlength="500" /></label>
+                <label>Dependência ou pendência<input name="dependency" maxlength="500" /></label>
+                <button type="submit">Registrar marco</button>
+              </form>
+            </details>
+            <h3 id="toolkit-finance">Cenários financeiros</h3>
+            <FieldHelp label="Cenários financeiros" hint="Comece pelo cenário intermediário. Estime um benefício e um custo mensal com base no que já conhece. Depois ajuste os valores para refletir os cenários conservador e otimista." example="R$ 1.000 de investimento inicial, R$ 300 de benefício mensal e R$ 100 de custo mensal por seis meses." />
+            <p>Compare até três cenários. Informe os valores mensais em reais, exceto o investimento inicial e a descontinuação. Lance cada benefício uma única vez.</p>
+            {scenarioNames.map(name => <details>
+              <summary>{name}</summary>
+              <div data-finance-result={name}></div>
+              <form class="toolkit-fields" data-finance={name}>
+                <label>Horizonte em meses<input name="months" type="number" min="1" max="120" value="12" required /></label>
+                <label>Investimento inicial<input name="investment" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" /></label>
+                <label>Tipo de dado<select name="basis"><option>Estimativa</option><option>Observado</option></select></label>
+                <label>Confiança<select name="confidence"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></label>
+                {[...benefitFields, ...costFields].map(key => <label>{financeLabels[key]}
+                  <input name={key} type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" />
+                </label>)}
+                <label>Premissas<textarea name="assumptions" maxlength="4000"></textarea></label>
+                <label>Fontes<textarea name="source" maxlength="4000"></textarea></label>
+                <label>Capacidade liberada (fora do ROI)<textarea name="capacity" maxlength="4000"></textarea></label>
+                <label>Benefícios qualitativos<textarea name="qualitative" maxlength="4000"></textarea></label>
+                <button type="submit">Salvar cenário {name.toLowerCase()}</button>
+              </form>
+            </details>)}
+            <h3 id="toolkit-instruments">Instrumentos</h3>
+            <details>
+              <summary>Como os formulários se relacionam com o Caderno</summary>
+              <p>Comece pelo Prontuário executivo, use o mesmo ID do caso em todos os modelos e registre fonte, responsável e prazo. Use pendente quando faltar evidência. Justifique N/A e valide com o responsável.</p>
+              <ul>{workbook.map(([, title, , related]) => <li>{title} · No Toolkit: {related}</li>)}</ul>
+              <p>Risco residual crítico, ausência de controle obrigatório e falta de evidência em questão crítica bloqueiam o avanço. Impacto 4 exige decisão explícita de quem tem alçada.</p>
+              <a href="/toolkit/modelos">Ver a biblioteca Word</a>
+            </details>
+            <p id="instrument-progress"></p>
+            {instruments.map(instrument => <details>
+              <summary>{instrument.id} · {instrument.title}</summary>
+              <p>{cycles[instrument.cycle]}</p>
+              <FieldHelp label={instrument.id} hint={instrumentHelp[instrument.id][0]} example={instrumentHelp[instrument.id][1]} />
+              {guidance[instrument.id] && <p>{guidance[instrument.id]}</p>}
+              <form class="toolkit-fields" data-instrument={instrument.id}>
+                {instrument.fields.map((label, index) => <label>{label}
+                  <textarea name={'f' + index} rows="2" maxlength="4000"></textarea>
+                </label>)}
+                <button type="submit">Salvar {instrument.id}</button>
+              </form>
+            </details>)}
+          </div>
+        </section>
+      </div>
+      <script src="../toolkit/workspace.ts"></script>
+      <script>
+        document.querySelector('#toolkit-logout')?.addEventListener('click', async () => {
+          try {
+            const response = await fetch('/api/toolkit/logout', { method: 'POST' });
+            if (!response.ok) throw new Error();
+            location.assign('/toolkit/acesso');
+          } catch {
+            const status = document.querySelector('#toolkit-status');
+            if (status) status.textContent = 'Não foi possível sair. Tente novamente.';
+          }
+        });
+      </script>
+    </> : <p>A área de trabalho está em preparação. <a href="/toolkit">Conheça o Toolkit</a>.</p>}
+  </section>
+</SiteLayout>

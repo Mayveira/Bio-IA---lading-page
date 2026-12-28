@@ -1,0 +1,73 @@
+<section class="support-chat" aria-labelledby="support-chat-title">
+  <h2 id="support-chat-title">Chat de dúvidas frequentes</h2>
+  <p>Escolha um assunto ou escreva uma pergunta curta. Use apenas informações gerais.</p>
+  <div class="actions support-topics" aria-label="Assuntos">
+    <button class="btn outline" type="button" data-topic="book">Sobre o livro</button>
+    <button class="btn outline" type="button" data-topic="gift">Dar de presente</button>
+    <button class="btn outline" type="button" data-topic="discovery">Discovery</button>
+    <button class="btn outline" type="button" data-topic="toolkit">Toolkit e Word</button>
+  </div>
+  <form id="support-chat-form">
+    <label for="support-question">Sua pergunta</label>
+    <div class="support-input">
+      <input id="support-question" maxlength="180" required autocomplete="off" />
+      <button class="btn" type="submit">Enviar</button>
+    </div>
+  </form>
+  <div id="support-answer" class="support-answer" role="status" aria-atomic="true">
+    <p>Posso ajudar com o livro, as opções de presente, o diagnóstico e os modelos do Toolkit.</p>
+  </div>
+</section>
+<script>
+  const topics = {
+    book: { answer: 'Biologia da IA é um livro digital de Mayla de Oliveira Lemos. As vendas e a entrega por e-mail ainda não estão disponíveis.', url: '/livro', link: 'Conhecer o livro' },
+    gift: { answer: 'Confira os detalhes da edição digital e a disponibilidade na página do livro.', url: '/livro#oferta', link: 'Ver a edição digital' },
+    discovery: { answer: 'O BIO-IA™ Discovery é gratuito. Você pode escolher o diagnóstico individual ou organizacional e ver o resultado no navegador.', url: '/discover', link: 'Abrir o Discovery' },
+    toolkit: { answer: 'O Toolkit reúne instrumentos, Prontuário Digital e modelos editáveis. Os modelos Word serão liberados pela biblioteca privada após a confirmação da compra do Toolkit.', url: '/toolkit', link: 'Conhecer o Toolkit' },
+    other: { answer: 'Ainda não tenho uma resposta para essa pergunta. Escolha um dos assuntos acima ou consulte as perguntas frequentes nesta página.', url: '#perguntas-frequentes', link: 'Ver perguntas frequentes' },
+  };
+  type Topic = keyof typeof topics;
+  const question = document.querySelector<HTMLInputElement>('#support-question')!;
+  const panel = document.querySelector('#support-answer')!;
+  function reply(topic: Topic, text?: string) {
+    const { answer, url, link } = topics[topic];
+    const response = document.createElement('p');
+    response.textContent = answer;
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.textContent = link;
+    panel.replaceChildren(response, anchor);
+    if (text) {
+      const input = document.createElement('p');
+      input.className = 'support-question';
+      input.textContent = text;
+      panel.prepend(input);
+    }
+  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.support-chat [data-topic]')) {
+    button.addEventListener('click', () => reply(button.dataset.topic as Topic));
+  }
+  document.querySelector('#support-chat-form')!.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = question.value.trim();
+    if (!text) return;
+    const normalized = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const topic = /presente|natal|cartao.presente|presentear/.test(normalized) ? 'gift'
+      : /toolkit|word|caderno|prontuario|modelo/.test(normalized) ? 'toolkit'
+        : /diagnostico|discovery|maturidade|autoavaliacao/.test(normalized) ? 'discovery'
+          : /livro|compr|pagamento|pix|preco|entrega|lancamento/.test(normalized) ? 'book' : 'other';
+    reply(topic, text);
+    question.value = '';
+  });
+</script>
+<style>
+  .support-chat { border: 1px solid #cbd8d2; border-radius: 1rem; background: #fff; padding: clamp(1rem, 3vw, 2rem); }
+  .support-chat h2 { font-size: clamp(1.35rem, 3vw, 2rem); }
+  .support-chat form { display: grid; gap: .35rem; margin-block: 1rem; }
+  .support-topics, .support-input { display: flex; flex-wrap: wrap; gap: .55rem; }
+  .support-chat button { min-height: 44px; font: inherit; }
+  .support-input input { flex: 1 1 11rem; min-width: 0; min-height: 44px; border: 1px solid #647d72; border-radius: .5rem; padding: .55rem; font: inherit; }
+  .support-answer { border-radius: .6rem; background: #edf3ef; padding: .8rem; overflow-wrap: anywhere; }
+  .support-answer p { margin: .25rem 0 .55rem; }
+  .support-question { font-weight: 700; }
+</style>

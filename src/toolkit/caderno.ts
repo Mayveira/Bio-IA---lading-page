@@ -1,0 +1,17 @@
+export const workbook = [
+  ['e01', 'E1 · Canvas do caso de uso', 'Enquadre o problema e defina uma hipótese mensurável.', 'T01'],
+  ['e02', 'E2 · Inventário de sistemas e componentes', 'Mapeie as dependências, dados e responsáveis.', 'T03, T07'],
+  ['e03', 'E3 · Matriz de risco', 'Registre controles, evidências e risco residual.', 'T09'],
+  ['e04', 'E4 · Contrato de agente', 'Defina limites, permissões e responsabilidades.', 'T08'],
+  ['e05', 'E5 · Matriz de responsabilidades RACI', 'Distribua responsabilidades, alçadas e escalonamento.', 'T11'],
+  ['e06', 'E6 · Plano de avaliação', 'Documente casos, métricas e evidências.', 'T04, T06'],
+  ['e07', 'E7 · Verificação de entrada em produção', 'Revise critérios de liberação e vetos.', 'T10'],
+  ['e08', 'E8 · Custos e valor', 'Compare custos completos e benefícios incrementais.', 'T12'],
+  ['e09', 'E9 · Painel de saúde', 'Acompanhe desempenho, qualidade e risco na operação.', 'T12'],
+  ['e10', 'E10 · Registro de incidente', 'Documente ocorrência, resposta e revisão.', 'Registros'],
+  ['e11', 'E11 · Plano de retirada', 'Defina contingência, revogação e encerramento.', 'Roadmap'],
+  ['prontuario-executivo', 'Prontuário executivo', 'Faça a triagem inicial do caso.', 'Prontuário'],
+  ['prontuario-aprofundado', 'Prontuário aprofundado', 'Registre evidências e pendências por questão.', 'Prontuário'],
+  ['maturidade', 'Maturidade e implantação', 'Registre níveis cumulativos sustentados por evidências.', 'Gates'],
+  ['roteiro', 'Roteiro de implantação', 'Use as 12 semanas como referência ajustável.', 'Roadmap'],
+] as const;

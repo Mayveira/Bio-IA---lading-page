@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+---
+<SiteLayout title="Acesso ao Toolkit | BIO-IA™">
+  <section class="wrap editorial-body">
+    <h1>Acesse seu Toolkit</h1>
+    <p>O Toolkit é liberado após a confirmação do pagamento. Use o link individual enviado ao e-mail informado no cadastro da compra para acessar o Prontuário Digital e a Biblioteca Word.</p>
+    <p id="toolkit-already-signed-in" hidden><a class="btn" href="/prontuario">Abrir meu Prontuário</a></p>
+    <form id="toolkit-signin" class="stack">
+      <label>Código individual <input name="token" type="password" pattern="[a-f0-9]{64}" maxlength="64" required autocomplete="off" /></label>
+      <div><button class="btn" type="submit">Entrar no Toolkit</button></div>
+      <p role="status" id="toolkit-signin-status"></p>
+    </form>
+  </section>
+</SiteLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#toolkit-signin')!;
+  const input = form.elements.namedItem('token') as HTMLInputElement;
+  const status = document.querySelector('#toolkit-signin-status')!;
+  const button = form.querySelector('button')!;
+  const fragment = location.hash.slice(1);
+  if (/^[a-f0-9]{64}$/.test(fragment)) {
+    input.value = fragment;
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  if (!input.value) {
+    void fetch('/api/toolkit/session').then(response => {
+      if (!response.ok) return;
+      document.getElementById('toolkit-already-signed-in')!.hidden = false;
+    }).catch(() => {});
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    button.disabled = true;
+    status.textContent = 'Verificando seu acesso…';
+    try {
+      const response = await fetch('/api/toolkit/session', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: input.value }),
+      });
+      if (response.ok) location.assign('/prontuario');
+      else status.textContent = 'Confira o código, a validade do link e o produto adquirido.';
+    } catch {
+      status.textContent = 'Serviço indisponível. Tente novamente.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

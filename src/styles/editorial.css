@@ -1,0 +1,67 @@
+.land-header a[aria-current='page'] {
+  color: var(--reference-green);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--reference-gold);
+  text-underline-offset: 0.45rem;
+}
+
+.editorial-body {
+  display: grid;
+  gap: 1.8rem;
+  padding-block: clamp(3.1rem, 7vw, 6rem);
+}
+
+.editorial-lede {
+  display: grid;
+  gap: 1rem;
+  max-width: 47rem;
+}
+
+.editorial-title {
+  max-width: 20ch;
+  color: var(--reference-green);
+  font:
+    700 clamp(2.45rem, 6.6vw, 5.8rem)/0.99 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.editorial-subtitle {
+  max-width: 45ch;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+}
+
+.diagnosis-page {
+  padding: clamp(0.85rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--reference-rule);
+  border-radius: 1rem;
+  background: #eee8dd;
+}
+
+.diagnosis-page .diagnosis-details {
+  display: block;
+}
+
+.diagnosis-page .diagnosis-questions {
+  margin-top: 1rem;
+}
+
+.reference-diagnosis > a {
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .reference-diagnosis > a {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 610px) {
+  .reference-diagnosis > a {
+    grid-column: 1;
+  }
+}

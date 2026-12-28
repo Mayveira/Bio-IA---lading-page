@@ -1,0 +1,1 @@
+ALTER TABLE intelligence_consulting_initiative ADD COLUMN discovery_cycle_id TEXT;

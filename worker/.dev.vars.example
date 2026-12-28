@@ -1,0 +1,33 @@
+MODE=local
+SALES_ENABLED=false
+PIX_ENABLED=false
+CARD_ENABLED=true
+SITE_ORIGIN=http://localhost:3000
+# Use dados fictícios e segredos próprios com pelo menos 32 caracteres.
+# PRICE_CENTS=
+# TERMS_VERSION=
+# PRIVACY_VERSION=
+# LOCAL_ADMIN_TOKEN=
+# RATE_SECRET=
+# DOWNLOAD_SECRET=
+# ASAAS_KEY=
+# ASAAS_WEBHOOK_TOKEN=
+# BREVO_KEY=
+# BREVO_SENDER=
+# BREVO_LIST=
+
+# TURNSTILE_SECRET=
+DISCOVER_METRICS_ENABLED=false
+# BREVO_DISCOVER_LIST=
+
+# Identidade Cloudflare Access autorizada para emitir cortesias.
+COURTESY_OWNER_EMAIL=
+
+# Habilite somente após homologar a entrega personalizada.
+GIFT_SALES_ENABLED=false
+
+# Relatórios transacionais do Discovery. Use uma caixa autorizada em homologação.
+DISCOVER_REPORTS_ENABLED=false
+# DISCOVER_TEST_EMAIL=
+# DISCOVER_OWNER_EMAIL=
+# BREVO_DISCOVER_WEBHOOK_SECRET=

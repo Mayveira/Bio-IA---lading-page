@@ -1,0 +1,164 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { approvedQuestionnaire, tracks, validBank } from '../discover/content';
+import '../styles/discover.css';
+const approved = !!approvedQuestionnaire && validBank(approvedQuestionnaire.items);
+const demo = import.meta.env.PUBLIC_DISCOVER_PREVIEW === 'true';
+const metrics = import.meta.env.PUBLIC_DISCOVER_METRICS_ENABLED === 'true';
+const registration = import.meta.env.PUBLIC_DISCOVER_REGISTRATION === 'true';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<SiteLayout title="BIO-IA™ Discovery">
+  <div
+    class="wrap editorial-body discover"
+    id="discover"
+    data-demo={demo ? 'true' : 'false'}
+    data-sitekey={siteKey}
+    data-metrics={metrics ? 'true' : 'false'}
+  >
+    {!registration && <div class="editorial-lede">
+      <p class="eyebrow">BIO-IA™ Discovery</p>
+      <h1 class="editorial-title">Qual é o seu próximo passo com IA?</h1>
+      <p class="editorial-subtitle">
+        Explore seu perfil individual ou avalie a maturidade de um projeto ou equipe em Base, Inteligência e
+        Organização.
+      </p>
+      <p>Receba a devolutiva gratuita na hora. Autoavaliação orientativa, sem certificação.</p>
+      {demo && <p class="notice">Prévia de homologação. O envio de relatórios está desativado.</p>}
+    </div>}
+    {approved || demo ? (
+      <>
+        {registration && <section class="discover-card discover-registration" id="discover-registration" aria-labelledby="registration-title">
+          <p class="eyebrow">Diagnóstico gratuito</p>
+          <h1 id="registration-title" tabindex="-1">Faça seu cadastro</h1>
+      <p class="notice" id="discover-christmas" hidden>Um presente de Natal da autora para você descobrir sua relação com a inteligência artificial.</p>
+          <p id="discover-registration-intro">Responda 15 perguntas. Veja a pontuação ao concluir e solicite o relatório completo no e-mail deste cadastro.</p>
+          <form id="discover-registration-form" class="stack">
+            <label>Nome <input name="name" autocomplete="name" maxlength="100" required /></label>
+            <label>E-mail <input name="email" autocomplete="email" type="email" maxlength="254" required /></label>
+            <label><span id="registration-phone-label">WhatsApp (opcional)</span> <input name="whatsapp" autocomplete="tel" type="tel" maxlength="24" placeholder="(11) 91234-5678" /></label>
+            <label>O que você quer avaliar?
+              <select name="track" required>
+                <option value="">Selecione uma opção</option>
+                <option value="individual">Meu perfil individual</option>
+                <option value="organization">Minha empresa ou equipe</option>
+              </select>
+            </label>
+            <label class="check" id="registration-report-consent" hidden><input name="reportConsent" type="checkbox" disabled /> Autorizo o uso dos meus dados para gerar e enviar meu relatório.</label>
+            <label class="check"><input name="contactConsent" type="checkbox" /> Quero receber novidades por e-mail e pelo WhatsApp, se informado.</label>
+            <p><a href="/privacidade">Política de privacidade</a></p>
+            <div id="registration-turnstile"></div>
+            <label id="registration-code-row" hidden>Código recebido por SMS
+              <input name="phoneCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" disabled />
+            </label>
+            <button class="btn" type="submit">Começar diagnóstico</button>
+            <p id="registration-status" role="status"></p>
+          </form>
+        </section>}
+        <section id="discover-choice" hidden={registration} aria-labelledby="discover-choice-heading">
+          <h2 id="discover-choice-heading" tabindex="-1">
+            Escolha o diagnóstico
+          </h2>
+          <div class="discover-cards">
+            {tracks.map((track) => (
+              <article class="discover-card">
+                <h3>{track.title}</h3>
+                <p>{track.description}</p>
+                <button type="button" class="btn" data-track={track.id}>
+                  Iniciar {track.title.toLowerCase()}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+        <form id="discover-form" class="discover-card" hidden>
+          <p id="discover-stage"></p>
+          <label for="discover-progress" id="discover-count">
+            0 de 15 respostas
+          </label>
+          <progress id="discover-progress" value="0" max="15"></progress>
+          <h2 id="discover-dimension" tabindex="-1"></h2>
+          <p id="discover-help-intro" hidden>Use a opção Ajuda ao lado de cada pergunta para saber o que considerar. Se você não tiver informação suficiente ou o item não se aplicar, escolha “Não sei avaliar / não se aplica”.</p>
+          <div id="discover-questions" class="discover-items"></div>
+          <p id="discover-completion-status" role="status"></p>
+          <div class="actions">
+            <button id="discover-back" class="btn outline" type="button">
+              Voltar
+            </button>
+            <button id="discover-next" class="btn">
+              Avançar
+            </button>
+          </div>
+        </form>
+        <section id="discover-result" class="stack" aria-labelledby="discover-title" hidden>
+          <div class="discover-score-card">
+            <h2 id="discover-title" tabindex="-1">Sua pontuação em IA</h2>
+            <p id="discover-score" class="discover-score-value"></p>
+            <ul id="discover-dimension-scores" hidden></ul>
+            <p id="discover-score-rule">Escala de 0 a 100. As três dimensões têm o mesmo peso na média geral.</p>
+          </div>
+          {registration && <section class="discover-card discover-email-result" aria-labelledby="discover-email-title">
+            <h3 id="discover-email-title">Seu relatório completo</h3>
+            <p>Veja no PDF a análise por dimensão, os próximos passos e as indicações de leitura.</p>
+            <a id="discover-download" class="btn" hidden>Baixar meu relatório em PDF</a>
+            <button id="discover-send-registered" class="btn" type="button" hidden>Enviar relatório ao meu e-mail</button>
+            <p id="discover-registered-status" role="status"></p>
+          </section>}
+          <div class="actions">
+            <button id="discover-review" type="button" class="btn outline">Rever respostas</button>
+          </div>
+          {!registration && !demo && siteKey && (
+            <details class="discover-report" hidden>
+              <summary id="discover-contact-title">Receber relatório ou deixar meu contato</summary>
+              <form id="discover-report" class="discover-card">
+                <p>Informe seus dados apenas se quiser receber o relatório ou deixar seu contato.</p>
+                <label>
+                  Nome <input name="name" maxlength="100" autocomplete="name" required />
+                </label>
+                <label>
+                  E-mail <input name="email" type="email" maxlength="254" autocomplete="email" required />
+                </label>
+                <label class="check" id="discover-marketing" hidden>
+                  <input name="marketing" type="checkbox" /> Quero receber novidades da BIO-IA™ por e-mail.
+                </label>
+                <a href="/privacidade">Política de privacidade</a>
+                <div id="discover-turnstile"></div>
+                <div>
+                  <button class="btn" type="submit" name="intent" value="report" hidden>
+                    Enviar relatório
+                  </button>
+                </div>
+                <fieldset id="discover-lead-options" hidden>
+                  <legend>Cadastro para contato</legend>
+                  <label>
+                    WhatsApp (opcional)
+                    <input name="whatsapp" type="tel" maxlength="24" autocomplete="tel" placeholder="(11) 91234-5678" />
+                  </label>
+                  <label class="check">
+                    <input name="contactConsent" type="checkbox" /> Autorizo a BIO-IA™ a entrar em contato comigo por e-mail e pelo WhatsApp, se informado.
+                  </label>
+                  <button class="btn outline" type="submit" name="intent" value="lead">Cadastrar meu contato</button>
+                </fieldset>
+                <p id="discover-send-status" role="status"></p>
+              </form>
+            </details>
+          )}
+        </section>
+        <a href="/diagnostico" class="hero-link">
+          Abrir a autoavaliação inicial
+        </a>
+        <noscript>
+          <p>Ative o JavaScript para responder e ver o resultado.</p>
+        </noscript>
+      </>
+    ) : (
+      <div class="notice">
+        <p>Os questionários do Discovery aguardam publicação. O diagnóstico inicial continua disponível.</p>
+        <a href="/diagnostico">Abrir a autoavaliação inicial</a>
+      </div>
+    )}
+  </div>
+</SiteLayout>
+<script src="../discover/form.ts"></script>
+<script src="../discover/registration.ts"></script>

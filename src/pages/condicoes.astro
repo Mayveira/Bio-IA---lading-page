@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEntry } from '../policy';
+const approved = getEntry('condicoes');
+---
+
+<Layout title="Condições comerciais | BIO-IA™">
+  <main class="wrap prose" id="conteudo">
+    <h1>Condições comerciais</h1>
+    {approved ? (
+      <Fragment set:html={approved} />
+    ) : (
+      <>
+        <p class="notice">Minuta para homologação. A abertura das vendas depende da aprovação da autora.</p>
+        <h2>Produto e entrega</h2>
+        <p>
+          Biologia da IA será oferecido em formato digital. O acesso será enviado por e-mail após a
+          confirmação do pagamento. O link terá validade de 24 horas.
+        </p>
+        <h2>Pagamento e reembolso</h2>
+        <p>
+          O valor e as opções de pagamento serão exibidos na oferta aprovada. A política definitiva informará
+          o procedimento e o canal para cancelamento, arrependimento e reembolso, conforme os direitos
+          aplicáveis.
+        </p>
+      </>
+    )}
+  </main>
+</Layout>

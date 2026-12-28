@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Acompanhar pedido | BIO-IA™">
+  <main class="wrap prose stack" id="conteudo">
+    <p class="eyebrow">Biologia da IA</p>
+    <h1>Acompanhar pedido</h1>
+    <p id="checkout-message" hidden></p>
+    <p>Informe o código do pedido e o e-mail usado na compra para conferir o pagamento e o envio.</p>
+    <form id="order-lookup" class="stack" method="post" hidden>
+      <label>
+        Código do pedido
+        <input name="id" required maxlength="36" autocapitalize="off" spellcheck="false" autocomplete="off" />
+      </label>
+      <label>
+        E-mail da compra
+        <input name="email" type="email" required maxlength="254" autocomplete="email" />
+      </label>
+      <div>
+        <button class="btn">Consultar pedido</button>
+      </div>
+    </form>
+    <div id="lookup-feedback" role="status" aria-atomic="true">
+      <p id="lookup-progress"></p>
+      <dl id="lookup-result" hidden>
+        <div>
+          <dt>Pagamento</dt>
+          <dd id="lookup-payment"></dd>
+        </div>
+        <div>
+          <dt>Entrega</dt>
+          <dd id="lookup-delivery"></dd>
+        </div>
+      </dl>
+    </div>
+    <noscript>
+      <p>Ative o JavaScript do navegador para consultar o pedido.</p>
+    </noscript>
+    <a href="/faq">Consultar canais de suporte</a>
+  </main>
+</Layout>
+
+<script src="../order-lookup.ts"></script>
+
+<style>
+  form {
+    max-width: 28rem;
+  }
+  #lookup-feedback p:empty {
+    display: none;
+  }
+  dl {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: #edf1eb;
+  }
+  dt {
+    font-weight: 900;
+  }
+  dd {
+    margin: 0.25rem 0 0;
+    line-height: 1.5;
+  }
+</style>

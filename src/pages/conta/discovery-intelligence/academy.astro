@@ -1,0 +1,68 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout title="Academy | BIO-IA™">
+  <main id="conteudo" class="wrap stack academy">
+    <nav class="actions" aria-label="Área logada">
+      <a href="/conta/">Minha conta</a>
+      <a href="/conta/discovery-intelligence/">Discovery Intelligence</a>
+      <a href="/conta/discovery-intelligence/knowledge/">Knowledge</a>
+    </nav>
+    <header>
+      <h1>BIO-IA™ Academy</h1>
+      <p>Aprenda a revisar iniciativas de IA, documentar decisões e acompanhar a evolução de uma equipe.</p>
+    </header>
+    <p id="academy-status" role="status">Carregando trilha…</p>
+    <section id="academy-trail" aria-labelledby="academy-title" hidden>
+      <h2 id="academy-title"></h2>
+      <p id="academy-progress" role="status"></p>
+      <progress id="academy-meter" aria-label="Progresso da trilha"></progress>
+      <p id="academy-recommendation"></p>
+      <details class="academy-card">
+        <summary>Estudo de caso · Um prazo ficou de fora</summary>
+        <video id="academy-video" controls playsinline preload="none" aria-label="Caso fictício Grupo Aurora" hidden></video>
+        <p id="academy-video-status" role="status">O vídeo ainda não foi disponibilizado na homologação. Você pode acompanhar o mesmo caso em texto abaixo.</p>
+        <details>
+          <summary>Ler o caso</summary>
+          <p>O Grupo Aurora testa IA para resumir chamados. Em um caso crítico, o resumo omite o prazo. Pause a saída, registre o prazo omitido e encaminhe o caso à pessoa responsável. Documente o critério e a decisão de revisão. Use o registro na próxima avaliação.</p>
+        </details>
+      </details>
+      <div id="academy-lessons"></div>
+      <section id="academy-assessment" class="academy-card" aria-labelledby="academy-assessment-title">
+        <h3 id="academy-assessment-title">Avaliação final</h3>
+        <p id="academy-criteria"></p>
+        <form id="academy-exam" hidden></form>
+        <div id="academy-result" role="status"></div>
+      </section>
+      <section id="academy-certificate" class="academy-card" aria-label="Certificado" hidden></section>
+    </section>
+  </main>
+</Layout>
+<script src="../../../intelligence/academy.ts"></script>
+<style>
+  .academy { max-width: 970px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
+  h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); }
+  #academy-progress { margin-block: .6rem; }
+  progress { width: 100%; accent-color: #477d77; height: 1rem; }
+  video:not([hidden]) { display: block; width: 100%; margin-block: .75rem; background: #102a43; }
+  .academy-card { background: #fffdf8; border: 1px solid #d8d4c9; padding: clamp(1rem, 3vw, 1.5rem); border-radius: .65rem; margin-block: 1rem; }
+  summary { cursor: pointer; font-weight: 700; }
+  #academy-certificate { border: 2px solid #b49a60; overflow-wrap: anywhere; }
+  #academy-trail :global(.practice) { padding: .85rem; background: #edf3ef; border-inline-start: 3px solid #477d77; margin-block: .75rem; }
+  #academy-trail :global(.tutor) { display: grid; gap: .75rem; margin-block: 1rem; }
+  #academy-trail :global(.btn) { white-space: normal; }
+  @media print {
+    :global(body.print-academy *) { visibility: hidden; }
+    :global(body.print-academy #academy-certificate), :global(body.print-academy #academy-certificate *) { visibility: visible; }
+    :global(body.print-academy #academy-certificate) { position: absolute; top: 0; left: 0; right: 0; padding: 2rem; margin: 0; }
+    :global(body.print-academy #academy-certificate button) { display: none; }
+  }
+  #academy-lessons :global(details) { background: #fffdf8; border: 1px solid #d8d4c9; padding: 1rem; border-radius: .65rem; margin-bottom: .7rem; overflow-wrap: anywhere; }
+  #academy-lessons :global(summary) { cursor: pointer; font-weight: 700; min-height: 44px; align-content: center; }
+  #academy-trail :global(form), #academy-trail :global(fieldset) { display: grid; gap: .7rem; min-width: 0; }
+  #academy-trail :global(fieldset) { border: 1px solid #d8d4c9; margin: .55rem 0 0; padding: .75rem; }
+  #academy-trail :global(label) { display: flex; align-items: start; gap: .5rem; min-height: 44px; }
+  #academy-trail :global(form button) { justify-self: start; }
+</style>

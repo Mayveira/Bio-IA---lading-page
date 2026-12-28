@@ -1,0 +1,216 @@
+---
+import { bookLaunchDate, beneficiaries } from '../book-launch';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { officialAsset as official } from '../official';
+import '../styles/book-origin.css';
+import BookCover from '../components/BookCover.astro';
+const manifesto = official('manifesto.mp4');
+const captions = official('manifesto.pt.vtt');
+const summary = official('sumario.html');
+const hasManifesto = manifesto && captions;
+const hasResources = hasManifesto || summary;
+---
+
+<SiteLayout title="Biologia da IA | BIO-IA™">
+  <section class="land-section wrap book-grid with-cover" id="livro" aria-labelledby="book-title">
+    <div class="book-copy">
+      <p class="eyebrow">Livro digital</p>
+      <h1 class="editorial-title" id="book-title">
+        Biologia da IA
+      </h1>
+      <p class="editorial-subtitle">Quando a inteligência artificial encontra a lógica da vida.</p>
+      <p class="book-description">
+        Em <em>Biologia da IA</em>, Mayla de Oliveira Lemos mostra como analisar um sistema de IA pelas suas
+        bases, pela forma como responde e pelo modo como é usado em uma organização.
+      </p>
+      <ul class="benefits" role="list">
+        <li class="base">
+          <strong>O que sustenta a IA?</strong>
+          <span>Identifique os dados e recursos de que um sistema depende.</span>
+        </li>
+        <li class="intelligence">
+          <strong>Como ela responde?</strong>
+          <span>Entenda o papel do modelo na produção das respostas.</span>
+        </li>
+        <li class="organization">
+          <strong>Como pôr em prática?</strong>
+          <span>Localize a supervisão humana e as decisões da equipe.</span>
+        </li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="#oferta">
+          Sobre o lançamento
+        </a>
+        <a class="hero-link" href="#origem-do-livro">Como nasceu o livro</a>
+        {hasResources && (<a class="hero-link" href="#leitura">
+          Ver materiais de leitura <span class="link-arrow" aria-hidden="true"></span>
+        </a>)}
+      </div>
+    </div>
+    <BookCover />
+  </section>
+  {hasResources && (
+    <section class="land-section wrap reading" id="leitura" aria-labelledby="reading-title">
+      <div class="reading-header">
+        <p class="eyebrow">Conheça o conteúdo</p>
+        <h2 id="reading-title">Por onde começar</h2>
+      </div>
+      <div class="resources">
+        {hasManifesto && (
+          <article class="resource">
+            <h3>Vídeo manifesto</h3>
+            <video controls preload="metadata" aria-label="Vídeo manifesto BIO-IA">
+              <source src={manifesto} type="video/mp4" />
+              <track kind="captions" src={captions} srclang="pt-BR" label="Português" default />
+            </video>
+          </article>
+        )}
+        {summary && (
+          <article class="resource">
+            <h3>Sumário</h3>
+            <a href={summary}>
+              Ler o sumário <span class="link-arrow diagonal" aria-hidden="true"></span>
+            </a>
+          </article>
+        )}
+      </div>
+    </section>
+  )}
+    <section class="wrap land-section book-origin" id="origem-do-livro" aria-labelledby="book-origin-title">
+    <div class="book-origin-inner">
+      <p class="eyebrow">Por Mayla de Oliveira Lemos</p>
+      <h2 id="book-origin-title">Como nasceu <em>Biologia da IA</em></h2>
+      <p class="book-origin-question">E se, para entender a inteligência artificial, começássemos pela forma como a vida se organiza?</p>
+      <p>No fim de janeiro de 2026, comecei a escrever a partir dessa pergunta. A curiosidade já me levava a aproximar assuntos que eu costumava estudar separadamente. Dessa vez, quis ver o que a anatomia e a dinâmica dos seres vivos poderiam me ensinar sobre sistemas de IA.</p>
+      <p>Em um organismo, cada parte tem uma função, mas é a relação entre elas que explica o funcionamento do todo. Usei essa ideia como ponto de partida para olhar para a IA. De que dados e recursos ela depende? Como produz uma resposta? O que precisa acontecer para que essa resposta tenha valor no trabalho de uma equipe?</p>
+      <p>Dessa investigação nasceu o <strong>framework BIO-IA™</strong>. Ele organiza essas perguntas em três dimensões — <strong>Base, Inteligência e Organização</strong> — e conecta biologia, tecnologia, arquitetura e governança. No livro, uso essa perspectiva para explicar o que sustenta um sistema de IA, como ele responde e onde entram as decisões humanas.</p>
+      <p>Escrever <em>Biologia da IA</em> foi minha forma de reunir anos de trabalho, estudo e perguntas que continuavam comigo. Quis criar um livro que eu pudesse compartilhar tanto com quem trabalha com tecnologia quanto com quem quer entender melhor o papel da IA no próprio trabalho e na sociedade.</p>
+      <p class="book-origin-closing">Entender a inteligência artificial é um primeiro passo para participar das decisões sobre como ela será usada.</p>
+    </div>
+  </section>
+  <section class="land-section wrap reading" id="divulgacao" aria-labelledby="promotion-title">
+    <div class="reading-header">
+      <h2 id="promotion-title">O que você encontra no livro</h2>
+    </div>
+    <div class="resources">
+      <article class="resource">
+        <h3>Da resposta da IA à decisão humana</h3>
+        <p>Descubra de que dados um sistema de IA depende, como o modelo produz respostas e onde a supervisão humana faz diferença.</p>
+        <a class="btn outline" href="/#framework">Conhecer o framework BIO-IA™</a>
+      </article>
+      <article class="resource">
+        <h3>Uma compra que apoia uma instituição</h3>
+        <p>Ao comprar a edição digital, você escolhe qual instituição receberá 15% do valor da compra.</p>
+        <a class="btn outline" href="#oferta">Ver detalhes do lançamento</a>
+      </article>
+    </div>
+  </section>
+  <section class="land-section wrap offer" id="oferta" aria-labelledby="offer-title">
+    <div class="offer-info stack">
+      <p class="eyebrow" id="offer-kind">Livro digital</p>
+      <h2 id="offer-title">Biologia da IA</h2>
+      <p id="offer-label" role="status">
+        Vendas a partir de {bookLaunchDate}.
+      </p>
+      <p>Na compra, você escolhe a instituição que receberá 15% do valor do livro.</p>
+      <p id="prelaunch-actions">As vendas ainda não abriram.</p>
+      <p class="offer-details">
+        Pagamento via Pix ou cartão. Você recebe o link para download por e-mail após a confirmação.
+      </p>
+      <form class="stack" id="order-form" hidden>
+        <label>
+          Nome completo <input name="name" maxlength="120" autocomplete="name" required />
+        </label>
+        <label>
+          E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
+        </label>
+        <label id="beneficiary-option">
+          Qual instituição você quer apoiar?
+          <select name="beneficiary" required>
+            <option value="" disabled selected>Selecione uma instituição</option>
+            {Object.entries(beneficiaries).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+        <div id="gift-option" hidden>
+          <label class="check"><input type="checkbox" name="asGift" /> Quero presentear alguém</label>
+          <fieldset id="gift-fields" hidden disabled>
+            <legend>Quem vai receber o livro?</legend>
+            <label>Nome de quem recebe <input name="giftRecipient" maxlength="100" required /></label>
+            <label>E-mail de quem recebe <input type="email" name="giftEmail" maxlength="254" required /></label>
+            <label>Dedicatória (opcional) <textarea name="giftMessage" maxlength="600" rows="3"></textarea></label>
+            <p>Após confirmar o pagamento, enviaremos o livro personalizado para este endereço. Confira o e-mail antes de continuar.</p>
+          </fieldset>
+        </div>
+        <label class="check">
+          <input name="terms" type="checkbox" required />
+          <span>
+            Aceito as <a href="/condicoes">condições comerciais</a> e li a{' '}
+            <a href="/privacidade">política de privacidade</a>.
+          </span>
+        </label>
+        <div class="actions">
+          <button class="btn" name="method" value="pix">
+            Comprar via Pix
+          </button>
+          <button class="btn outline" name="method" value="card">
+            Comprar com cartão
+          </button>
+        </div>
+      </form>
+      <p class="result" id="order-message" role="status"></p>
+      <div id="pix-details" class="stack notice" hidden>
+        <p>
+          Pedido <strong id="pix-id"></strong>
+        </p>
+        <p>
+          Valor <strong id="pix-value"></strong>
+        </p>
+        <p>
+          Chave Pix <strong id="pix-key"></strong>
+        </p>
+        <div class="actions">
+          <button class="btn outline" type="button" id="copy-pix">
+            Copiar chave
+          </button>
+          <button class="btn outline" type="button" id="copy-code" hidden>
+            Copiar código Pix
+          </button>
+        </div>
+        <img id="pix-qr" width="200" height="200" alt="QR Code Pix do pedido" hidden />
+        <a href="/pedido">Acompanhar pagamento</a>
+        <p id="pix-instructions">
+          Use a chave ou o QR Code no aplicativo do banco. Confira o beneficiário e o valor antes de pagar. A
+          equipe confere o crédito na conta antes de enviar o livro por e-mail. Guarde o código do pedido para
+          o suporte.
+        </p>
+      </div>
+    </div>
+    <div class="signup stack" id="novidades">
+      <h3>Acompanhe o lançamento</h3>
+      <p>Receba por e-mail a confirmação da abertura das vendas e novidades da BIO-IA™.</p>
+      <form class="stack" id="interest-form" hidden>
+        <label>
+          E-mail <input type="email" name="email" maxlength="254" autocomplete="email" required />
+        </label>
+        <label class="check">
+          <input type="checkbox" name="consent" required />{' '}
+          <span>
+            Quero receber por e-mail o aviso de lançamento e novidades da BIO-IA™. Posso me descadastrar a qualquer momento pelo link nos e-mails. Consulte a <a href="/privacidade">política de privacidade</a>.
+          </span>
+        </label>
+        <div>
+          <button class="btn">Quero receber novidades</button>
+        </div>
+      </form>
+      <p id="interest-message" role="status">
+        O cadastro de interessados ainda não abriu.
+      </p>
+    </div>
+  </section>
+  <section class="wrap land-section" id="compromisso-social" aria-labelledby="compromisso-title">
+    <div class="callout stack">
+      <h2 id="compromisso-title">Compromisso com a infância</h2>
+      <p>Abrace, Casa Azul Felipe Augusto e Casa de Ismael são as três instituições que você poderá apoiar. Na compra da edição digital, <strong>15% do valor do livro</strong> vão para a instituição que você escolher.</p>
+    </div>
+  </section>
+</SiteLayout>

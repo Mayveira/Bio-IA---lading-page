@@ -1,0 +1,201 @@
+{
+  "version": "bio-ia-1",
+  "items": {
+    "individual": {
+      "base": [
+        [
+          "Você consegue explicar o que é inteligência artificial?",
+          "Defina IA em suas próprias palavras e compare sua explicação com uma introdução confiável.",
+          "Conhecimento fundamental",
+          "fundamentals"
+        ],
+        [
+          "Você identifica situações em que a IA pode ajudar no seu cotidiano?",
+          "Liste duas tarefas recorrentes e descreva em que parte de cada uma a IA poderia ajudar.",
+          "Percepção de oportunidades",
+          "fundamentals"
+        ],
+        [
+          "Você compreende a importância da qualidade dos dados para a IA?",
+          "Compare exemplos de dados completos, desatualizados e incorretos e observe como eles afetam o resultado.",
+          "Letramento em dados",
+          "data"
+        ],
+        [
+          "Você conhece os riscos de compartilhar informações pessoais ou confidenciais com a IA?",
+          "Confira as regras da ferramenta e use exemplos anonimizados quando houver dados sensíveis.",
+          "Privacidade e segurança",
+          "governance"
+        ],
+        [
+          "Você possui objetivos claros ao utilizar ferramentas de IA?",
+          "Antes de usar a ferramenta, escreva o objetivo e o que caracterizaria um bom resultado.",
+          "Propósito e direcionamento",
+          "fundamentals"
+        ]
+      ],
+      "intelligence": [
+        [
+          "Você consegue identificar diferentes tipos de inteligência artificial?",
+          "Compare situações em que a IA gera conteúdo, recomenda itens ou classifica informações.",
+          "Conhecimento tecnológico",
+          "models"
+        ],
+        [
+          "Você consegue formular instruções claras para uma IA?",
+          "Em uma tarefa simples, inclua objetivo, contexto, formato de saída e um exemplo de resposta útil.",
+          "Capacidade de interação",
+          "models"
+        ],
+        [
+          "Você sabe que uma IA pode produzir informações incorretas?",
+          "Verifique uma resposta plausível em uma fonte confiável e sinalize o que ainda for incerto.",
+          "Compreensão de limitações",
+          "models"
+        ],
+        [
+          "Você consegue verificar criticamente uma resposta gerada por IA?",
+          "Compare a resposta com fontes independentes e revise o que ficou sem evidência.",
+          "Pensamento crítico",
+          "models"
+        ],
+        [
+          "Você consegue escolher uma ferramenta de IA adequada à sua necessidade?",
+          "Compare duas ferramentas pelos requisitos da tarefa, privacidade e qualidade da saída.",
+          "Capacidade de seleção",
+          "models"
+        ]
+      ],
+      "organization": [
+        [
+          "Você utiliza IA em atividades reais do seu cotidiano?",
+          "Escolha uma tarefa recorrente de baixo risco, experimente a ferramenta e confira a saída.",
+          "Adoção prática",
+          "adoption"
+        ],
+        [
+          "Você consegue integrar a IA à sua rotina de trabalho ou estudo?",
+          "Escolha uma etapa para usar IA e defina onde você revisará o resultado.",
+          "Integração",
+          "integration"
+        ],
+        [
+          "Você consegue identificar atividades que poderiam ser automatizadas?",
+          "Mapeie uma tarefa repetitiva e identifique os passos que ainda exigem decisão humana.",
+          "Capacidade de aplicação",
+          "architecture"
+        ],
+        [
+          "Você avalia os benefícios obtidos com o uso da IA?",
+          "Compare o tempo, a qualidade e o retrabalho de uma tarefa com e sem a ferramenta.",
+          "Percepção de valor",
+          "adoption"
+        ],
+        [
+          "Você busca desenvolver continuamente suas competências em IA?",
+          "Escolha uma competência para praticar e registre o que aprendeu e o que ainda precisa aprender.",
+          "Aprendizagem e evolução",
+          "evolution"
+        ]
+      ]
+    },
+    "organization": {
+      "base": [
+        [
+          "A organização possui objetivos claros para a adoção de IA?",
+          "Registre os objetivos, o público atendido e um indicador para cada resultado esperado.",
+          "Estratégia",
+          "fundamentals"
+        ],
+        [
+          "Os problemas de negócio são definidos antes da escolha da tecnologia?",
+          "Descreva o problema, as restrições e as alternativas antes de selecionar ferramentas.",
+          "Propósito",
+          "fundamentals"
+        ],
+        [
+          "Os dados utilizados são confiáveis, adequados e autorizados?",
+          "Inventarie as fontes e valide qualidade, adequação ao uso e permissões.",
+          "Governança de dados",
+          "data"
+        ],
+        [
+          "Existem responsabilidades e limites definidos para o uso da IA?",
+          "Documente responsáveis, usos permitidos e situações que exigem autorização.",
+          "Governança",
+          "governance"
+        ],
+        [
+          "Lideranças e colaboradores estão sendo preparados para trabalhar com IA?",
+          "Defina competências por função e organize práticas com situações de trabalho reais.",
+          "Cultura e letramento",
+          "adoption"
+        ]
+      ],
+      "intelligence": [
+        [
+          "As tecnologias de IA são escolhidas conforme o problema de negócio?",
+          "Compare alternativas usando o mesmo problema, critérios de qualidade e restrições de custo.",
+          "Adequação tecnológica",
+          "models"
+        ],
+        [
+          "Os modelos são avaliados antes da entrada em produção?",
+          "Crie testes representativos e defina evidências mínimas de aceitação antes da publicação.",
+          "Qualidade",
+          "models"
+        ],
+        [
+          "A organização conhece as limitações e os riscos dos modelos utilizados?",
+          "Documente casos de falha, restrições do modelo e os riscos para quem usa suas saídas.",
+          "Confiabilidade",
+          "governance"
+        ],
+        [
+          "Existem critérios para avaliar a precisão e a utilidade das respostas?",
+          "Defina critérios separados para correção factual e utilidade na tarefa.",
+          "Avaliação de desempenho",
+          "adoption"
+        ],
+        [
+          "Existem mecanismos de supervisão humana proporcionais aos riscos?",
+          "Associe cada categoria de risco a uma etapa de revisão e a uma pessoa responsável.",
+          "Responsabilidade",
+          "governance"
+        ]
+      ],
+      "organization": [
+        [
+          "As soluções de IA estão integradas aos processos de negócio?",
+          "Desenhe o fluxo, identifique quem recebe a saída e defina como tratar exceções.",
+          "Integração operacional",
+          "integration"
+        ],
+        [
+          "Existe uma arquitetura que sustenta dados, modelos e integrações?",
+          "Mapeie fontes, modelos, integrações e dependências operacionais.",
+          "Arquitetura",
+          "architecture"
+        ],
+        [
+          "Automações e agentes possuem permissões e limites definidos?",
+          "Revise os acessos e indique as ações que precisam de aprovação humana.",
+          "Autonomia controlada",
+          "architecture"
+        ],
+        [
+          "Existem indicadores para acompanhar desempenho, riscos e valor?",
+          "Selecione indicadores de resultado, custo e risco e defina quem os acompanha.",
+          "Observabilidade e resultados",
+          "adoption"
+        ],
+        [
+          "A organização revisa e evolui continuamente suas soluções de IA?",
+          "Estabeleça um calendário para reavaliar as soluções e decidir se devem continuar, mudar ou ser encerradas.",
+          "Ciclo de vida",
+          "evolution"
+        ]
+      ]
+    }
+  }
+}

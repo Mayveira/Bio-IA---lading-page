@@ -1,0 +1,80 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { answers, dimensions } from '../diagnostic';
+import '../styles/diagnostic.css';
+const total = dimensions.reduce((sum, dimension) => sum + dimension.questions.length, 0);
+---
+
+<SiteLayout title="Diagnóstico de IA | BIO-IA™">
+  <section class="wrap editorial-body diagnosis-editorial" aria-labelledby="diagnosis-page">
+    <a class="hero-link" href="/discover">
+      Conhecer o BIO-IA™ Discovery
+    </a>
+    <div class="editorial-lede">
+      <p class="eyebrow">Diagnóstico gratuito</p>
+      <h1 class="editorial-title" id="diagnosis-page">
+        Como a IA está sendo adotada na sua organização?
+      </h1>
+      <p class="editorial-subtitle">
+        Escolha um projeto, piloto ou rotina de IA. Responda com base no que a equipe consegue demonstrar
+        hoje.
+      </p>
+      <p class="diagnosis-note">
+        Autoavaliação exploratória baseada em Base, Inteligência e Organização. As respostas ficam no
+        navegador durante a sessão.
+      </p>
+    </div>
+    <form id="diagnostico" class="assessment" hidden>
+      <div class="assessment-progress">
+        <label for="assessment-progress" id="assessment-count">
+          0 de {total} perguntas respondidas
+        </label>
+        <progress id="assessment-progress" max={total} value="0"></progress>
+      </div>
+      {dimensions.map(({ id, title, focus, questions }) => (
+        <fieldset class:list={['assessment-dimension', id]}>
+          <legend>{title}</legend>
+          <p class="assessment-focus">{focus}</p>
+          {questions.map(({ id, text }) => (
+            <label class="assessment-question">
+              <span>{text}</span>
+              <select name={id} required>
+                <option value="">Escolha uma resposta</option>
+                {answers.map(({ value, label }) => (
+                  <option value={value}>{label}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <div class="actions assessment-actions">
+        <button class="btn" type="submit">
+          Ver meu diagnóstico
+        </button>
+        <button class="btn outline" type="reset">
+          Limpar respostas
+        </button>
+      </div>
+    </form>
+    <noscript>
+      <p>Ative o JavaScript para responder e calcular o resultado do diagnóstico.</p>
+    </noscript>
+    <section id="assessment-results" class="assessment-results" aria-labelledby="assessment-title" hidden>
+      <h2 id="assessment-title" tabindex="-1">
+        Seu diagnóstico BIO-IA™
+      </h2>
+      <p>Use os próximos passos para conversar com a equipe e decidir o que revisar primeiro.</p>
+      <div id="assessment-cards" class="assessment-cards"></div>
+      <div class="actions">
+        <a class="btn outline" href="#diagnostico">
+          Rever respostas
+        </a>
+        <a class="btn" href="/livro">
+          Aprofundar no livro
+        </a>
+      </div>
+    </section>
+  </section>
+</SiteLayout>
+<script src="../diagnostic-form.ts"></script>

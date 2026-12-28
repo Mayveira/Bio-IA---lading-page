@@ -1,0 +1,35 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout title="Lab | BIO-IA™">
+  <main id="conteudo" class="wrap stack lab">
+    <nav class="actions" aria-label="Área logada">
+      <a href="/conta/discovery-intelligence/">Discovery Intelligence</a>
+      <a href="/conta/discovery-intelligence/academy/">Academy</a>
+      <a href="/conta/discovery-intelligence/knowledge/">Knowledge</a>
+    </nav>
+    <header>
+      <h1>BIO-IA™ Lab</h1>
+      <p>Simule decisões no Grupo Aurora. Compare consequências, riscos e evidências antes de escolher um caminho.</p>
+    </header>
+    <p id="lab-status" role="status">Carregando casos…</p>
+    <section id="lab-cases" class="stack" aria-label="Casos fictícios"></section>
+  </main>
+</Layout>
+<script src="../../../intelligence/lab.ts"></script>
+<style>
+  .lab { max-width: 1000px; color: #102a43; padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+  header { background: #102a43; color: #f5f2ea; border-radius: .9rem; padding: clamp(1.1rem, 4vw, 2.4rem); }
+  h1 { font-size: clamp(2rem, 6vw, 3.9rem); margin-bottom: .5rem; }
+  .lab :global(article), .lab :global(.outcome) { display: grid; gap: .7rem; padding: 1rem; background: #fffdf8; border: 1px solid #d8d4c9; border-radius: .65rem; overflow-wrap: anywhere; }
+  .lab :global(h2) { font-size: clamp(1.4rem, 4vw, 1.9rem); }
+  .lab :global(fieldset), .lab :global(form) { display: grid; gap: .6rem; min-width: 0; }
+  .lab :global(fieldset) { border: 1px solid #d8d4c9; padding: .7rem; margin: 0; }
+  .lab :global(label) { display: flex; gap: .5rem; align-items: start; min-height: 44px; }
+  .lab :global(form button) { justify-self: start; }
+  .lab :global(.outcomes) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .7rem; }
+  .lab :global(.outcome) { background: #f5f2ea; align-content: start; }
+  .lab :global(dl) { margin: 0; }
+  .lab :global(dt) { font-weight: 700; }
+  .lab :global(dd) { margin: 0 0 .5rem; }
+</style>
